@@ -1,0 +1,181 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0"/>
+  <meta name="csrf-token" content="{{ csrf_token() }}"/>
+  <title>Uniempleo – Unicolombo</title>
+  <link href="https://fonts.googleapis.com/css2?family=Sora:wght@300;400;600;700&family=Space+Mono:wght@400;700&display=swap" rel="stylesheet"/>
+  <link rel="stylesheet" href="/CSS/css-login.css">
+</head>
+<body>
+
+<!-- ════════ LEFT PANEL ════════ -->
+<div class="left-panel">
+  <div class="grid-lines"></div>
+
+  <div class="brand">
+    <div class="brand-logo">
+      <div class="brand-icon"><svg viewBox="0 0 24 24" fill="none" stroke="var(--dark)" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" width="22" height="22"><path d="M22 10v6M2 10l10-5 10 5-10 5z"/><path d="M6 12v5c3 3 9 3 12 0v-5"/></svg></div>
+      <div class="brand-name">Uni<span>empleo</span></div>
+    </div>
+    <div class="brand-sub">Universidad Unicolombo · Cartagena</div>
+  </div>
+
+  <div class="headline">
+    <h1>Tu carrera<br>empieza <span class="accent">aquí.</span></h1>
+    <p>Conectamos el talento de la comunidad Unicolombo con las mejores oportunidades laborales del país.</p>
+  </div>
+
+  <div class="stats">
+     <div class="stat">
+      <div class="stat-num" id="stat-vacantes">1.2k+</div>
+      <div class="stat-label">Vacantes disponibles</div>
+
+    </div>
+    <div class="stat">
+      <div class="stat-num" id="stat-estudiantes">0</div>
+      <div class="stat-label">Estudiantes registrados</div>
+       
+    </div>
+   
+    
+    <div class="stat-divider"></div>
+    <div class="stat">
+      <div class="stat-num" id="stat-empresas">0</div>
+      <div class="stat-label">Empresas registradas</div>
+    </div>
+    <div class="stat-divider"></div>
+    <div class="stat">
+      <div class="stat-num" id="stat-egresados">0</div>
+      <div class="stat-label">Egresados registrados</div>
+    </div>
+  </div>
+</div>
+
+<!-- ════════ RIGHT PANEL ════════ -->
+<div class="right-panel">
+  <div class="login-card">
+
+    <div class="login-header">
+      <h2>Iniciar sesión</h2>
+      <p>Selecciona cómo quieres ingresar</p>
+    </div>
+
+    <!-- Tabs de tipo de usuario -->
+    <div class="access-tabs">
+      <button class="tab active" onclick="setTab(this,'Estudiante')">Estudiante</button>
+      <button class="tab" onclick="setTab(this,'Egresado')">Egresado</button>
+      <button class="tab" onclick="setTab(this,'Empresa')">Empresa</button>
+    </div>
+
+    <!-- Campo identificador -->
+    <div class="input-group">
+      <label id="id-label">Código estudiantil</label>
+      <div class="input-wrap">
+        <input type="text" id="identifier" placeholder="Ej: 2021150023" autocomplete="off"/>
+        <!-- Ícono usuario -->
+        <svg viewBox="0 0 24 24" fill="none" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" style="position:absolute;left:14px;top:50%;transform:translateY(-50%);width:16px;height:16px;stroke:var(--muted);pointer-events:none;transition:stroke .2s" id="id-icon">
+          <path d="M20 21v-2a4 4 0 0 0-4-4H8a4 4 0 0 0-4 4v2"/><circle cx="12" cy="7" r="4"/>
+        </svg>
+      </div>
+      <div class="error-msg" id="id-error">Por favor ingresa un identificador válido.</div>
+    </div>
+
+    <!-- Contraseña -->
+    <div class="input-group">
+      <label>Contraseña</label>
+      <div class="input-wrap">
+        <input type="password" id="password" placeholder="••••••••"/>
+        <svg viewBox="0 0 24 24" fill="none" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" style="position:absolute;left:14px;top:50%;transform:translateY(-50%);width:16px;height:16px;stroke:var(--muted);pointer-events:none">
+          <rect x="3" y="11" width="18" height="11" rx="2" ry="2"/><path d="M7 11V7a5 5 0 0 1 10 0v4"/>
+        </svg>
+        <button class="password-toggle" onclick="togglePass()" id="pass-toggle" type="button">
+          <svg id="eye-icon" viewBox="0 0 24 24" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+            <path d="M1 12s4-8 11-8 11 8 11 8-4 8-11 8-11-8-11-8z"/><circle cx="12" cy="12" r="3"/>
+          </svg>
+        </button>
+      </div>
+      <div class="error-msg" id="pass-error">La contraseña es requerida.</div>
+    </div>
+
+    <!-- Recordarme / Olvidé contraseña -->
+    <div class="remember-row">
+      <div class="remember-label" onclick="toggleRemember()">
+        <div class="custom-check" id="check-box">
+          <svg viewBox="0 0 12 12" fill="none" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round">
+            <polyline points="1.5 6 4.5 9 10.5 3"/>
+          </svg>
+        </div>
+        <span class="remember-text">Recordarme</span>
+      </div>
+      <a href="#" class="forgot-link" onclick="abrirRecuperar(event)">¿Olvidaste tu contraseña?</a>
+    </div>
+    
+    <!-- Botón ingresar -->
+    <button class="btn-login" onclick="handleLogin()" id="btn-login">
+      <span id="btn-text" >Ingresar</span>
+      <div class="spinner" id="spinner"></div>
+      
+    </button>
+
+    <div class="divider">
+      <div class="divider-line"></div>
+      <span class="divider-text">o también</span>
+      <div class="divider-line"></div>
+    </div>
+
+    <!-- Opciones alternativas -->
+    <div class="alt-options">
+      <button class="btn-alt" onclick="switchToEmail()">
+        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+          <path d="M4 4h16c1.1 0 2 .9 2 2v12c0 1.1-.9 2-2 2H4c-1.1 0-2-.9-2-2V6c0-1.1.9-2 2-2z"/><polyline points="22,6 12,13 2,6"/>
+        </svg>
+        Gmail
+      </button>
+      
+    </div>
+
+    <div class="register-hint">
+      ¿Aún no tienes cuenta? <a href="./VENTANAS/uniempleo-registro.html">Regístrate aquí</a>
+    </div>
+
+  </div>
+</div>
+<!-- Modal recuperar contraseña -->
+<div class="modal-overlay" id="modal-recuperar" onclick="cerrarSiAfuera(event)">
+  <div class="modal-card">
+    <button class="modal-close" onclick="cerrarRecuperar()">
+      <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" width="18" height="18">
+        <line x1="18" y1="6" x2="6" y2="18"/><line x1="6" y1="6" x2="18" y2="18"/>
+      </svg>
+    </button>
+
+    <div class="modal-icon"><svg viewBox="0 0 24 24" fill="none" stroke="var(--gold)" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round" width="32" height="32"><circle cx="8" cy="15" r="4"/><path d="M12 15h8M18 13v4"/></svg></div>
+    <h3 class="modal-title">Recuperar contraseña</h3>
+    <p class="modal-sub">Ingresa tu correo registrado y te enviaremos un enlace para restablecer tu contraseña.</p>
+
+    <div class="modal-input-wrap">
+      <svg viewBox="0 0 24 24" fill="none" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" class="modal-input-icon">
+        <path d="M4 4h16c1.1 0 2 .9 2 2v12c0 1.1-.9 2-2 2H4c-1.1 0-2-.9-2-2V6c0-1.1.9-2 2-2z"/><polyline points="22,6 12,13 2,6"/>
+      </svg>
+      <input type="email" id="recuperar-email" placeholder="tucorreo@unicolombo.edu.co" autocomplete="off"/>
+    </div>
+
+    <div class="modal-error" id="modal-error">Correo no encontrado o inválido.</div>
+
+    <button class="modal-btn" id="modal-btn" onclick="enviarRecuperar()">
+      <span id="modal-btn-text">Enviar enlace</span>
+      <div class="spinner modal-spinner" id="modal-spinner"></div>
+    </button>
+
+    <div class="modal-success" id="modal-success">
+      ✅ Enlace enviado. Revisa tu correo.
+    </div>
+  </div>
+</div>
+<script src="/JS/csrf-init.js"></script>
+<script src="/JS/js-login.js"></script>
+
+</body>
+</html>
