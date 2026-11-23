@@ -1,17 +1,19 @@
 {
   "version": 2,
   "framework": null,
+  "outputDirectory": "public",
   "functions": {
     "api/index.php": {
       "runtime": "vercel-php@0.7.3"
     }
   },
   "routes": [
-    { "src": "/CSS/(.*)", "dest": "/public/CSS/$1" },
-    { "src": "/JS/(.*)", "dest": "/public/JS/$1" },
-    { "src": "/build/(.*)", "dest": "/public/build/$1" },
-    { "src": "/favicon.ico", "dest": "/public/favicon.ico" },
-    { "src": "/robots.txt", "dest": "/public/robots.txt" },
+    { "src": "/CSS/(.*)", "dest": "/CSS/$1" },
+    { "src": "/IMAGENES/(.*)", "dest": "/IMAGENES/$1" },
+    { "src": "/JS/(.*)", "dest": "/JS/$1" },
+    { "src": "/build/(.*)", "dest": "/build/$1" },
+    { "src": "/favicon.ico", "dest": "/favicon.ico" },
+    { "src": "/robots.txt", "dest": "/robots.txt" },
     { "src": "/(.*)", "dest": "/api/index.php" }
   ],
   "env": {
