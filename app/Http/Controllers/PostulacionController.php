@@ -12,6 +12,7 @@ use Illuminate\Database\UniqueConstraintViolationException;
 use Illuminate\Http\JsonResponse;
 use Illuminate\Http\Request;
 use Illuminate\Support\Facades\Auth;
+use Illuminate\Support\Facades\Cache;
 use Illuminate\Support\Facades\DB;
 
 class PostulacionController extends Controller
@@ -109,6 +110,8 @@ class PostulacionController extends Controller
         if ($result instanceof JsonResponse) {
             return $result;
         }
+
+        Cache::forget('uniempleo:public-vacantes');
 
         return response()->json([
             'ok' => true,

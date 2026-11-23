@@ -19,39 +19,43 @@ class VacanteController extends Controller
 {
     public function publicIndex(): JsonResponse
     {
-        $vacantes = Vacante::with(['empresa'])
-            ->where('activa', true)
-            ->orderByDesc('fecha_pub')
-            ->limit(100)
-            ->get()
-            ->map(function (Vacante $v): array {
-                $empresa = $v->empresa;
+        $vacantes = Cache::remember('uniempleo:public-vacantes', 45, static function (): array {
+            return Vacante::with(['empresa'])
+                ->where('activa', true)
+                ->orderByDesc('fecha_pub')
+                ->limit(100)
+                ->get()
+                ->map(function (Vacante $v): array {
+                    $empresa = $v->empresa;
 
-                return [
-                    'id' => $v->id,
-                    'empresa_id' => $v->empresa_id,
-                    'titulo' => $v->titulo,
-                    'descripcion' => $v->descripcion,
-                    'area' => $v->area,
-                    'requisitos' => $v->requisitos,
-                    'ciudad' => $v->ciudad,
-                    'tipo' => $v->tipo,
-                    'jornada' => $v->jornada,
-                    'educacion' => $v->educacion,
-                    'modalidad' => $v->modalidad,
-                    'salario' => $v->salario,
-                    'salario_min' => $v->salario_min,
-                    'salario_max' => $v->salario_max,
-                    'habilidades' => $v->habilidad,
-                    'experiencia' => $v->experiencia,
-                    'fecha_publicacion' => $v->fecha_pub?->format('Y-m-d H:i:s'),
-                    'vista_count' => $v->vista_count ?? 0,
-                    'postulaciones_count' => $v->postulaciones_count ?? 0,
-                    'empresa' => $empresa?->razon ?? '',
-                    'empresa_razon' => $empresa?->razon,
-                    'empresa_contacto' => $empresa?->contacto,
-                ];
-            });
+                    return [
+                        'id' => $v->id,
+                        'empresa_id' => $v->empresa_id,
+                        'titulo' => $v->titulo,
+                        'descripcion' => $v->descripcion,
+                        'area' => $v->area,
+                        'requisitos' => $v->requisitos,
+                        'ciudad' => $v->ciudad,
+                        'tipo' => $v->tipo,
+                        'jornada' => $v->jornada,
+                        'educacion' => $v->educacion,
+                        'modalidad' => $v->modalidad,
+                        'salario' => $v->salario,
+                        'salario_min' => $v->salario_min,
+                        'salario_max' => $v->salario_max,
+                        'habilidades' => $v->habilidad,
+                        'experiencia' => $v->experiencia,
+                        'fecha_publicacion' => $v->fecha_pub?->format('Y-m-d H:i:s'),
+                        'vista_count' => $v->vista_count ?? 0,
+                        'postulaciones_count' => $v->postulaciones_count ?? 0,
+                        'empresa' => $empresa?->razon ?? '',
+                        'empresa_razon' => $empresa?->razon,
+                        'empresa_contacto' => $empresa?->contacto,
+                    ];
+                })
+                ->values()
+                ->all();
+        });
 
         return response()->json([
             'ok' => true,
@@ -94,6 +98,7 @@ class VacanteController extends Controller
             if (Cache::add($cacheKey, true, now()->addMinutes(10))) {
                 $vacante->increment('vista_count');
                 $vacante->refresh();
+                Cache::forget('uniempleo:public-vacantes');
 
                 if ($empresa !== null) {
                     VistaEmpresa::create([
@@ -230,6 +235,8 @@ class VacanteController extends Controller
             return $created;
         });
 
+        $this->invalidatePublicCaches();
+
         return response()->json([
             'ok' => true,
             'id' => $vacante->id,
@@ -302,6 +309,8 @@ class VacanteController extends Controller
             ]);
         });
 
+        $this->invalidatePublicCaches();
+
         return response()->json([
             'ok' => true,
             'msg' => 'Vacante actualizada correctamente',
@@ -347,9 +356,18 @@ class VacanteController extends Controller
             ]);
         });
 
+        $this->invalidatePublicCaches();
+
         return response()->json([
             'ok' => true,
         ]);
+    }
+
+    private function invalidatePublicCaches(): void
+    {
+        Cache::forget('uniempleo:public-vacantes');
+        Cache::forget('uniempleo:global-stats');
+        Cache::forget('uniempleo:empresas-aliadas');
     }
 
     private function requireAuthenticatedEmpresa(): Empresa|JsonResponse

@@ -1,39 +1,6 @@
 (function () {
   'use strict';
 
-  // ── ZONA 1 + ZONA 2: Efecto 3D parallax entre el fondo Unicolombo y el estudiante ──
-  const heroPanel = document.getElementById('hero-3d-panel');
-  const campusBg = document.getElementById('campus-bg-layer');
-  const studentFigure = document.getElementById('student-3d-figure');
-  const prefersReducedMotion = window.matchMedia && window.matchMedia('(prefers-reduced-motion: reduce)').matches;
-
-  if (heroPanel && campusBg && studentFigure && !prefersReducedMotion) {
-    let rafId = null;
-
-    heroPanel.addEventListener('mousemove', (e) => {
-      const rect = heroPanel.getBoundingClientRect();
-      const nx = ((e.clientX - rect.left) / rect.width) * 2 - 1; // -1 a 1
-      const ny = ((e.clientY - rect.top) / rect.height) * 2 - 1; // -1 a 1
-
-      if (rafId) cancelAnimationFrame(rafId);
-      rafId = requestAnimationFrame(() => {
-        studentFigure.style.animation = 'none';
-        campusBg.style.transform = `translate3d(${(-nx * 10).toFixed(2)}px, ${(-ny * 8).toFixed(2)}px, -40px) scale(1.08)`;
-        studentFigure.style.transform =
-          `translate3d(${(nx * 16).toFixed(2)}px, ${(ny * 10).toFixed(2)}px, 48px) rotateY(${(nx * 7).toFixed(2)}deg) rotateX(${(-ny * 5).toFixed(2)}deg)`;
-      });
-    });
-
-    heroPanel.addEventListener('mouseleave', () => {
-      if (rafId) cancelAnimationFrame(rafId);
-      campusBg.style.transform = 'translate3d(0, 0, -40px) scale(1.07)';
-      studentFigure.style.transform = 'translate3d(0, 0, 42px) rotateY(0deg) rotateX(0deg)';
-      setTimeout(() => {
-        studentFigure.style.animation = '';
-      }, 240);
-    });
-  }
-
   // ── ZONA 4: Chatbot flotante Uniempleo ──
   const fab = document.getElementById('unibot-fab');
   const panel = document.getElementById('unibot-panel');

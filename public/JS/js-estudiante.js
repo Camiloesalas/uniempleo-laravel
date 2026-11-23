@@ -219,6 +219,8 @@ function closeEmpresaPanel() {
   }
 
   function showPage(name, el) {
+    if (window.uniempleoAbortBackground) window.uniempleoAbortBackground();
+    if (name !== 'mensajes' && window.studentChatPoller) window.studentChatPoller.stop();
     document.querySelectorAll('.page').forEach(p => p.classList.remove('active'));
     document.getElementById('page-' + name).classList.add('active');
     if (el) { document.querySelectorAll('.nav-item').forEach(n => n.classList.remove('active')); el.classList.add('active'); }
@@ -226,6 +228,11 @@ function closeEmpresaPanel() {
     document.getElementById('page-title').textContent = t;
     document.getElementById('page-sub').textContent = s;
     if (window.innerWidth <= 900) toggleSidebar(false);
+    if (name === 'dashboard' && typeof window.loadDashboardStats === 'function') window.loadDashboardStats();
+    if (name === 'oportunidades' && typeof loadPublicVacantes === 'function') loadPublicVacantes();
+    if (name === 'practicas' && typeof loadPracticas === 'function') loadPracticas();
+    if (name === 'postulaciones' && typeof loadMyPostulaciones === 'function') loadMyPostulaciones();
+    if (name === 'mensajes' && typeof loadEmpresas === 'function') loadEmpresas();
     if (name === 'alertas' && typeof loadAlerts === 'function') loadAlerts();
     if (name === 'estadisticas') loadEstadisticasPage();
   }
@@ -434,9 +441,19 @@ function abrirEmpresaChat(empresaUserId, empresaNombre, vacanteId, vacanteTitulo
   // Cargar mensajes existentes
   reloadChatMessages();
   
-  // Polling para actualizaciones en tiempo real
-  if (window.chatInterval) clearInterval(window.chatInterval);
-  window.chatInterval = setInterval(reloadChatMessages, 3000);
+  // Polling inteligente: solo activo en Mensajes, encadenado y con backoff progresivo
+  if (window.studentChatPoller) window.studentChatPoller.stop();
+  if (typeof window.uniempleoCreateSmartPoller === 'function') {
+    window.studentChatPoller = window.uniempleoCreateSmartPoller(reloadChatMessages, {
+      minMs: 5000,
+      maxMs: 25000,
+      isActive: () => {
+        const page = document.getElementById('page-mensajes');
+        return Boolean(currentChatEmpresaId && page && page.classList.contains('active'));
+      }
+    });
+    window.studentChatPoller.start();
+  }
 }
 
 // Cargar datos del estudiante desde sesión
@@ -867,26 +884,40 @@ function abrirEmpresaChat(empresaUserId, empresaNombre, vacanteId, vacanteTitulo
   // Cargar mensajes existentes
   reloadChatMessages();
   
-  // Polling para actualizaciones en tiempo real
-  if (window.chatInterval) clearInterval(window.chatInterval);
-  window.chatInterval = setInterval(reloadChatMessages, 3000);
+  // Polling inteligente: solo activo en Mensajes, encadenado y con backoff progresivo
+  if (window.studentChatPoller) window.studentChatPoller.stop();
+  if (typeof window.uniempleoCreateSmartPoller === 'function') {
+    window.studentChatPoller = window.uniempleoCreateSmartPoller(reloadChatMessages, {
+      minMs: 5000,
+      maxMs: 25000,
+      isActive: () => {
+        const page = document.getElementById('page-mensajes');
+        return Boolean(currentChatEmpresaId && page && page.classList.contains('active'));
+      }
+    });
+    window.studentChatPoller.start();
+  }
 }
 
+let lastStudentChatSig = '';
 function reloadChatMessages() {
-  if (!currentChatEmpresaId) return;
+  if (!currentChatEmpresaId) return Promise.resolve(false);
   const chatMessages = document.getElementById('chat-messages');
   const empresaNombre = document.getElementById('chat-name') ? document.getElementById('chat-name').textContent : '';
   let url = '../PHP/mensajes.php?action=cargar&receptor_id=' + currentChatEmpresaId;
   if (currentChatVacanteId) url += '&vacante_id=' + currentChatVacanteId;
-  fetch(url, { credentials: 'same-origin' })
+  return fetch(url, { credentials: 'same-origin', background: true })
   .then(r => r.json())
   .then(data => {
-    if (!data.ok || !chatMessages) return;
-    chatMessages.innerHTML = '';
+    if (!data.ok || !chatMessages) return false;
     const msgs = data.mensajes || [];
+    const sig = currentChatEmpresaId + ':' + msgs.length + ':' + (msgs.length ? (msgs[msgs.length - 1].id || msgs[msgs.length - 1].fecha) : '');
+    const changed = sig !== lastStudentChatSig;
+    lastStudentChatSig = sig;
+    chatMessages.innerHTML = '';
     if (msgs.length === 0) {
       chatMessages.innerHTML = '<div style="padding:20px;text-align:center;color:var(--muted);font-size:12px">Inicia una conversación con ' + escapeHtml(empresaNombre) + '</div>';
-      return;
+      return changed;
     }
     msgs.forEach(m => {
       const isMine = m.emisor_id == data.yo;
@@ -896,8 +927,9 @@ function reloadChatMessages() {
       chatMessages.appendChild(div);
     });
     chatMessages.scrollTop = chatMessages.scrollHeight;
+    return changed;
   })
-  .catch(() => {});
+  .catch(() => false);
 }
 
 function sendMsgBtn() {
@@ -1079,26 +1111,19 @@ function cancelEdit() {
   editButtons.style.display = 'none';
 }
 
-// Event listeners
+// Event listeners (carga inicial mínima solo del dashboard; resto bajo demanda al abrir cada pestaña)
 document.addEventListener('DOMContentLoaded', () => {
   loadStudentProfile();
-  loadPublicVacantes();
-  loadPracticas();
   loadDashboardVacantes();
   loadDashboardAlerts();
   loadMyPostulaciones();
-  if (window.studentPostulacionesInterval) clearInterval(window.studentPostulacionesInterval);
-  window.studentPostulacionesInterval = setInterval(loadMyPostulaciones, 8000);
-  loadEmpresas();
-  // Cargar estadísticas del dashboard (vacantes nuevas, prácticas, empresas aliadas)
+  // Cargar estadísticas del dashboard (vacantes nuevas, prácticas, vistas, postulaciones)
   function loadDashboardStats(){
     // polling started
     Promise.all([
       fetch('../PHP/public_vacantes.php', { credentials: 'same-origin' }).then(r=>r.json()).catch(()=>({ok:false, vacantes:[]})),
-      fetch('../PHP/stats.php', { credentials: 'same-origin' }).then(r=>r.json()).catch(()=>({ok:false})),
-      fetch('../PHP/get_postulaciones.php', { credentials: 'same-origin' }).then(r=>r.json()).catch(()=>({ok:false, postulaciones:[]})),
       fetch('../PHP/student_info.php', { credentials: 'same-origin' }).then(r=>r.json()).catch(()=>({ok:false}))
-    ]).then(([vacData, statsData, postData, infoData]) => {
+    ]).then(([vacData, infoData]) => {
       // fetched dashboard data
       const vacantes = (vacData && vacData.ok && Array.isArray(vacData.vacantes)) ? vacData.vacantes : [];
 
@@ -1117,25 +1142,20 @@ document.addEventListener('DOMContentLoaded', () => {
       const vistasCount = (infoData && infoData.ok && typeof infoData.vistas !== 'undefined') ? infoData.vistas : '0';
       const sv = document.getElementById('stat-vistas'); if (sv) sv.textContent = vistasCount;
 
-      // postulaciones activas: prefer resultado de get_postulaciones, si falla usar student_info.php como fallback
-      if (postData && postData.ok && Array.isArray(postData.postulaciones)){
-        const pc = postData.postulaciones.length;
-        const elPostAct = document.getElementById('stat-postulaciones-active'); if (elPostAct) elPostAct.textContent = pc;
-        const navPost = document.getElementById('nav-badge-postulaciones'); if (navPost) navPost.textContent = pc;
-      } else if (infoData && infoData.ok) {
+      // postulaciones activas: desde student_info.php
+      if (infoData && infoData.ok) {
         const pc = infoData.postulaciones ?? (infoData.postulaciones === 0 ? 0 : null);
-        if (pc !== null){ const elPostAct = document.getElementById('stat-postulaciones-active'); if (elPostAct) elPostAct.textContent = pc; const navPost = document.getElementById('nav-badge-postulaciones'); if (navPost) navPost.textContent = pc; }
-      } else {
-        console.warn('[dashboard-stats] get_postulaciones failed, no fallback data', postData && postData.msg);
+        if (pc !== null){
+          const elPostAct = document.getElementById('stat-postulaciones-active'); if (elPostAct) elPostAct.textContent = pc;
+          const navPost = document.getElementById('nav-badge-postulaciones'); if (navPost) navPost.textContent = pc;
+        }
       }
     }).catch((err)=>{ console.error('[dashboard-stats] error', err); });
   }
 
-  // Expose for manual testing and start polling (7s)
+  // Expose for manual refresh (sin polling automático en segundo plano)
   window.loadDashboardStats = loadDashboardStats;
   loadDashboardStats();
-  loadAlerts();
-  setInterval(loadDashboardStats, 7000);
 
   // Event listeners para edición
   const btnEditProfile = document.getElementById('btn-edit-profile');

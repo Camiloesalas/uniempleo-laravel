@@ -362,7 +362,7 @@
             <div class="strength-bar"><div class="strength-fill" id="strength-fill"></div></div>
             <span class="strength-label" id="strength-label">Ingresa una contraseña</span>
           </div>
-          <span class="error-msg" id="err-pass1">La contraseña debe tener al menos 8 caracteres.</span>
+          <span class="error-msg" id="err-pass1">Debe tener al menos 8 caracteres, una mayúscula, una minúscula y un número.</span>
         </div>
         <div class="input-group">
           <label>Confirmar contraseña</label>
@@ -401,9 +401,10 @@
         <p style="font-size:12px;color:var(--muted)">Acepto los <a href="#" style="color:var(--gold);font-weight:600">Términos y condiciones</a> y la <a href="#" style="color:var(--gold);font-weight:600">Política de privacidad</a> de Uniempleo.</p>
       </div>
       <span class="error-msg" id="err-terms">Debes aceptar los términos.</span>
+      <div class="error-msg" id="err-submit" style="margin-top:12px;padding:10px 14px;border-radius:8px;background:rgba(224,92,92,0.12);border:1px solid rgba(224,92,92,0.35);"></div>
       <div class="btn-row">
         <button type="button" class="btn-back" onclick="goStep(3)">Atrás</button>
-        <button type="button" class="btn-next" onclick="submitForm()">
+        <button type="button" class="btn-next" id="btn-submit-registro" onclick="submitForm()">
           Crear cuenta
           <svg viewBox="0 0 24 24"><polyline points="9 18 15 12 9 6"/></svg>
         </button>

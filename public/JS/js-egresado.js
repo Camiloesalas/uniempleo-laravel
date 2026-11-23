@@ -86,9 +86,16 @@ function updatePostulacionesChart(postulacionesData) {
 }
 
   function showPage(name, navEl) {
+    if (window.uniempleoAbortBackground) window.uniempleoAbortBackground();
     // Ocultar todas las páginas
     document.querySelectorAll('.page').forEach(p => p.classList.remove('active'));
     document.getElementById('page-' + name).classList.add('active');
+
+    // Detener polling del chat si la página que contiene el chat no está activa
+    const chatPage = document.getElementById('chat-messages') ? document.getElementById('chat-messages').closest('.page') : null;
+    if (window.egresadoChatPoller && (!chatPage || !chatPage.classList.contains('active'))) {
+      window.egresadoChatPoller.stop();
+    }
 
     // Actualizar navegación
     if (navEl) {
@@ -103,6 +110,14 @@ function updatePostulacionesChart(postulacionesData) {
 
     // Cerrar barra lateral en móvil
     if (window.innerWidth <= 900) toggleSidebar(false);
+    if (name === 'dashboard' && typeof loadDashboardStats === 'function') loadDashboardStats();
+    if (name === 'vacantes' && typeof loadPublicVacantes === 'function') loadPublicVacantes();
+    if (name === 'postulaciones' && typeof loadMyPostulacionesEgresado === 'function') loadMyPostulacionesEgresado();
+    if (name === 'empresas') {
+      if (typeof loadEmpresas === 'function') loadEmpresas();
+      if (typeof loadEmpresasAliadas === 'function') loadEmpresasAliadas();
+    }
+    if (name === 'mensajes' && typeof loadEmpresas === 'function') loadEmpresas();
     if (name === 'alertas' && typeof loadAlerts === 'function') loadAlerts();
     if (name === 'estadisticas') loadEstadisticasPage();
   }
@@ -568,28 +583,41 @@ function abrirEmpresaChat(empresaUserId, empresaNombre, vacanteId, vacanteTitulo
   // Cargar mensajes existentes
   reloadChatMessages();
   
-  // Polling para actualizaciones en tiempo real
-  if (window.chatInterval) clearInterval(window.chatInterval);
-  window.chatInterval = setInterval(reloadChatMessages, 3000);
+  // Polling inteligente: solo activo mientras la sección de chat está visible
+  if (window.egresadoChatPoller) window.egresadoChatPoller.stop();
+  if (typeof window.uniempleoCreateSmartPoller === 'function') {
+    window.egresadoChatPoller = window.uniempleoCreateSmartPoller(reloadChatMessages, {
+      minMs: 5000,
+      maxMs: 25000,
+      isActive: () => {
+        const chatPage = document.getElementById('chat-messages') ? document.getElementById('chat-messages').closest('.page') : null;
+        return Boolean(currentChatEmpresaId && chatPage && chatPage.classList.contains('active'));
+      }
+    });
+    window.egresadoChatPoller.start();
+  }
 }
 
 // Cargar mensajes del chat actual
+let lastEgresadoChatSig = '';
 function reloadChatMessages() {
-  if (!currentChatEmpresaId) return;
+  if (!currentChatEmpresaId) return Promise.resolve(false);
   const chatMessages = document.getElementById('chat-messages');
   const empresaNombre = document.getElementById('chat-name').textContent;
   let url = '../PHP/mensajes.php?action=cargar&receptor_id=' + currentChatEmpresaId;
   if (currentChatVacanteId) url += '&vacante_id=' + currentChatVacanteId;
-  fetch(url, { credentials: 'same-origin' })
+  return fetch(url, { credentials: 'same-origin', background: true })
   .then(r => r.json())
-  .then(data => { console.log('[egresado reloadChatMessages]', data); return data; })
   .then(data => {
-    if (!data.ok || !chatMessages) return;
-    chatMessages.innerHTML = '';
+    if (!data.ok || !chatMessages) return false;
     const msgs = data.mensajes || [];
+    const sig = currentChatEmpresaId + ':' + msgs.length + ':' + (msgs.length ? (msgs[msgs.length - 1].id || msgs[msgs.length - 1].fecha) : '');
+    const changed = sig !== lastEgresadoChatSig;
+    lastEgresadoChatSig = sig;
+    chatMessages.innerHTML = '';
     if (msgs.length === 0) {
       chatMessages.innerHTML = '<div style="padding:20px;text-align:center;color:var(--muted);font-size:12px">Inicia una conversación con ' + escapeHtml(empresaNombre) + '</div>';
-      return;
+      return changed;
     }
     msgs.forEach(m => {
       const isMine = m.emisor_id == data.yo;
@@ -599,25 +627,20 @@ function reloadChatMessages() {
       chatMessages.appendChild(div);
     });
     chatMessages.scrollTop = chatMessages.scrollHeight;
+    return changed;
   })
-  .catch(() => {});
+  .catch(() => false);
 }
 
-// Polling en tiempo real: actualizar cada 8 segundos
-document.addEventListener('DOMContentLoaded', () => { 
+// Carga inicial mínima (solo dashboard visible; resto bajo demanda al abrir cada pestaña)
+document.addEventListener('DOMContentLoaded', () => {
   loadEgresadoProfile();
   loadMyPostulacionesEgresado();
-  if (window.egresadoPostulacionesInterval) clearInterval(window.egresadoPostulacionesInterval);
-  window.egresadoPostulacionesInterval = setInterval(loadMyPostulacionesEgresado, 8000);
   loadDashboardVacantes();
   loadDashboardAlerts();
-  loadPublicVacantes();
-  loadEmpresas();
-  loadEmpresasAliadas();
 
-  window.loadDashboardStats = loadDashboardStats; 
+  window.loadDashboardStats = loadDashboardStats;
   loadDashboardStats(); 
-  setInterval(loadDashboardStats, 8000); 
 
   document.addEventListener('keydown', e => { if (e.key === 'Escape') closeModal(); });
   const modal = document.getElementById('modal-postular');

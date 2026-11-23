@@ -41,6 +41,8 @@ let companyChatPollingInterval = null;
 
 // Función para mostrar/ocultar páginas (movida fuera del bloque)
 function showPage(name, el) {
+  if (window.uniempleoAbortBackground) window.uniempleoAbortBackground();
+  if (name !== 'mensajes' && window.companyChatPoller) window.companyChatPoller.stop();
   console.log('[showPage] === NAVEGANDO A:', name, '=== Elemento:', el);
   console.log('[showPage] Tipo de name:', typeof name, 'Valor:', JSON.stringify(name));
 
@@ -214,16 +216,10 @@ function loadCompanyProfile(){
 
 document.addEventListener('DOMContentLoaded', () => {
   loadCompanyProfile();
-  // cargar vacantes de la empresa cuando se abra la página
-  loadCompanyVacantes();
+  // Carga inicial mínima (solo dashboard visible; vacantes completas y candidatos se cargan al abrir sus pestañas)
   loadDashboardCompanyVacantes();
   loadDashboardCompanyStats();
   loadDashboardCompanyData();
-  // cargar candidatos que se han postulado
-  loadCandidatos();
-
-  // Actualizar stats cada 8 segundos
-  setInterval(loadDashboardCompanyStats, 8000);
 
   // conectar botones del formulario de publicar
   const publishBtn = document.getElementById('vac-publish-btn');
@@ -1146,12 +1142,19 @@ function openCandidateChat(userId, userName, vacanteId, vacanteTitulo, el){
       </div>`;
     }
 
-    // Cargar mensajes existentes con este candidato
-    console.log('[openCandidateChat] Cargando mensajes para userId:', userId);
-    clearInterval(companyChatPollingInterval);
-    companyChatPollingInterval = setInterval(() => {
-      if (currentChatUserId) reloadChatMessages();
-    }, 3000);
+    // Cargar mensajes existentes con este candidato (polling inteligente solo en pestaña Mensajes)
+    if (window.companyChatPoller) window.companyChatPoller.stop();
+    if (typeof window.uniempleoCreateSmartPoller === 'function') {
+      window.companyChatPoller = window.uniempleoCreateSmartPoller(reloadChatMessages, {
+        minMs: 5000,
+        maxMs: 25000,
+        isActive: () => {
+          const page = document.getElementById('page-mensajes');
+          return Boolean(currentChatUserId && page && page.classList.contains('active'));
+        }
+      });
+      window.companyChatPoller.start();
+    }
     fetch('../PHP/mensajes.php?action=cargar&receptor_id=' + userId, {
       credentials: 'same-origin'
     })
@@ -1426,34 +1429,34 @@ function calcularAfinidad(profile, vacante) {
 function closeCandidateModal() {
   document.getElementById('modal-candidato').style.display = 'none';
 }
+let lastCompanyChatSig = '';
 function reloadChatMessages(){
   if (!currentChatUserId) {
-    console.warn('[reloadChatMessages] No hay chat activo');
-    return;
+    return Promise.resolve(false);
   }
 
   const chatMessages = document.getElementById('chat-messages');
   if (!chatMessages) {
-    console.error('[reloadChatMessages] Elemento chat-messages no encontrado');
-    return;
+    return Promise.resolve(false);
   }
 
-  console.log('[reloadChatMessages] Recargando mensajes para userId:', currentChatUserId, 'vacanteId:', currentVacanteId);
   let url = '../PHP/mensajes.php?action=cargar&receptor_id=' + currentChatUserId;
   if (currentVacanteId) url += '&vacante_id=' + currentVacanteId;
-  fetch(url, {
-    credentials: 'same-origin'
+  return fetch(url, {
+    credentials: 'same-origin',
+    background: true
   })
   .then(r => r.json())
   .then(data => {
-    console.log('[reloadChatMessages] Respuesta:', data);
     if (data.ok) {
-      chatMessages.innerHTML = '';
       const msgs = data.mensajes || [];
-      console.log('[reloadChatMessages] Mensajes encontrados:', msgs.length);
+      const sig = currentChatUserId + ':' + msgs.length + ':' + (msgs.length ? (msgs[msgs.length - 1].id || msgs[msgs.length - 1].fecha) : '');
+      const changed = sig !== lastCompanyChatSig;
+      lastCompanyChatSig = sig;
+      chatMessages.innerHTML = '';
       if (msgs.length === 0) {
         chatMessages.innerHTML = '<div style="padding:20px;text-align:center;color:var(--muted);font-size:12px">Inicia una conversación con ' + escapeHtml(document.getElementById('chat-name')?.textContent || 'este usuario') + '</div>';
-        return;
+        return changed;
       }
       msgs.forEach(m => {
         const div = document.createElement('div');
@@ -1463,14 +1466,16 @@ function reloadChatMessages(){
         chatMessages.appendChild(div);
       });
       chatMessages.scrollTop = chatMessages.scrollHeight;
+      return changed;
     } else {
-      console.error('[reloadChatMessages] Error:', data);
       chatMessages.innerHTML = '<div style="padding:20px;text-align:center;color:var(--error);font-size:12px">Error recargando mensajes</div>';
+      return false;
     }
   })
   .catch(err => {
+    if (err && err.name === 'AbortError') return false;
     console.error('[reloadChatMessages] Error de red:', err);
-    chatMessages.innerHTML = '<div style="padding:20px;text-align:center;color:var(--error);font-size:12px">Error de conexión</div>';
+    return false;
   });
 }
 

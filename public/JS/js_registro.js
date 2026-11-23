@@ -99,7 +99,8 @@ function validateStep(step, next) {
     let ok = true;
     const p1 = document.getElementById('pass1').value;
     const p2 = document.getElementById('pass2').value;
-    if (p1.length < 8) { show('err-pass1'); ok = false; } else hide('err-pass1');
+    const strongEnough = p1.length >= 8 && /[A-Z]/.test(p1) && /[a-z]/.test(p1) && /[0-9]/.test(p1);
+    if (!strongEnough) { show('err-pass1'); ok = false; } else hide('err-pass1');
     if (p1 !== p2 || !p2) { show('err-pass2'); ok = false; } else hide('err-pass2');
     return ok;
   }
@@ -250,16 +251,104 @@ function buildSummary() {
 }
 
 // ── Submit ──
-function submitForm() {
+async function submitForm() {
   if (!termsAccepted) { show('err-terms'); return; }
+
+  const errSubmit = document.getElementById('err-submit');
+  if (errSubmit) {
+    errSubmit.textContent = '';
+    errSubmit.classList.remove('show');
+  }
 
   document.getElementById('hidden-tipo').value = selectedRole;
 
-  if (selectedRole === 'empresa') {
-    document.getElementById('success-msg').textContent =
-      'Tu empresa ha sido registrada. Un administrador revisará tu solicitud y te notificará por correo en las próximas 24 horas.';
+  // Deshabilitar campos de los roles ocultos para evitar colisiones (ej. doble input name="cv")
+  ['egresado', 'estudiante', 'empresa'].forEach((role) => {
+    const container = document.getElementById('fields-' + role);
+    if (!container) return;
+    const isSelected = role === selectedRole;
+    container.querySelectorAll('input, select, textarea').forEach((el) => {
+      el.disabled = !isSelected;
+    });
+  });
+
+  const btn = document.getElementById('btn-submit-registro');
+  const originalBtnHtml = btn ? btn.innerHTML : '';
+  if (btn) {
+    btn.disabled = true;
+    btn.textContent = 'Creando cuenta...';
   }
 
-  document.querySelector('form').submit();
+  try {
+    const form = document.querySelector('form');
+    const formData = new FormData(form);
 
+    const res = await fetch(form.getAttribute('action') || '/PHP/registro.php', {
+      method: 'POST',
+      credentials: 'same-origin',
+      headers: {
+        'Accept': 'application/json',
+        'X-Requested-With': 'XMLHttpRequest',
+      },
+      body: formData,
+    });
+
+    let data = null;
+    try {
+      data = await res.json();
+    } catch {
+      data = null;
+    }
+
+    if (res.ok && data && data.ok) {
+      if (selectedRole === 'empresa') {
+        document.getElementById('success-msg').textContent =
+          'Tu empresa ha sido registrada exitosamente. Ya puedes iniciar sesión con tu NIT o correo corporativo.';
+      }
+      document.getElementById('step4').style.display = 'none';
+      const stepsIndicator = document.getElementById('steps-indicator');
+      if (stepsIndicator) stepsIndicator.style.display = 'none';
+      const successScreen = document.getElementById('success-screen');
+      if (successScreen) successScreen.style.display = 'block';
+      return;
+    }
+
+    const msg = (data && (data.msg || data.message)) || 'No se pudo completar el registro. Verifica tus datos e intenta de nuevo.';
+    if (errSubmit) {
+      errSubmit.textContent = msg;
+      errSubmit.classList.add('show');
+    } else {
+      alert(msg);
+    }
+  } catch {
+    if (errSubmit) {
+      errSubmit.textContent = 'Error de conexión con el servidor. Intenta de nuevo.';
+      errSubmit.classList.add('show');
+    }
+  } finally {
+    // Re-habilitar campos por si el usuario vuelve atrás a corregir algo
+    ['egresado', 'estudiante', 'empresa'].forEach((role) => {
+      const container = document.getElementById('fields-' + role);
+      if (!container) return;
+      container.querySelectorAll('input, select, textarea').forEach((el) => {
+        el.disabled = false;
+      });
+    });
+    if (btn) {
+      btn.disabled = false;
+      btn.innerHTML = originalBtnHtml;
+    }
+  }
 }
+
+document.addEventListener('DOMContentLoaded', () => {
+  const params = new URLSearchParams(window.location.search);
+  const urlError = params.get('error');
+  if (urlError) {
+    const roleErr = document.getElementById('role-error');
+    if (roleErr) {
+      roleErr.textContent = urlError;
+      roleErr.classList.add('show');
+    }
+  }
+});

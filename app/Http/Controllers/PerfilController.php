@@ -36,10 +36,12 @@ class PerfilController extends Controller
         /** @var Usuario|null $user */
         $user = Auth::user();
 
-        $vacantesCount = Vacante::where('activa', true)->count();
-        $estudiantesCount = Estudiante::count();
-        $empresasCount = Empresa::count();
-        $egresadosCount = Egresado::count();
+        $publicCounts = Cache::remember('uniempleo:global-stats', 60, static fn (): array => [
+            'vacantes' => Vacante::where('activa', true)->count(),
+            'estudiantes' => Estudiante::count(),
+            'empresas' => Empresa::count(),
+            'egresados' => Egresado::count(),
+        ]);
 
         $alertasCount = $user !== null
             ? Alerta::where('usuario_id', $user->id)->count()
@@ -52,10 +54,10 @@ class PerfilController extends Controller
         return response()->json([
             'ok' => true,
             'counts' => [
-                'vacantes' => $vacantesCount,
-                'estudiantes' => $estudiantesCount,
-                'empresas' => $empresasCount,
-                'egresados' => $egresadosCount,
+                'vacantes' => $publicCounts['vacantes'],
+                'estudiantes' => $publicCounts['estudiantes'],
+                'empresas' => $publicCounts['empresas'],
+                'egresados' => $publicCounts['egresados'],
                 'alertas' => $alertasCount,
             ],
             'vistas' => $vistasCount,
@@ -76,10 +78,11 @@ class PerfilController extends Controller
 
         $est = $user->estudiante;
 
-        $postulacionesCount = Postulacion::where('usuario_id', $user->id)->count();
-        $entrevistasCount = Postulacion::where('usuario_id', $user->id)
-            ->where('estado', 'entrevista')
-            ->count();
+        $postStats = Postulacion::where('usuario_id', $user->id)
+            ->selectRaw("COUNT(*) as total, COALESCE(SUM(CASE WHEN estado = 'entrevista' THEN 1 ELSE 0 END), 0) as entrevistas")
+            ->first();
+        $postulacionesCount = (int) ($postStats->total ?? 0);
+        $entrevistasCount = (int) ($postStats->entrevistas ?? 0);
         $vistasCount = VistaPerfil::where('usuario_id', $user->id)->count();
 
         return response()->json([
@@ -261,10 +264,11 @@ class PerfilController extends Controller
 
         $egr = $user->egresado;
 
-        $postulacionesCount = Postulacion::where('usuario_id', $user->id)->count();
-        $entrevistasCount = Postulacion::where('usuario_id', $user->id)
-            ->where('estado', 'entrevista')
-            ->count();
+        $postStats = Postulacion::where('usuario_id', $user->id)
+            ->selectRaw("COUNT(*) as total, COALESCE(SUM(CASE WHEN estado = 'entrevista' THEN 1 ELSE 0 END), 0) as entrevistas")
+            ->first();
+        $postulacionesCount = (int) ($postStats->total ?? 0);
+        $entrevistasCount = (int) ($postStats->entrevistas ?? 0);
         $vistasCount = VistaPerfil::where('usuario_id', $user->id)->count();
 
         return response()->json([
@@ -437,11 +441,15 @@ class PerfilController extends Controller
 
         $emp = $user->empresa;
 
-        $vacantesCount = Vacante::where('empresa_id', $emp->id)->where('activa', true)->count();
-        $candidatosCount = Postulacion::whereHas('vacante', function ($q) use ($emp): void {
-            $q->where('empresa_id', $emp->id);
-        })->distinct('usuario_id')->count('usuario_id');
-        $vistasCount = (int) Vacante::where('empresa_id', $emp->id)->sum('vista_count');
+        $vacStats = Vacante::where('empresa_id', $emp->id)
+            ->selectRaw('COALESCE(SUM(CASE WHEN activa THEN 1 ELSE 0 END), 0) as activas, COALESCE(SUM(vista_count), 0) as vistas')
+            ->first();
+        $vacantesCount = (int) ($vacStats->activas ?? 0);
+        $vistasCount = (int) ($vacStats->vistas ?? 0);
+        $candidatosCount = (int) Postulacion::join('vacantes', 'vacantes.id', '=', 'postulaciones.vacante_id')
+            ->where('vacantes.empresa_id', $emp->id)
+            ->distinct('postulaciones.usuario_id')
+            ->count('postulaciones.usuario_id');
 
         return response()->json([
             'ok' => true,
@@ -479,14 +487,18 @@ class PerfilController extends Controller
 
         $emp = $user->empresa;
 
-        $vacantesActivas = Vacante::where('empresa_id', $emp->id)->where('activa', true)->count();
-        $totalCandidatos = Postulacion::whereHas('vacante', function ($q) use ($emp): void {
-            $q->where('empresa_id', $emp->id);
-        })->distinct('usuario_id')->count('usuario_id');
-        $totalVistas = (int) Vacante::where('empresa_id', $emp->id)->sum('vista_count');
-        $entrevistas = Postulacion::whereHas('vacante', function ($q) use ($emp): void {
-            $q->where('empresa_id', $emp->id);
-        })->where('estado', 'entrevista')->count();
+        $vacStats = Vacante::where('empresa_id', $emp->id)
+            ->selectRaw('COALESCE(SUM(CASE WHEN activa THEN 1 ELSE 0 END), 0) as activas, COALESCE(SUM(vista_count), 0) as vistas')
+            ->first();
+        $postStats = Postulacion::join('vacantes', 'vacantes.id', '=', 'postulaciones.vacante_id')
+            ->where('vacantes.empresa_id', $emp->id)
+            ->selectRaw("COUNT(DISTINCT postulaciones.usuario_id) as candidatos, COALESCE(SUM(CASE WHEN postulaciones.estado = 'entrevista' THEN 1 ELSE 0 END), 0) as entrevistas")
+            ->first();
+
+        $vacantesActivas = (int) ($vacStats->activas ?? 0);
+        $totalVistas = (int) ($vacStats->vistas ?? 0);
+        $totalCandidatos = (int) ($postStats->candidatos ?? 0);
+        $entrevistas = (int) ($postStats->entrevistas ?? 0);
 
         return response()->json([
             'ok' => true,
@@ -514,21 +526,29 @@ class PerfilController extends Controller
 
         $emp = $user->empresa;
 
+        $sixMonthsStart = Carbon::now()->startOfMonth()->subMonths(5);
+        $timestamps = Postulacion::join('vacantes', 'vacantes.id', '=', 'postulaciones.vacante_id')
+            ->where('vacantes.empresa_id', $emp->id)
+            ->where('postulaciones.created_at', '>=', $sixMonthsStart)
+            ->pluck('postulaciones.created_at');
+
+        $countsByMonth = [];
+        foreach ($timestamps as $ts) {
+            if ($ts !== null) {
+                $key = Carbon::parse($ts)->format('Y-m');
+                $countsByMonth[$key] = ($countsByMonth[$key] ?? 0) + 1;
+            }
+        }
+
         $postulacionesPorMes = [];
         for ($i = 5; $i >= 0; $i--) {
             $monthStart = Carbon::now()->startOfMonth()->subMonths($i);
-            $monthEnd = $monthStart->copy()->endOfMonth();
-
-            $count = Postulacion::whereHas('vacante', function ($q) use ($emp): void {
-                $q->where('empresa_id', $emp->id);
-            })
-                ->whereBetween('created_at', [$monthStart, $monthEnd])
-                ->count();
+            $key = $monthStart->format('Y-m');
 
             $postulacionesPorMes[] = [
-                'month' => $monthStart->format('Y-m'),
+                'month' => $key,
                 'label' => self::MONTH_NAMES[(int) $monthStart->format('n')] ?? $monthStart->format('M'),
-                'count' => $count,
+                'count' => $countsByMonth[$key] ?? 0,
             ];
         }
 
@@ -716,6 +736,9 @@ class PerfilController extends Controller
                 'created_at' => now(),
             ]);
         });
+
+        Cache::forget('uniempleo:empresas-aliadas');
+        Cache::forget('uniempleo:public-vacantes');
 
         return response()->json([
             'ok' => true,
@@ -1016,19 +1039,22 @@ class PerfilController extends Controller
 
     public function empresasAliadas(): JsonResponse
     {
-        $empresas = Empresa::withCount(['vacantes as vacantes_activas' => function ($q): void {
-            $q->where('activa', true);
-        }])
-            ->get()
-            ->filter(fn (Empresa $e): bool => ($e->vacantes_activas ?? 0) > 0)
-            ->sortByDesc('vacantes_activas')
-            ->values()
-            ->map(fn (Empresa $e): array => [
-                'empresa_id' => $e->id,
-                'empresa_nombre' => $e->razon,
-                'empresa_sector' => $e->sector ?: 'Sector sin definir',
-                'vacantes_activas' => $e->vacantes_activas ?? 0,
-            ]);
+        $empresas = Cache::remember('uniempleo:empresas-aliadas', 60, static function (): array {
+            return Empresa::withCount(['vacantes as vacantes_activas' => function ($q): void {
+                $q->where('activa', true);
+            }])
+                ->get()
+                ->filter(fn (Empresa $e): bool => ($e->vacantes_activas ?? 0) > 0)
+                ->sortByDesc('vacantes_activas')
+                ->values()
+                ->map(fn (Empresa $e): array => [
+                    'empresa_id' => $e->id,
+                    'empresa_nombre' => $e->razon,
+                    'empresa_sector' => $e->sector ?: 'Sector sin definir',
+                    'vacantes_activas' => $e->vacantes_activas ?? 0,
+                ])
+                ->all();
+        });
 
         return response()->json([
             'ok' => true,
@@ -1041,20 +1067,28 @@ class PerfilController extends Controller
      */
     private function buildPostulacionesPorMesForUser(int $userId): array
     {
-        $result = [];
+        $sixMonthsStart = Carbon::now()->startOfMonth()->subMonths(5);
+        $timestamps = Postulacion::where('usuario_id', $userId)
+            ->where('created_at', '>=', $sixMonthsStart)
+            ->pluck('created_at');
 
+        $countsByMonth = [];
+        foreach ($timestamps as $ts) {
+            if ($ts !== null) {
+                $key = Carbon::parse($ts)->format('Y-m');
+                $countsByMonth[$key] = ($countsByMonth[$key] ?? 0) + 1;
+            }
+        }
+
+        $result = [];
         for ($i = 5; $i >= 0; $i--) {
             $monthStart = Carbon::now()->startOfMonth()->subMonths($i);
-            $monthEnd = $monthStart->copy()->endOfMonth();
-
-            $count = Postulacion::where('usuario_id', $userId)
-                ->whereBetween('created_at', [$monthStart, $monthEnd])
-                ->count();
+            $key = $monthStart->format('Y-m');
 
             $result[] = [
-                'month' => $monthStart->format('Y-m'),
+                'month' => $key,
                 'label' => self::MONTH_NAMES[(int) $monthStart->format('n')] ?? $monthStart->format('M'),
-                'count' => $count,
+                'count' => $countsByMonth[$key] ?? 0,
             ];
         }
 
