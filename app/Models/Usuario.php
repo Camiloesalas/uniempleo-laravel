@@ -37,6 +37,7 @@ class Usuario extends Authenticatable
      */
     protected $hidden = [
         'password_hash',
+        'remember_token',
         'reset_token',
         'reset_expira',
     ];

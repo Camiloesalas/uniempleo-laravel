@@ -166,7 +166,7 @@ class AuthController extends Controller
                 return $this->registroError($request, 'Por favor completa todos los campos requeridos del estudiante.', 422);
             }
 
-            if (Usuario::where('email', $email)->exists()) {
+            if (Usuario::whereRaw('LOWER(email) = ?', [$email])->exists()) {
                 return $this->registroError($request, 'El correo electrónico ya está registrado.', 409);
             }
 
@@ -214,7 +214,7 @@ class AuthController extends Controller
                 return $this->registroError($request, 'Por favor completa todos los campos requeridos del egresado.', 422);
             }
 
-            if (Usuario::where('email', $email)->exists()) {
+            if (Usuario::whereRaw('LOWER(email) = ?', [$email])->exists()) {
                 return $this->registroError($request, 'El correo electrónico ya está registrado.', 409);
             }
 
@@ -262,7 +262,7 @@ class AuthController extends Controller
                 return $this->registroError($request, 'Por favor completa todos los campos requeridos de la empresa.', 422);
             }
 
-            if (Usuario::where('email', $email)->exists()) {
+            if (Usuario::whereRaw('LOWER(email) = ?', [$email])->exists()) {
                 return $this->registroError($request, 'El correo corporativo ya está registrado.', 409);
             }
 
@@ -325,7 +325,7 @@ class AuthController extends Controller
             ], 422);
         }
 
-        $usuario = Usuario::where('email', $email)->first();
+        $usuario = Usuario::whereRaw('LOWER(email) = ?', [$email])->first();
 
         if ($usuario !== null) {
             $token = bin2hex(random_bytes(32));
@@ -431,7 +431,7 @@ class AuthController extends Controller
     private function buscarUsuario(string $identificador, string $tipo): ?Usuario
     {
         if (str_contains($identificador, '@')) {
-            return Usuario::where('email', Str::lower($identificador))
+            return Usuario::whereRaw('LOWER(email) = ?', [Str::lower($identificador)])
                 ->where('tipo', $tipo)
                 ->first();
         }

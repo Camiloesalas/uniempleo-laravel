@@ -24,6 +24,7 @@ return new class extends Migration
                 $table->boolean('activo')->default(true)->index();
                 $table->string('reset_token', 64)->nullable()->index();
                 $table->dateTime('reset_expira')->nullable();
+                $table->rememberToken();
             });
         }
 
