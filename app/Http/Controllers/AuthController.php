@@ -9,6 +9,7 @@ use App\Models\Egresado;
 use App\Models\Empresa;
 use App\Models\Estudiante;
 use App\Models\Usuario;
+use Illuminate\Database\UniqueConstraintViolationException;
 use Illuminate\Http\JsonResponse;
 use Illuminate\Http\RedirectResponse;
 use Illuminate\Http\Request;
@@ -174,33 +175,45 @@ class AuthController extends Controller
                 return $this->registroError($request, 'El código estudiantil o la cédula ya están registrados.', 409);
             }
 
+            $nombres = mb_substr($nombres, 0, 150);
+            $apellidos = mb_substr($apellidos, 0, 150);
+            $cedula = mb_substr($cedula, 0, 30);
+            $codigo = mb_substr($codigo, 0, 50);
+            $email = mb_substr($email, 0, 191);
+            $telefono = mb_substr($telefono, 0, 30);
+            $programa = mb_substr($programa, 0, 150);
+
             $cvPath = $request->hasFile('cv')
                 ? $request->file('cv')->store('cvs', 'local')
                 : null;
 
-            DB::transaction(function () use ($email, $nombres, $apellidos, $password, $cedula, $codigo, $telefono, $programa, $cvPath): void {
-                $usuario = new Usuario([
-                    'email' => $email,
-                    'nombres' => $nombres,
-                    'apellidos' => $apellidos,
-                    'password_hash' => Hash::make($password),
-                ]);
-                $usuario->tipo = 'estudiante';
-                $usuario->activo = true;
-                $usuario->save();
+            try {
+                DB::transaction(function () use ($email, $nombres, $apellidos, $password, $cedula, $codigo, $telefono, $programa, $cvPath): void {
+                    $usuario = new Usuario([
+                        'email' => $email,
+                        'nombres' => $nombres,
+                        'apellidos' => $apellidos,
+                        'password_hash' => Hash::make($password),
+                    ]);
+                    $usuario->tipo = 'estudiante';
+                    $usuario->activo = true;
+                    $usuario->save();
 
-                Estudiante::create([
-                    'usuario_id' => $usuario->id,
-                    'nombres' => $nombres,
-                    'apellidos' => $apellidos,
-                    'cedula' => $cedula,
-                    'codigo' => $codigo,
-                    'correo' => $email,
-                    'telefono' => $telefono,
-                    'programa' => $programa,
-                    'cv_path' => $cvPath ?: null,
-                ]);
-            });
+                    Estudiante::create([
+                        'usuario_id' => $usuario->id,
+                        'nombres' => $nombres,
+                        'apellidos' => $apellidos,
+                        'cedula' => $cedula,
+                        'codigo' => $codigo,
+                        'correo' => $email,
+                        'telefono' => $telefono,
+                        'programa' => $programa,
+                        'cv_path' => $cvPath ?: null,
+                    ]);
+                });
+            } catch (UniqueConstraintViolationException) {
+                return $this->registroError($request, 'El correo electrónico, código o cédula ya están registrados.', 409);
+            }
         } elseif ($tipo === 'egresado') {
             $nombres = trim((string) $request->input('nombres', ''));
             $apellidos = trim((string) $request->input('apellidos', ''));
@@ -222,33 +235,45 @@ class AuthController extends Controller
                 return $this->registroError($request, 'La cédula ya está registrada.', 409);
             }
 
+            $nombres = mb_substr($nombres, 0, 150);
+            $apellidos = mb_substr($apellidos, 0, 150);
+            $cedula = mb_substr($cedula, 0, 30);
+            $codigo = mb_substr($codigo, 0, 50);
+            $email = mb_substr($email, 0, 191);
+            $telefono = mb_substr($telefono, 0, 30);
+            $programa = mb_substr($programa, 0, 150);
+
             $cvPath = $request->hasFile('cv')
                 ? $request->file('cv')->store('cvs', 'local')
                 : null;
 
-            DB::transaction(function () use ($email, $nombres, $apellidos, $password, $cedula, $codigo, $telefono, $programa, $cvPath): void {
-                $usuario = new Usuario([
-                    'email' => $email,
-                    'nombres' => $nombres,
-                    'apellidos' => $apellidos,
-                    'password_hash' => Hash::make($password),
-                ]);
-                $usuario->tipo = 'egresado';
-                $usuario->activo = true;
-                $usuario->save();
+            try {
+                DB::transaction(function () use ($email, $nombres, $apellidos, $password, $cedula, $codigo, $telefono, $programa, $cvPath): void {
+                    $usuario = new Usuario([
+                        'email' => $email,
+                        'nombres' => $nombres,
+                        'apellidos' => $apellidos,
+                        'password_hash' => Hash::make($password),
+                    ]);
+                    $usuario->tipo = 'egresado';
+                    $usuario->activo = true;
+                    $usuario->save();
 
-                Egresado::create([
-                    'usuario_id' => $usuario->id,
-                    'nombres' => $nombres,
-                    'apellidos' => $apellidos,
-                    'cedula' => $cedula,
-                    'codigo' => $codigo !== '' ? $codigo : null,
-                    'correo' => $email,
-                    'telefono' => $telefono,
-                    'programa' => $programa,
-                    'cv_path' => $cvPath ?: null,
-                ]);
-            });
+                    Egresado::create([
+                        'usuario_id' => $usuario->id,
+                        'nombres' => $nombres,
+                        'apellidos' => $apellidos,
+                        'cedula' => $cedula,
+                        'codigo' => $codigo !== '' ? $codigo : null,
+                        'correo' => $email,
+                        'telefono' => $telefono,
+                        'programa' => $programa,
+                        'cv_path' => $cvPath ?: null,
+                    ]);
+                });
+            } catch (UniqueConstraintViolationException) {
+                return $this->registroError($request, 'El correo electrónico o la cédula ya están registrados.', 409);
+            }
         } else {
             $razon = trim((string) ($request->input('em_razon') ?: $request->input('razon', '')));
             $nit = trim((string) ($request->input('em_nit') ?: $request->input('nit', '')));
@@ -270,26 +295,38 @@ class AuthController extends Controller
                 return $this->registroError($request, 'El NIT ya está registrado.', 409);
             }
 
-            DB::transaction(function () use ($email, $razon, $password, $nit, $contacto, $cargo, $telefono, $sector): void {
-                $usuario = new Usuario([
-                    'email' => $email,
-                    'nombres' => $razon,
-                    'password_hash' => Hash::make($password),
-                ]);
-                $usuario->tipo = 'empresa';
-                $usuario->activo = true;
-                $usuario->save();
+            $razon = mb_substr($razon, 0, 200);
+            $nit = mb_substr($nit, 0, 50);
+            $contacto = mb_substr($contacto, 0, 150);
+            $cargo = mb_substr($cargo, 0, 100);
+            $email = mb_substr($email, 0, 191);
+            $telefono = mb_substr($telefono, 0, 30);
+            $sector = mb_substr($sector, 0, 100);
 
-                Empresa::create([
-                    'usuario_id' => $usuario->id,
-                    'razon' => $razon,
-                    'nit' => $nit,
-                    'contacto' => $contacto,
-                    'cargo' => $cargo,
-                    'telefono' => $telefono,
-                    'sector' => $sector,
-                ]);
-            });
+            try {
+                DB::transaction(function () use ($email, $razon, $password, $nit, $contacto, $cargo, $telefono, $sector): void {
+                    $usuario = new Usuario([
+                        'email' => $email,
+                        'nombres' => mb_substr($razon, 0, 150),
+                        'password_hash' => Hash::make($password),
+                    ]);
+                    $usuario->tipo = 'empresa';
+                    $usuario->activo = true;
+                    $usuario->save();
+
+                    Empresa::create([
+                        'usuario_id' => $usuario->id,
+                        'razon' => $razon,
+                        'nit' => $nit,
+                        'contacto' => $contacto,
+                        'cargo' => $cargo,
+                        'telefono' => $telefono,
+                        'sector' => $sector,
+                    ]);
+                });
+            } catch (UniqueConstraintViolationException) {
+                return $this->registroError($request, 'El correo corporativo o el NIT ya están registrados.', 409);
+            }
         }
 
         if ($request->expectsJson() || $request->ajax()) {
@@ -333,7 +370,8 @@ class AuthController extends Controller
             $usuario->reset_expira = now()->addMinutes(30);
             $usuario->save();
 
-            $resetUrl = url('/restablecer?token='.urlencode($token));
+            $baseUrl = rtrim((string) config('app.url'), '/');
+            $resetUrl = "{$baseUrl}/restablecer?token=".urlencode($token);
             Mail::raw(
                 "Hola {$usuario->nombres},\n\nSolicitaste restablecer tu contraseña en Uniempleo.\nUsa el siguiente enlace (válido por 30 minutos):\n{$resetUrl}\n\nSi no solicitaste este cambio, ignora este correo.",
                 function ($message) use ($usuario): void {
@@ -420,7 +458,14 @@ class AuthController extends Controller
         $usuario->password_hash = Hash::make($password);
         $usuario->reset_token = null;
         $usuario->reset_expira = null;
+        $usuario->setRememberToken(Str::random(60));
         $usuario->save();
+
+        if (config('session.driver') === 'database') {
+            DB::table((string) config('session.table', 'sessions'))
+                ->where('user_id', $usuario->id)
+                ->delete();
+        }
 
         return response()->json([
             'ok' => true,

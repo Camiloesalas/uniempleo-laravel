@@ -193,14 +193,13 @@ class PerfilController extends Controller
 
         $oldCvPath = $est->cv_path;
         $cvPath = $oldCvPath;
+        $uploadedNewCv = false;
         if ($request->hasFile('cv')) {
             $cvPath = $request->file('cv')->store('cvs', 'local');
-            if ($oldCvPath && $oldCvPath !== $cvPath && Storage::disk('local')->exists($oldCvPath)) {
-                Storage::disk('local')->delete($oldCvPath);
-            }
+            $uploadedNewCv = true;
         }
 
-        DB::transaction(function () use ($user, $est, $nombres, $apellidos, $cedula, $codigo, $correo, $telefono, $ciudad, $programa, $semestre, $promedio, $aptoPracticas, $cvPath): void {
+        DB::transaction(function () use ($user, $est, $nombres, $apellidos, $cedula, $codigo, $correo, $telefono, $ciudad, $programa, $semestre, $promedio, $aptoPracticas, $cvPath, $oldCvPath, $uploadedNewCv): void {
             $est->fill([
                 'usuario_id' => $user->id,
                 'nombres' => mb_substr($nombres, 0, 150),
@@ -219,10 +218,10 @@ class PerfilController extends Controller
             $est->save();
 
             if ($nombres !== '') {
-                $user->nombres = $nombres;
+                $user->nombres = mb_substr($nombres, 0, 150);
             }
             if ($apellidos !== '') {
-                $user->apellidos = $apellidos;
+                $user->apellidos = mb_substr($apellidos, 0, 150);
             }
             $user->save();
 
@@ -232,6 +231,14 @@ class PerfilController extends Controller
                 'mensaje' => 'Tu perfil ha sido actualizado correctamente',
                 'created_at' => now(),
             ]);
+
+            if ($uploadedNewCv && $oldCvPath && $oldCvPath !== $cvPath && str_starts_with($oldCvPath, 'cvs/')) {
+                DB::afterCommit(function () use ($oldCvPath): void {
+                    if (Storage::disk('local')->exists($oldCvPath)) {
+                        Storage::disk('local')->delete($oldCvPath);
+                    }
+                });
+            }
         });
 
         return response()->json([
@@ -362,14 +369,13 @@ class PerfilController extends Controller
 
         $oldCvPath = $egr->cv_path;
         $cvPath = $oldCvPath;
+        $uploadedNewCv = false;
         if ($request->hasFile('cv')) {
             $cvPath = $request->file('cv')->store('cvs', 'local');
-            if ($oldCvPath && $oldCvPath !== $cvPath && Storage::disk('local')->exists($oldCvPath)) {
-                Storage::disk('local')->delete($oldCvPath);
-            }
+            $uploadedNewCv = true;
         }
 
-        DB::transaction(function () use ($user, $egr, $nombres, $apellidos, $cedula, $codigo, $correo, $telefono, $ciudad, $programa, $titulo, $experiencia, $anioGrado, $cvPath): void {
+        DB::transaction(function () use ($user, $egr, $nombres, $apellidos, $cedula, $codigo, $correo, $telefono, $ciudad, $programa, $titulo, $experiencia, $anioGrado, $cvPath, $oldCvPath, $uploadedNewCv): void {
             $egr->fill([
                 'usuario_id' => $user->id,
                 'nombres' => mb_substr($nombres, 0, 150),
@@ -388,10 +394,10 @@ class PerfilController extends Controller
             $egr->save();
 
             if ($nombres !== '') {
-                $user->nombres = $nombres;
+                $user->nombres = mb_substr($nombres, 0, 150);
             }
             if ($apellidos !== '') {
-                $user->apellidos = $apellidos;
+                $user->apellidos = mb_substr($apellidos, 0, 150);
             }
             $user->save();
 
@@ -401,6 +407,14 @@ class PerfilController extends Controller
                 'mensaje' => 'Tu perfil ha sido actualizado correctamente',
                 'created_at' => now(),
             ]);
+
+            if ($uploadedNewCv && $oldCvPath && $oldCvPath !== $cvPath && str_starts_with($oldCvPath, 'cvs/')) {
+                DB::afterCommit(function () use ($oldCvPath): void {
+                    if (Storage::disk('local')->exists($oldCvPath)) {
+                        Storage::disk('local')->delete($oldCvPath);
+                    }
+                });
+            }
         });
 
         return response()->json([
@@ -692,7 +706,7 @@ class PerfilController extends Controller
                 'telefono' => $telefono !== '' ? mb_substr($telefono, 0, 30) : null,
             ]);
 
-            $user->nombres = $razon;
+            $user->nombres = mb_substr($razon, 0, 150);
             $user->save();
 
             Alerta::create([

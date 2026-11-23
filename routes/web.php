@@ -35,13 +35,13 @@ Route::middleware(['auth', 'role:empresa'])->group(function (): void {
 });
 
 // ── Autenticación y Recuperación de Cuenta ──
-Route::post('/login', [AuthController::class, 'login']);
-Route::post('/PHP/login.php', [AuthController::class, 'login']);
-
 Route::post('/logout', [AuthController::class, 'logout'])->name('logout');
 Route::post('/PHP/logout.php', [AuthController::class, 'logout']);
 
 Route::middleware('throttle:uniempleo-auth')->group(function (): void {
+    Route::post('/login', [AuthController::class, 'login']);
+    Route::post('/PHP/login.php', [AuthController::class, 'login']);
+
     Route::post('/registro', [AuthController::class, 'registro']);
     Route::post('/PHP/registro.php', [AuthController::class, 'registro']);
 

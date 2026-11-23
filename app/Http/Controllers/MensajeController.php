@@ -206,11 +206,32 @@ class MensajeController extends Controller
         if ($action === 'cargar') {
             $otroId = (int) ($request->query('receptor_id') ?? $request->input('receptor_id', 0));
 
-            if ($otroId <= 0) {
+            if ($otroId <= 0 || $otroId === $user->id) {
                 return response()->json([
                     'ok' => false,
                     'msg' => 'Receptor requerido',
                 ], 422);
+            }
+
+            $otro = Usuario::with('empresa')->find($otroId);
+            if ($otro === null) {
+                return response()->json([
+                    'ok' => false,
+                    'msg' => 'Usuario no encontrado',
+                ], 404);
+            }
+
+            $hasExistingThread = Mensaje::where(function ($q) use ($user, $otroId): void {
+                $q->where('emisor_id', $user->id)->where('receptor_id', $otroId);
+            })->orWhere(function ($q) use ($user, $otroId): void {
+                $q->where('emisor_id', $otroId)->where('receptor_id', $user->id);
+            })->exists();
+
+            if (! $hasExistingThread && ! $this->canMessage($user, $otro)) {
+                return response()->json([
+                    'ok' => false,
+                    'msg' => 'No tienes permiso para ver mensajes con este usuario.',
+                ], 403);
             }
 
             $mensajes = Mensaje::where(function ($q) use ($user, $otroId): void {

@@ -8,12 +8,15 @@ const titles = {
     perfil:       ['Perfil empresa','Información de tu empresa']
   };
 
-// Función para escapar HTML y prevenir XSS
+// Función para escapar HTML (incluyendo comillas) y prevenir XSS
 function escapeHtml(text) {
-  if (!text) return '';
-  const div = document.createElement('div');
-  div.textContent = text;
-  return div.innerHTML;
+  if (text === null || text === undefined) return '';
+  return String(text)
+    .replace(/&/g, '&amp;')
+    .replace(/</g, '&lt;')
+    .replace(/>/g, '&gt;')
+    .replace(/"/g, '&quot;')
+    .replace(/'/g, '&#039;');
 }
 
 function formatAlertTime(dateString) {
@@ -940,10 +943,25 @@ function renderCandidatos(vacantes, isSearchResult = false) {
           </div>
         </div>
         <div style="display:flex;gap:8px;margin-top:12px">
-          <button class="btn-ver" onclick="event.stopPropagation(); viewCandidateProfile(${candidato.user_id}, ${vacante.id})">Ver perfil</button>
-          <button class="btn-ver" onclick="event.stopPropagation(); openCandidateChat(${candidato.user_id},'${escapeHtml(candidato.nombre || candidato.email.split('@')[0]).replace(/'/g, "\\'")}', ${vacante.id}, '${escapeHtml(vacante.titulo).replace(/'/g, "\\'")}')">Mensajear</button>
+          <button class="btn-ver btn-ver-perfil" type="button">Ver perfil</button>
+          <button class="btn-ver btn-mensajear" type="button">Mensajear</button>
         </div>
       `;
+      const btnPerfil = candidatoDiv.querySelector('.btn-ver-perfil');
+      if (btnPerfil) {
+        btnPerfil.addEventListener('click', (e) => {
+          e.stopPropagation();
+          viewCandidateProfile(candidato.user_id, vacante.id);
+        });
+      }
+      const btnMsg = candidatoDiv.querySelector('.btn-mensajear');
+      if (btnMsg) {
+        const displayName = candidato.nombre || (candidato.email ? candidato.email.split('@')[0] : 'Candidato');
+        btnMsg.addEventListener('click', (e) => {
+          e.stopPropagation();
+          openCandidateChat(candidato.user_id, displayName, vacante.id, vacante.titulo || '');
+        });
+      }
       vacanteDiv.querySelector('.candidatos-por-vacante').appendChild(candidatoDiv);
     });
 
@@ -1012,11 +1030,27 @@ function renderCandidatosSearchResults(vacantes) {
           <span class="tag">${escapeHtml(vacante.titulo)}</span>
         </div>
         <div class="vacante-actions">
-          <button class="btn-ver" onclick="event.stopPropagation(); viewCandidateProfile(${candidato.user_id}, ${vacante.id})">Ver perfil completo</button>
-          <button class="btn-ver" onclick="event.stopPropagation(); openCandidateChat(${candidato.user_id},'${escapeHtml(candidato.nombre || candidato.email.split('@')[0]).replace(/'/g, "\\'")}', ${vacante.id}, '${escapeHtml(vacante.titulo).replace(/'/g, "\\'")}')">Contactar</button>
+          <button class="btn-ver btn-ver-perfil" type="button">Ver perfil completo</button>
+          <button class="btn-ver btn-contactar" type="button">Contactar</button>
         </div>
       </div>
     `;
+
+    const btnPerfilCard = candidatoCard.querySelector('.btn-ver-perfil');
+    if (btnPerfilCard) {
+      btnPerfilCard.addEventListener('click', (e) => {
+        e.stopPropagation();
+        viewCandidateProfile(candidato.user_id, vacante.id);
+      });
+    }
+    const btnContactarCard = candidatoCard.querySelector('.btn-contactar');
+    if (btnContactarCard) {
+      const displayName = candidato.nombre || (candidato.email ? candidato.email.split('@')[0] : 'Candidato');
+      btnContactarCard.addEventListener('click', (e) => {
+        e.stopPropagation();
+        openCandidateChat(candidato.user_id, displayName, vacante.id, vacante.titulo || '');
+      });
+    }
 
     container.appendChild(candidatoCard);
   });
@@ -1635,7 +1669,7 @@ function cancelEdit() {
   infoRows.forEach(row => {
     const key = row.querySelector('.info-key').textContent;
     const valEl = row.querySelector('.info-val');
-    valEl.innerHTML = originalData[key] || '—';
+    valEl.textContent = originalData[key] || '—';
   });
 
   btnEdit.textContent = '✏️ Editar perfil';

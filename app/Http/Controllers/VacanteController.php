@@ -19,14 +19,13 @@ class VacanteController extends Controller
 {
     public function publicIndex(): JsonResponse
     {
-        $vacantes = Vacante::with(['empresa.usuario'])
+        $vacantes = Vacante::with(['empresa'])
             ->where('activa', true)
             ->orderByDesc('fecha_pub')
             ->limit(100)
             ->get()
             ->map(function (Vacante $v): array {
                 $empresa = $v->empresa;
-                $usuarioEmpresa = $empresa?->usuario;
 
                 return [
                     'id' => $v->id,
@@ -51,7 +50,6 @@ class VacanteController extends Controller
                     'empresa' => $empresa?->razon ?? '',
                     'empresa_razon' => $empresa?->razon,
                     'empresa_contacto' => $empresa?->contacto,
-                    'usuario_email' => $usuarioEmpresa?->email,
                 ];
             });
 
@@ -72,9 +70,15 @@ class VacanteController extends Controller
             ], 400);
         }
 
-        $vacante = Vacante::with(['empresa.usuario'])->find($vacanteId);
+        $vacante = Vacante::with(['empresa'])->find($vacanteId);
 
-        if ($vacante === null) {
+        /** @var Usuario|null $viewer */
+        $viewer = Auth::user();
+        $empresa = $vacante?->empresa;
+        $ownerUserId = $empresa?->usuario_id;
+        $isOwner = $viewer !== null && $ownerUserId !== null && $viewer->id === $ownerUserId;
+
+        if ($vacante === null || (! $vacante->activa && ! $isOwner)) {
             return response()->json([
                 'ok' => false,
                 'msg' => 'Vacante no encontrada',
@@ -82,12 +86,8 @@ class VacanteController extends Controller
         }
 
         $registerView = in_array((string) $request->query('register_view', ''), ['1', 'true'], true);
-        /** @var Usuario|null $viewer */
-        $viewer = Auth::user();
-        $empresa = $vacante->empresa;
-        $ownerUserId = $empresa?->usuario_id;
 
-        if ($registerView && ($viewer === null || $viewer->id !== $ownerUserId)) {
+        if ($registerView && ! $isOwner) {
             $viewerKey = $viewer !== null ? "u:{$viewer->id}" : 'ip:'.sha1((string) $request->ip());
             $cacheKey = "vacante-view:{$vacante->id}:{$viewerKey}";
 
@@ -131,7 +131,6 @@ class VacanteController extends Controller
                 'empresa' => $empresa?->razon ?? '',
                 'empresa_razon' => $empresa?->razon,
                 'empresa_contacto' => $empresa?->contacto,
-                'usuario_email' => $empresa?->usuario?->email,
             ],
         ]);
     }
@@ -202,18 +201,18 @@ class VacanteController extends Controller
                 'empresa_id' => $empresa->id,
                 'titulo' => mb_substr($titulo, 0, 191),
                 'descripcion' => $descripcion,
-                'area' => $this->nullableTrim($request->input('area')),
+                'area' => $this->nullableTrim($request->input('area'), 100),
                 'requisitos' => $this->nullableTrim($request->input('requisitos')),
-                'ciudad' => $this->nullableTrim($request->input('ciudad')),
-                'tipo' => $this->nullableTrim($request->input('tipo')),
-                'jornada' => $this->nullableTrim($request->input('jornada')),
-                'educacion' => $this->nullableTrim($request->input('educacion')),
-                'modalidad' => $this->nullableTrim($request->input('modalidad')) ?? 'Presencial',
-                'salario' => $salario !== '' ? $salario : null,
-                'salario_min' => $salarioMin !== '' ? $salarioMin : null,
-                'salario_max' => $salarioMax !== '' ? $salarioMax : null,
+                'ciudad' => $this->nullableTrim($request->input('ciudad'), 100),
+                'tipo' => $this->nullableTrim($request->input('tipo'), 100),
+                'jornada' => $this->nullableTrim($request->input('jornada'), 100),
+                'educacion' => $this->nullableTrim($request->input('educacion'), 100),
+                'modalidad' => $this->nullableTrim($request->input('modalidad'), 50) ?? 'Presencial',
+                'salario' => $salario !== '' ? mb_substr($salario, 0, 100) : null,
+                'salario_min' => $salarioMin !== '' ? mb_substr($salarioMin, 0, 50) : null,
+                'salario_max' => $salarioMax !== '' ? mb_substr($salarioMax, 0, 50) : null,
                 'habilidad' => $habilidades !== '' ? $habilidades : null,
-                'experiencia' => $this->nullableTrim($request->input('experiencia')),
+                'experiencia' => $this->nullableTrim($request->input('experiencia'), 100),
                 'fecha_pub' => now(),
                 'activa' => true,
                 'estado' => 'activa',
@@ -281,18 +280,18 @@ class VacanteController extends Controller
             $vacante->update([
                 'titulo' => mb_substr($titulo, 0, 191),
                 'descripcion' => $descripcion,
-                'area' => $this->nullableTrim($request->input('area')),
+                'area' => $this->nullableTrim($request->input('area'), 100),
                 'requisitos' => $this->nullableTrim($request->input('requisitos')),
-                'ciudad' => $this->nullableTrim($request->input('ciudad')),
-                'tipo' => $this->nullableTrim($request->input('tipo')),
-                'jornada' => $this->nullableTrim($request->input('jornada')),
-                'educacion' => $this->nullableTrim($request->input('educacion')),
-                'modalidad' => $this->nullableTrim($request->input('modalidad')) ?? $vacante->modalidad,
-                'salario' => $salario !== '' ? $salario : null,
-                'salario_min' => $salarioMin !== '' ? $salarioMin : null,
-                'salario_max' => $salarioMax !== '' ? $salarioMax : null,
+                'ciudad' => $this->nullableTrim($request->input('ciudad'), 100),
+                'tipo' => $this->nullableTrim($request->input('tipo'), 100),
+                'jornada' => $this->nullableTrim($request->input('jornada'), 100),
+                'educacion' => $this->nullableTrim($request->input('educacion'), 100),
+                'modalidad' => $this->nullableTrim($request->input('modalidad'), 50) ?? $vacante->modalidad,
+                'salario' => $salario !== '' ? mb_substr($salario, 0, 100) : null,
+                'salario_min' => $salarioMin !== '' ? mb_substr($salarioMin, 0, 50) : null,
+                'salario_max' => $salarioMax !== '' ? mb_substr($salarioMax, 0, 50) : null,
                 'habilidad' => $habilidades !== '' ? $habilidades : null,
-                'experiencia' => $this->nullableTrim($request->input('experiencia')),
+                'experiencia' => $this->nullableTrim($request->input('experiencia'), 100),
             ]);
 
             Alerta::create([
@@ -376,10 +375,14 @@ class VacanteController extends Controller
         return $empresa;
     }
 
-    private function nullableTrim(mixed $value): ?string
+    private function nullableTrim(mixed $value, ?int $maxLength = null): ?string
     {
         $trimmed = trim((string) ($value ?? ''));
 
-        return $trimmed !== '' ? $trimmed : null;
+        if ($trimmed === '') {
+            return null;
+        }
+
+        return $maxLength !== null ? mb_substr($trimmed, 0, $maxLength) : $trimmed;
     }
 }

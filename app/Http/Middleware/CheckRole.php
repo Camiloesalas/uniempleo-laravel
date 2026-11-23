@@ -7,6 +7,7 @@ namespace App\Http\Middleware;
 use App\Models\Usuario;
 use Closure;
 use Illuminate\Http\Request;
+use Illuminate\Support\Facades\Auth;
 use Symfony\Component\HttpFoundation\Response;
 
 class CheckRole
@@ -22,6 +23,21 @@ class CheckRole
                     'ok' => false,
                     'msg' => 'No autenticado.',
                 ], 401);
+            }
+
+            return redirect()->route('login');
+        }
+
+        if (! $user->activo) {
+            Auth::logout();
+            $request->session()->invalidate();
+            $request->session()->regenerateToken();
+
+            if ($request->expectsJson() || $request->ajax()) {
+                return response()->json([
+                    'ok' => false,
+                    'msg' => 'Tu cuenta se encuentra desactivada.',
+                ], 403);
             }
 
             return redirect()->route('login');

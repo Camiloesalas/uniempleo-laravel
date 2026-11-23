@@ -8,6 +8,7 @@ use App\Models\Alerta;
 use App\Models\Postulacion;
 use App\Models\Usuario;
 use App\Models\Vacante;
+use Illuminate\Database\UniqueConstraintViolationException;
 use Illuminate\Http\JsonResponse;
 use Illuminate\Http\Request;
 use Illuminate\Support\Facades\Auth;
@@ -45,59 +46,73 @@ class PostulacionController extends Controller
             ], 422);
         }
 
-        $vacante = Vacante::with('empresa')->find($vacanteId);
+        try {
+            $result = DB::transaction(function () use ($vacanteId, $user, $mensaje): Postulacion|JsonResponse {
+                $vacante = Vacante::with('empresa')
+                    ->whereKey($vacanteId)
+                    ->lockForUpdate()
+                    ->first();
 
-        if ($vacante === null || ! $vacante->activa) {
-            return response()->json([
-                'ok' => false,
-                'msg' => 'Vacante no encontrada o inactiva',
-            ], 404);
-        }
+                if ($vacante === null || ! $vacante->activa) {
+                    return response()->json([
+                        'ok' => false,
+                        'msg' => 'Vacante no encontrada o inactiva',
+                    ], 404);
+                }
 
-        $alreadyApplied = Postulacion::where('vacante_id', $vacante->id)
-            ->where('usuario_id', $user->id)
-            ->exists();
+                $alreadyApplied = Postulacion::where('vacante_id', $vacante->id)
+                    ->where('usuario_id', $user->id)
+                    ->exists();
 
-        if ($alreadyApplied) {
+                if ($alreadyApplied) {
+                    return response()->json([
+                        'ok' => false,
+                        'msg' => 'Ya te has postulado a esta vacante',
+                    ], 409);
+                }
+
+                $created = Postulacion::create([
+                    'vacante_id' => $vacante->id,
+                    'usuario_id' => $user->id,
+                    'mensaje' => $mensaje !== '' ? mb_substr($mensaje, 0, 2000) : null,
+                    'estado' => 'enviada',
+                    'created_at' => now(),
+                ]);
+
+                $vacante->increment('postulaciones_count');
+
+                Alerta::create([
+                    'usuario_id' => $user->id,
+                    'tipo' => 'success',
+                    'mensaje' => "Postulación enviada a \"{$vacante->titulo}\"",
+                    'created_at' => now(),
+                ]);
+
+                if ($vacante->empresa?->usuario_id !== null) {
+                    Alerta::create([
+                        'usuario_id' => $vacante->empresa->usuario_id,
+                        'tipo' => 'info',
+                        'mensaje' => "Nueva postulación en tu vacante \"{$vacante->titulo}\"",
+                        'created_at' => now(),
+                    ]);
+                }
+
+                return $created;
+            });
+        } catch (UniqueConstraintViolationException) {
             return response()->json([
                 'ok' => false,
                 'msg' => 'Ya te has postulado a esta vacante',
             ], 409);
         }
 
-        $postulacion = DB::transaction(function () use ($vacante, $user, $mensaje): Postulacion {
-            $created = Postulacion::create([
-                'vacante_id' => $vacante->id,
-                'usuario_id' => $user->id,
-                'mensaje' => $mensaje !== '' ? mb_substr($mensaje, 0, 2000) : null,
-                'estado' => 'enviada',
-                'created_at' => now(),
-            ]);
-
-            $vacante->increment('postulaciones_count');
-
-            Alerta::create([
-                'usuario_id' => $user->id,
-                'tipo' => 'success',
-                'mensaje' => "Postulación enviada a \"{$vacante->titulo}\"",
-                'created_at' => now(),
-            ]);
-
-            if ($vacante->empresa?->usuario_id !== null) {
-                Alerta::create([
-                    'usuario_id' => $vacante->empresa->usuario_id,
-                    'tipo' => 'info',
-                    'mensaje' => "Nueva postulación en tu vacante \"{$vacante->titulo}\"",
-                    'created_at' => now(),
-                ]);
-            }
-
-            return $created;
-        });
+        if ($result instanceof JsonResponse) {
+            return $result;
+        }
 
         return response()->json([
             'ok' => true,
-            'id' => $postulacion->id,
+            'id' => $result->id,
         ], 201);
     }
 
