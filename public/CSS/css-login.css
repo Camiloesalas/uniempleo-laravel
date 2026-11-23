@@ -21,7 +21,7 @@
       overflow: hidden;
     }
 
-    /* ── LEFT PANEL ── */
+    /* ── LEFT PANEL (ZONA 1 + ZONA 2 3D) ── */
     .left-panel {
       width: 52%;
       position: relative;
@@ -31,23 +31,106 @@
       padding: 60px 70px;
       background: var(--dark2);
       overflow: hidden;
+      perspective: 1100px;
     }
 
-    /* Geometric background */
-    /* Decorative pseudo-elements removed */
+    /* ZONA 1: Fondo institucional Unicolombo con profundidad parallax */
+    .campus-bg-layer {
+      position: absolute;
+      inset: -24px;
+      background-image: url('/IMAGENES/unicolombo-campus-bg.jpg');
+      background-size: cover;
+      background-position: center 42%;
+      filter: saturate(0.92) contrast(1.06) brightness(0.76);
+      transform: translate3d(0, 0, -40px) scale(1.07);
+      transition: transform 0.25s cubic-bezier(0.22, 1, 0.36, 1);
+      will-change: transform;
+      pointer-events: none;
+      z-index: 0;
+    }
+
+    .campus-overlay {
+      position: absolute;
+      inset: 0;
+      background:
+        linear-gradient(102deg, rgba(13, 15, 20, 0.94) 0%, rgba(13, 15, 20, 0.80) 46%, rgba(13, 15, 20, 0.36) 100%),
+        linear-gradient(to top, rgba(13, 15, 20, 0.95) 0%, rgba(13, 15, 20, 0.45) 26%, transparent 52%);
+      pointer-events: none;
+      z-index: 1;
+    }
 
     .grid-lines {
       position: absolute;
       inset: 0;
       background-image:
-        linear-gradient(rgba(201,168,76,0.04) 1px, transparent 1px),
-        linear-gradient(90deg, rgba(201,168,76,0.04) 1px, transparent 1px);
+        linear-gradient(rgba(201,168,76,0.05) 1px, transparent 1px),
+        linear-gradient(90deg, rgba(201,168,76,0.05) 1px, transparent 1px);
       background-size: 60px 60px;
       pointer-events: none;
+      z-index: 2;
+    }
+
+    /* ZONA 2: Estudiante flotando con efecto 3D sobre el fondo */
+    .student-3d-stage {
+      position: absolute;
+      right: 22px;
+      bottom: 126px;
+      width: clamp(230px, 24vw, 355px);
+      height: clamp(330px, 56vh, 520px);
+      display: flex;
+      align-items: flex-end;
+      justify-content: center;
+      pointer-events: none;
+      transform-style: preserve-3d;
+      z-index: 3;
+    }
+
+    .student-3d-glow {
+      position: absolute;
+      width: 82%;
+      height: 68%;
+      bottom: 8%;
+      border-radius: 50%;
+      background: radial-gradient(circle, rgba(201, 168, 76, 0.32) 0%, rgba(201, 168, 76, 0.08) 46%, transparent 72%);
+      filter: blur(22px);
+      transform: translate3d(0, 0, -10px);
+      pointer-events: none;
+    }
+
+    .student-3d-figure {
+      position: relative;
+      width: 100%;
+      height: 100%;
+      display: flex;
+      align-items: flex-end;
+      justify-content: center;
+      transform-style: preserve-3d;
+      transition: transform 0.22s cubic-bezier(0.22, 1, 0.36, 1);
+      will-change: transform;
+      animation: studentFloat3D 6s ease-in-out infinite;
+    }
+
+    .student-3d-img {
+      width: 100%;
+      height: 100%;
+      object-fit: contain;
+      object-position: bottom center;
+      filter:
+        drop-shadow(-18px 26px 26px rgba(0, 0, 0, 0.78))
+        drop-shadow(0 0 24px rgba(201, 168, 76, 0.22));
+      -webkit-mask-image: linear-gradient(to bottom, #000 0%, #000 78%, transparent 100%);
+      mask-image: linear-gradient(to bottom, #000 0%, #000 78%, transparent 100%);
+      user-select: none;
+    }
+
+    @keyframes studentFloat3D {
+      0%, 100% { transform: translate3d(0, 0, 42px); }
+      50%      { transform: translate3d(0, -8px, 52px); }
     }
 
     .brand {
       position: relative;
+      z-index: 4;
       margin-bottom: 56px;
       animation: fadeDown 0.7s ease both;
     }
@@ -81,6 +164,8 @@
 
     .headline {
       position: relative;
+      z-index: 4;
+      max-width: 340px;
       animation: fadeDown 0.7s 0.1s ease both;
     }
     .headline h1 {
@@ -113,6 +198,7 @@
       gap: 40px;
       margin-top: 56px;
       position: relative;
+      z-index: 4;
       animation: fadeUp 0.7s 0.3s ease both;
     }
     
@@ -539,3 +625,244 @@
   display: none;
 }
 .modal-success.show { display: block; }
+
+/* ── ZONA 4: CHATBOT FLOTANTE UNIEMPLEO ── */
+.unibot-root {
+  position: fixed;
+  right: 22px;
+  bottom: 22px;
+  z-index: 950;
+  font-family: 'Sora', sans-serif;
+}
+
+.unibot-fab {
+  position: relative;
+  width: 56px;
+  height: 56px;
+  border-radius: 50%;
+  border: 1.5px solid rgba(232, 201, 122, 0.45);
+  background: linear-gradient(135deg, #C9A84C, #E8C97A);
+  color: #0D0F14;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  cursor: pointer;
+  box-shadow: 0 10px 28px rgba(0, 0, 0, 0.55), 0 0 18px rgba(201, 168, 76, 0.28);
+  transition: transform 0.22s ease, box-shadow 0.22s ease;
+}
+.unibot-fab:hover {
+  transform: translateY(-3px) scale(1.04);
+  box-shadow: 0 14px 32px rgba(0, 0, 0, 0.65), 0 0 24px rgba(201, 168, 76, 0.42);
+}
+
+.unibot-fab-pulse {
+  position: absolute;
+  inset: -4px;
+  border-radius: 50%;
+  border: 2px solid rgba(201, 168, 76, 0.45);
+  animation: unibotPulse 2.4s ease-out infinite;
+  pointer-events: none;
+}
+@keyframes unibotPulse {
+  0%   { transform: scale(0.95); opacity: 0.75; }
+  70%  { transform: scale(1.24); opacity: 0; }
+  100% { transform: scale(1.24); opacity: 0; }
+}
+
+.unibot-panel {
+  position: absolute;
+  right: 0;
+  bottom: 70px;
+  width: 340px;
+  max-width: calc(100vw - 32px);
+  height: 440px;
+  max-height: calc(100vh - 110px);
+  background: #161920;
+  border: 1px solid rgba(201, 168, 76, 0.26);
+  border-radius: 16px;
+  box-shadow: 0 22px 48px rgba(0, 0, 0, 0.72);
+  display: flex;
+  flex-direction: column;
+  overflow: hidden;
+  opacity: 0;
+  transform: translateY(16px) scale(0.96);
+  pointer-events: none;
+  transition: opacity 0.22s ease, transform 0.22s ease;
+}
+.unibot-panel.open {
+  opacity: 1;
+  transform: translateY(0) scale(1);
+  pointer-events: auto;
+}
+
+.unibot-header {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  padding: 14px 16px;
+  background: #1E2230;
+  border-bottom: 1px solid rgba(201, 168, 76, 0.16);
+}
+.unibot-header-info {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+}
+.unibot-avatar {
+  width: 34px;
+  height: 34px;
+  border-radius: 10px;
+  background: linear-gradient(135deg, #C9A84C, #E8C97A);
+  color: #0D0F14;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  flex-shrink: 0;
+}
+.unibot-title {
+  font-size: 13px;
+  font-weight: 700;
+  color: var(--text);
+}
+.unibot-status {
+  font-size: 11px;
+  color: var(--muted);
+  display: flex;
+  align-items: center;
+  gap: 5px;
+  margin-top: 2px;
+}
+.unibot-dot {
+  width: 7px;
+  height: 7px;
+  border-radius: 50%;
+  background: #4CAF82;
+  display: inline-block;
+}
+.unibot-close {
+  background: rgba(201, 168, 76, 0.08);
+  border: 1px solid rgba(201, 168, 76, 0.16);
+  border-radius: 8px;
+  padding: 5px;
+  color: var(--muted);
+  cursor: pointer;
+  display: flex;
+  transition: color 0.2s, background 0.2s;
+}
+.unibot-close:hover {
+  color: var(--gold);
+  background: rgba(201, 168, 76, 0.16);
+}
+
+.unibot-messages {
+  flex: 1;
+  overflow-y: auto;
+  padding: 14px;
+  display: flex;
+  flex-direction: column;
+  gap: 10px;
+}
+.unibot-msg {
+  max-width: 86%;
+  padding: 10px 12px;
+  border-radius: 12px;
+  font-size: 12.5px;
+  line-height: 1.5;
+  word-break: break-word;
+}
+.unibot-msg.bot {
+  align-self: flex-start;
+  background: #1E2230;
+  color: var(--text);
+  border: 1px solid rgba(201, 168, 76, 0.14);
+  border-bottom-left-radius: 4px;
+}
+.unibot-msg.user {
+  align-self: flex-end;
+  background: var(--gold);
+  color: #0D0F14;
+  font-weight: 600;
+  border-bottom-right-radius: 4px;
+}
+
+.unibot-quick {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 6px;
+  padding: 0 12px 10px;
+}
+.unibot-chip {
+  background: rgba(201, 168, 76, 0.09);
+  border: 1px solid rgba(201, 168, 76, 0.24);
+  color: var(--gold-light);
+  border-radius: 999px;
+  padding: 5px 10px;
+  font-family: 'Sora', sans-serif;
+  font-size: 11px;
+  cursor: pointer;
+  transition: background 0.2s, color 0.2s;
+}
+.unibot-chip:hover {
+  background: rgba(201, 168, 76, 0.22);
+  color: #fff;
+}
+
+.unibot-form {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  padding: 10px 12px;
+  background: #0D0F14;
+  border-top: 1px solid rgba(201, 168, 76, 0.14);
+}
+.unibot-input {
+  flex: 1;
+  background: #1E2230;
+  border: 1px solid rgba(201, 168, 76, 0.2);
+  border-radius: 8px;
+  padding: 9px 12px;
+  color: var(--text);
+  font-family: 'Sora', sans-serif;
+  font-size: 12.5px;
+  outline: none;
+}
+.unibot-input:focus {
+  border-color: var(--gold);
+  box-shadow: none;
+}
+.unibot-send {
+  width: 36px;
+  height: 36px;
+  border-radius: 8px;
+  border: none;
+  background: var(--gold);
+  color: #0D0F14;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  cursor: pointer;
+  flex-shrink: 0;
+  transition: background 0.2s;
+}
+.unibot-send:hover {
+  background: var(--gold-light);
+}
+
+@media (max-width: 1100px) {
+  .student-3d-stage {
+    right: 6px;
+    width: 215px;
+    height: 340px;
+    opacity: 0.92;
+  }
+}
+
+@media (max-width: 768px) {
+  body { overflow-y: auto; }
+  .student-3d-stage { display: none; }
+  .unibot-root { right: 16px; bottom: 16px; }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .student-3d-figure, .unibot-fab-pulse { animation: none; }
+}

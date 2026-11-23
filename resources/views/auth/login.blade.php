@@ -10,16 +10,31 @@
 </head>
 <body>
 
-<!-- ════════ LEFT PANEL ════════ -->
-<div class="left-panel">
+<!-- ════════ LEFT PANEL (ZONA 1 + ZONA 2) ════════ -->
+<div class="left-panel" id="hero-3d-panel">
+  <div class="campus-bg-layer" id="campus-bg-layer" aria-hidden="true"></div>
+  <div class="campus-overlay" aria-hidden="true"></div>
   <div class="grid-lines"></div>
+
+  <!-- ZONA 2: Estudiante en capa 3D sobre el fondo del campus -->
+  <div class="student-3d-stage" id="student-3d-stage" aria-hidden="true">
+    <div class="student-3d-glow"></div>
+    <div class="student-3d-figure" id="student-3d-figure">
+      <img
+        src="/IMAGENES/estudiante-3d.png"
+        alt="Estudiante Fundación Universitaria Colombo Internacional"
+        class="student-3d-img"
+        loading="eager"
+      />
+    </div>
+  </div>
 
   <div class="brand">
     <div class="brand-logo">
       <div class="brand-icon"><svg viewBox="0 0 24 24" fill="none" stroke="var(--dark)" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" width="22" height="22"><path d="M22 10v6M2 10l10-5 10 5-10 5z"/><path d="M6 12v5c3 3 9 3 12 0v-5"/></svg></div>
       <div class="brand-name">Uni<span>empleo</span></div>
     </div>
-    <div class="brand-sub">Universidad Unicolombo · Cartagena</div>
+    <div class="brand-sub">Fundación Universitaria Colombo Internacional · Cartagena</div>
   </div>
 
   <div class="headline">
@@ -174,8 +189,65 @@
     </div>
   </div>
 </div>
+<!-- ════════ ZONA 4: CHATBOT FLOTANTE UNIEMPLEO ════════ -->
+<div class="unibot-root" id="unibot-root">
+  <div class="unibot-panel" id="unibot-panel" role="dialog" aria-label="Asistente virtual Uniempleo" aria-hidden="true">
+    <div class="unibot-header">
+      <div class="unibot-header-info">
+        <div class="unibot-avatar" aria-hidden="true">
+          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" width="18" height="18">
+            <rect x="3" y="8" width="18" height="11" rx="3"/><path d="M12 2v6"/><circle cx="9" cy="13.5" r="1.2" fill="currentColor"/><circle cx="15" cy="13.5" r="1.2" fill="currentColor"/>
+          </svg>
+        </div>
+        <div>
+          <div class="unibot-title">Asistente Uniempleo</div>
+          <div class="unibot-status"><span class="unibot-dot"></span>En línea · Unicolombo</div>
+        </div>
+      </div>
+      <button type="button" class="unibot-close" id="unibot-close" aria-label="Cerrar asistente">
+        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" width="16" height="16">
+          <line x1="18" y1="6" x2="6" y2="18"/><line x1="6" y1="6" x2="18" y2="18"/>
+        </svg>
+      </button>
+    </div>
+
+    <div class="unibot-messages" id="unibot-messages"></div>
+
+    <div class="unibot-quick" id="unibot-quick">
+      <button type="button" class="unibot-chip" data-q="¿Cómo ingreso a mi cuenta?">¿Cómo ingreso?</button>
+      <button type="button" class="unibot-chip" data-q="¿Cómo me registro en Uniempleo?">Registrarme</button>
+      <button type="button" class="unibot-chip" data-q="Olvidé mi contraseña">Olvidé mi clave</button>
+      <button type="button" class="unibot-chip" data-q="Soy empresa, ¿cómo publico vacantes?">Soy empresa</button>
+    </div>
+
+    <form class="unibot-form" id="unibot-form" autocomplete="off">
+      <input
+        type="text"
+        class="unibot-input"
+        id="unibot-input"
+        placeholder="Escribe tu pregunta..."
+        maxlength="240"
+        aria-label="Escribe tu pregunta al asistente"
+      />
+      <button type="submit" class="unibot-send" aria-label="Enviar mensaje">
+        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" width="16" height="16">
+          <line x1="22" y1="2" x2="11" y2="13"/><polygon points="22 2 15 22 11 13 2 9 22 2"/>
+        </svg>
+      </button>
+    </form>
+  </div>
+
+  <button type="button" class="unibot-fab" id="unibot-fab" aria-label="Abrir asistente Uniempleo" aria-expanded="false">
+    <span class="unibot-fab-pulse" aria-hidden="true"></span>
+    <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" width="24" height="24">
+      <path d="M21 15a2 2 0 0 1-2 2H7l-4 4V5a2 2 0 0 1 2-2h14a2 2 0 0 1 2 2z"/>
+    </svg>
+  </button>
+</div>
+
 <script src="/JS/csrf-init.js"></script>
 <script src="/JS/js-login.js"></script>
+<script src="/JS/js-login-effects.js"></script>
 
 </body>
 </html>
