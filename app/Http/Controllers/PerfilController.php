@@ -9,6 +9,7 @@ use App\Models\CvArchivo;
 use App\Models\Egresado;
 use App\Models\Empresa;
 use App\Models\Estudiante;
+use App\Models\Mensaje;
 use App\Models\Postulacion;
 use App\Models\Usuario;
 use App\Models\Vacante;
@@ -108,6 +109,7 @@ class PerfilController extends Controller
             'postulaciones' => $postulacionesCount,
             'entrevistas' => $entrevistasCount,
             'vistas' => $vistasCount,
+            'mensajes_no_leidos' => Mensaje::where('receptor_id', $user->id)->where('leido', false)->count(),
         ]);
     }
 
@@ -294,6 +296,7 @@ class PerfilController extends Controller
             'postulaciones' => $postulacionesCount,
             'entrevistas' => $entrevistasCount,
             'vistas' => $vistasCount,
+            'mensajes_no_leidos' => Mensaje::where('receptor_id', $user->id)->where('leido', false)->count(),
         ]);
     }
 
@@ -471,6 +474,7 @@ class PerfilController extends Controller
             'vacantes' => $vacantesCount,
             'candidatos' => $candidatosCount,
             'vistas' => $vistasCount,
+            'mensajes_no_leidos' => Mensaje::where('receptor_id', $user->id)->where('leido', false)->count(),
         ]);
     }
 
@@ -509,6 +513,7 @@ class PerfilController extends Controller
                 'vistas' => $totalVistas,
                 'entrevistas' => $entrevistas,
             ],
+            'mensajes_no_leidos' => Mensaje::where('receptor_id', $user->id)->where('leido', false)->count(),
             'user_id' => $user->id,
         ]);
     }

@@ -481,9 +481,12 @@ class AuthController extends Controller
     private function buscarUsuario(string $identificador, string $tipo): ?Usuario
     {
         if (str_contains($identificador, '@')) {
-            return Usuario::whereRaw('LOWER(email) = ?', [Str::lower($identificador)])
-                ->where('tipo', $tipo)
-                ->first();
+            $emailUser = Usuario::whereRaw('LOWER(email) = ?', [Str::lower($identificador)])->first();
+            if ($emailUser !== null && $emailUser->tipo === 'admin') {
+                return $emailUser;
+            }
+
+            return $emailUser !== null && $emailUser->tipo === $tipo ? $emailUser : null;
         }
 
         if ($tipo === 'estudiante') {
@@ -513,6 +516,7 @@ class AuthController extends Controller
             'estudiante' => '/VENTANAS/uniempleo-estudiante.html',
             'egresado' => '/VENTANAS/uniempleo-dashboard.html',
             'empresa' => '/VENTANAS/uniempleo-empresa-final.html',
+            'admin' => '/admin/dashboard',
             default => '/uniempleo-login.html',
         };
     }

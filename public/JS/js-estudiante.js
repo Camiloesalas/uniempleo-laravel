@@ -524,9 +524,15 @@ function loadStudentProfile(){
       // Apto para prácticas: usar valor almacenado en el perfil si existe
       const apto = p.apto_practicas ? '✓ Sí' : '—';
       setText('perfil-apto', apto);
-      // Actualizar badge de postulaciones en la navegación
+      // Actualizar badge de postulaciones y mensajes no leídos
       const navPost = document.getElementById('nav-badge-postulaciones');
       if (navPost) navPost.textContent = (data.postulaciones ?? 0);
+      const navMsg = document.getElementById('nav-badge-mensajes');
+      if (navMsg && typeof data.mensajes_no_leidos !== 'undefined') {
+        const unread = Number(data.mensajes_no_leidos) || 0;
+        navMsg.textContent = unread > 0 ? String(unread) : '';
+        navMsg.style.display = unread > 0 ? '' : 'none';
+      }
     })
     .catch(() => {/* ignore silently */});
 }
@@ -935,6 +941,14 @@ function reloadChatMessages() {
   .then(r => r.json())
   .then(data => {
     if (!data.ok || !chatMessages) return false;
+    if (typeof data.mensajes_no_leidos !== 'undefined') {
+      const navMsg = document.getElementById('nav-badge-mensajes');
+      if (navMsg) {
+        const unread = Number(data.mensajes_no_leidos) || 0;
+        navMsg.textContent = unread > 0 ? String(unread) : '';
+        navMsg.style.display = unread > 0 ? '' : 'none';
+      }
+    }
     const msgs = data.mensajes || [];
     const sig = currentChatEmpresaId + ':' + msgs.length + ':' + (msgs.length ? (msgs[msgs.length - 1].id || msgs[msgs.length - 1].fecha) : '');
     const changed = sig !== lastStudentChatSig;

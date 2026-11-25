@@ -161,7 +161,8 @@ class VacanteController extends Controller
                     'modalidad' => $v->modalidad,
                     'salario' => $v->salario,
                     'fecha_publicacion' => $v->fecha_pub?->format('Y-m-d H:i:s'),
-                    'estado' => $v->estado ?? ($v->activa ? 'activa' : 'cerrada'),
+                    'activa' => (bool) $v->activa,
+                    'estado' => $v->estado ?? ($v->activa ? 'activa' : 'pausada'),
                     'postulaciones_count' => $v->postulaciones_count ?? 0,
                     'vista_count' => $v->vista_count ?? 0,
                 ];
@@ -360,6 +361,46 @@ class VacanteController extends Controller
 
         return response()->json([
             'ok' => true,
+        ]);
+    }
+
+    public function toggleStatus(Request $request): JsonResponse
+    {
+        $empresa = $this->requireAuthenticatedEmpresa();
+        if ($empresa instanceof JsonResponse) {
+            return $empresa;
+        }
+
+        $vacanteId = (int) $request->input('id', 0);
+        if ($vacanteId <= 0) {
+            return response()->json([
+                'ok' => false,
+                'msg' => 'ID inválido',
+            ], 400);
+        }
+
+        $vacante = Vacante::where('id', $vacanteId)
+            ->where('empresa_id', $empresa->id)
+            ->first();
+
+        if ($vacante === null) {
+            return response()->json([
+                'ok' => false,
+                'msg' => 'Vacante no encontrada o no pertenece a tu empresa',
+            ], 403);
+        }
+
+        $vacante->activa = ! $vacante->activa;
+        $vacante->estado = $vacante->activa ? 'activa' : 'pausada';
+        $vacante->save();
+
+        $this->invalidatePublicCaches();
+
+        return response()->json([
+            'ok' => true,
+            'id' => $vacante->id,
+            'activa' => (bool) $vacante->activa,
+            'estado' => $vacante->estado,
         ]);
     }
 

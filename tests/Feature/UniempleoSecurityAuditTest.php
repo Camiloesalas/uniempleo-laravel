@@ -183,6 +183,58 @@ class UniempleoSecurityAuditTest extends TestCase
         $this->assertSame($pdfBytes, $download->streamedContent());
     }
 
+    public function test_company_can_pause_and_reactivate_vacancy(): void
+    {
+        $empUser = $this->createUsuario('emp-pause@empresa.com', 'empresa');
+        $empresa = Empresa::create([
+            'usuario_id' => $empUser->id,
+            'razon' => 'Empresa Pause SAS',
+            'nit' => '900888777-1',
+        ]);
+        $vacante = Vacante::create([
+            'empresa_id' => $empresa->id,
+            'titulo' => 'Backend Laravel',
+            'descripcion' => 'Desarrollo backend',
+            'activa' => true,
+            'estado' => 'activa',
+        ]);
+
+        $this->actingAs($empUser)
+            ->postJson('/PHP/toggle_vacante.php', ['id' => $vacante->id])
+            ->assertStatus(200)
+            ->assertJson(['ok' => true, 'activa' => false, 'estado' => 'pausada']);
+
+        $this->assertFalse($vacante->fresh()->activa);
+
+        $this->actingAs($empUser)
+            ->postJson('/PHP/toggle_vacante.php', ['id' => $vacante->id])
+            ->assertStatus(200)
+            ->assertJson(['ok' => true, 'activa' => true, 'estado' => 'activa']);
+
+        $this->assertTrue($vacante->fresh()->activa);
+    }
+
+    public function test_admin_panel_and_moderation_are_restricted_to_admin_role(): void
+    {
+        $admin = $this->createUsuario('admin@unicolombo.edu.co', 'admin');
+        $student = $this->createUsuario('est-mod@unicolombo.edu.co', 'estudiante');
+
+        $this->actingAs($student)->get('/admin/dashboard')->assertStatus(403);
+        $this->actingAs($student)->getJson('/api/admin/overview')->assertStatus(403);
+
+        $this->actingAs($admin)->get('/admin/dashboard')->assertStatus(200);
+        $this->actingAs($admin)->getJson('/api/admin/overview')
+            ->assertStatus(200)
+            ->assertJsonPath('ok', true);
+
+        $this->actingAs($admin)
+            ->postJson('/api/admin/usuarios/toggle', ['id' => $student->id])
+            ->assertStatus(200)
+            ->assertJson(['ok' => true, 'activo' => false]);
+
+        $this->assertFalse($student->fresh()->activo);
+    }
+
     private function createUsuario(string $email, string $tipo): Usuario
     {
         $user = new Usuario([

@@ -2,6 +2,7 @@
 
 declare(strict_types=1);
 
+use App\Http\Controllers\AdminController;
 use App\Http\Controllers\AlertaController;
 use App\Http\Controllers\AuthController;
 use App\Http\Controllers\MensajeController;
@@ -32,6 +33,14 @@ Route::middleware(['auth', 'role:egresado'])->group(function (): void {
 Route::middleware(['auth', 'role:empresa'])->group(function (): void {
     Route::get('/empresa/dashboard', fn () => view('dashboards.empresa'))->name('empresa.dashboard');
     Route::get('/VENTANAS/uniempleo-empresa-final.html', fn () => view('dashboards.empresa'));
+});
+
+Route::middleware(['auth', 'role:admin'])->group(function (): void {
+    Route::get('/admin/dashboard', fn () => view('dashboards.admin'))->name('admin.dashboard');
+    Route::get('/api/admin/overview', [AdminController::class, 'overview']);
+    Route::post('/api/admin/usuarios/toggle', [AdminController::class, 'toggleUserStatus']);
+    Route::post('/api/admin/vacantes/toggle', [AdminController::class, 'toggleVacanteStatus']);
+    Route::post('/api/admin/vacantes/eliminar', [AdminController::class, 'deleteVacante']);
 });
 
 // ── Autenticación y Recuperación de Cuenta ──
@@ -147,6 +156,9 @@ Route::middleware('throttle:uniempleo-mutations')->group(function (): void {
 
     Route::post('/api/empresa/vacantes/actualizar', [VacanteController::class, 'update']);
     Route::post('/PHP/update_vacante.php', [VacanteController::class, 'update']);
+
+    Route::post('/api/empresa/vacantes/estado', [VacanteController::class, 'toggleStatus']);
+    Route::post('/PHP/toggle_vacante.php', [VacanteController::class, 'toggleStatus']);
 
     Route::post('/api/empresa/vacantes/eliminar', [VacanteController::class, 'destroy']);
     Route::post('/PHP/delete_vacante.php', [VacanteController::class, 'destroy']);

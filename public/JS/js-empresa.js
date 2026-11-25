@@ -218,6 +218,12 @@ function loadCompanyProfile(){
       setText('stat-vacantes', data.vacantes ?? 0);
       setText('stat-candidatos', data.candidatos ?? 0);
       setText('stat-vistas', data.vistas ?? 0);
+      const navMsg = document.getElementById('nav-badge-mensajes');
+      if (navMsg && typeof data.mensajes_no_leidos !== 'undefined') {
+        const unread = Number(data.mensajes_no_leidos) || 0;
+        navMsg.textContent = unread > 0 ? String(unread) : '';
+        navMsg.style.display = unread > 0 ? '' : 'none';
+      }
     })
     .catch(() => {});
 }
@@ -261,6 +267,11 @@ function loadDashboardCompanyVacantes(){
         const modalidad = v.modalidad || '';
         const candidatos = v.postulaciones_count || 0;
         const vistas = v.vista_count || 0;
+        const isActiva = estado === 'activa';
+        const toggleTitle = isActiva ? 'Pausar vacante' : 'Reactivar vacante';
+        const toggleSvg = isActiva
+          ? '<svg viewBox="0 0 24 24"><rect x="6" y="4" width="4" height="16"/><rect x="14" y="4" width="4" height="16"/></svg>'
+          : '<svg viewBox="0 0 24 24"><polygon points="5 3 19 12 5 21 5 3"/></svg>';
         return `
           <tr>
             <td><div class="vac-title-cell">${escapeHtml(v.titulo)}</div><div class="vac-sub">${fecha}</div></td>
@@ -269,7 +280,7 @@ function loadDashboardCompanyVacantes(){
             <td><strong>${candidatos}</strong></td>
             <td style="color:var(--muted)">${vistas}</td>
             <td style="color:var(--muted)">${fecha}</td>
-            <td><div style="display:flex;gap:6px"><div class="btn-icon" onclick="editVacante(${v.id})" title="Editar"><svg viewBox="0 0 24 24"><path d="M11 4H4a2 2 0 0 0-2 2v14a2 2 0 0 0 2 2h14a2 2 0 0 0 2-2v-7"/><path d="M18.5 2.5a2.121 2.121 0 0 1 3 3L12 15l-4 1 1-4z"/></svg></div><div class="btn-icon" onclick="deleteVacante(${v.id})" title="Eliminar"><svg viewBox="0 0 24 24"><polyline points="3 6 5 6 21 6"/><path d="M19 6l-1 14H6L5 6"/></svg></div></div></td>
+            <td><div style="display:flex;gap:6px"><div class="btn-icon" onclick="toggleVacanteStatus(${v.id})" title="${toggleTitle}">${toggleSvg}</div><div class="btn-icon" onclick="editVacante(${v.id})" title="Editar"><svg viewBox="0 0 24 24"><path d="M11 4H4a2 2 0 0 0-2 2v14a2 2 0 0 0 2 2h14a2 2 0 0 0 2-2v-7"/><path d="M18.5 2.5a2.121 2.121 0 0 1 3 3L12 15l-4 1 1-4z"/></svg></div><div class="btn-icon" onclick="deleteVacante(${v.id})" title="Eliminar"><svg viewBox="0 0 24 24"><polyline points="3 6 5 6 21 6"/><path d="M19 6l-1 14H6L5 6"/></svg></div></div></td>
           </tr>`;
       }).join('');
     })
@@ -838,6 +849,11 @@ function loadCompanyVacantes(){
         const modalidad = v.modalidad || '';
         const candidatos = v.postulaciones_count || 0;
         const vistas = v.vista_count || 0;
+        const isActiva = estado === 'activa';
+        const toggleTitle = isActiva ? 'Pausar vacante' : 'Reactivar vacante';
+        const toggleSvg = isActiva
+          ? '<svg viewBox="0 0 24 24"><rect x="6" y="4" width="4" height="16"/><rect x="14" y="4" width="4" height="16"/></svg>'
+          : '<svg viewBox="0 0 24 24"><polygon points="5 3 19 12 5 21 5 3"/></svg>';
         return `
           <tr>
             <td><div class="vac-title-cell">${escapeHtml(v.titulo)}</div><div class="vac-sub">${fecha}</div></td>
@@ -846,7 +862,7 @@ function loadCompanyVacantes(){
             <td><strong>${candidatos}</strong></td>
             <td style="color:var(--muted)">${v.vista_count ?? 0}</td>
             <td style="color:var(--muted)">${fecha}</td>
-            <td><div style="display:flex;gap:6px"><div class="btn-icon" onclick="editVacante(${v.id})"><svg viewBox="0 0 24 24"><path d="M11 4H4a2 2 0 0 0-2 2v14a2 2 0 0 0 2 2h14a2 2 0 0 0 2-2v-7"/></svg></div><div class="btn-icon" onclick="deleteVacante(${v.id})"><svg viewBox="0 0 24 24"><polyline points="3 6 5 6 21 6"/></svg></div></div></td>
+            <td><div style="display:flex;gap:6px"><div class="btn-icon" onclick="toggleVacanteStatus(${v.id})" title="${toggleTitle}">${toggleSvg}</div><div class="btn-icon" onclick="editVacante(${v.id})" title="Editar"><svg viewBox="0 0 24 24"><path d="M11 4H4a2 2 0 0 0-2 2v14a2 2 0 0 0 2 2h14a2 2 0 0 0 2-2v-7"/></svg></div><div class="btn-icon" onclick="deleteVacante(${v.id})" title="Eliminar"><svg viewBox="0 0 24 24"><polyline points="3 6 5 6 21 6"/></svg></div></div></td>
           </tr>`;
       }).join('');
       console.log('[loadCompanyVacantes] Vacantes renderizadas correctamente');
@@ -1516,6 +1532,14 @@ function reloadChatMessages(){
   .then(r => r.json())
   .then(data => {
     if (data.ok) {
+      if (typeof data.mensajes_no_leidos !== 'undefined') {
+        const navMsg = document.getElementById('nav-badge-mensajes');
+        if (navMsg) {
+          const unread = Number(data.mensajes_no_leidos) || 0;
+          navMsg.textContent = unread > 0 ? String(unread) : '';
+          navMsg.style.display = unread > 0 ? '' : 'none';
+        }
+      }
       const msgs = data.mensajes || [];
       const sig = currentChatUserId + ':' + msgs.length + ':' + (msgs.length ? (msgs[msgs.length - 1].id || msgs[msgs.length - 1].fecha) : '');
       const changed = sig !== lastCompanyChatSig;
@@ -1615,6 +1639,25 @@ function editVacante(id){
       console.error('Error:', err);
       alert('Error al cargar la vacante');
     });
+}
+
+function toggleVacanteStatus(id){
+  fetch('../PHP/toggle_vacante.php', {
+    method: 'POST',
+    credentials: 'same-origin',
+    body: new URLSearchParams({ id: id })
+  })
+  .then(r => r.json())
+  .then(d => {
+    if (d.ok) {
+      loadCompanyVacantes();
+      loadDashboardCompanyVacantes();
+      loadDashboardCompanyStats();
+    } else {
+      alert('Error: ' + (d.msg || 'No se pudo cambiar el estado'));
+    }
+  })
+  .catch(() => alert('Error de red'));
 }
 
 function deleteVacante(id){

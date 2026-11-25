@@ -255,10 +255,15 @@ class MensajeController extends Controller
                 ->where('leido', false)
                 ->update(['leido' => true]);
 
+            $unreadRemaining = Mensaje::where('receptor_id', $user->id)
+                ->where('leido', false)
+                ->count();
+
             return response()->json([
                 'ok' => true,
                 'yo' => $user->id,
                 'mensajes' => $mensajes,
+                'mensajes_no_leidos' => $unreadRemaining,
             ]);
         }
 

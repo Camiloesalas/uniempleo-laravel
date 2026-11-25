@@ -23,7 +23,7 @@ class LoginRequest extends FormRequest
         return [
             'email' => ['required', 'string', 'max:191'],
             'password' => ['required', 'string', 'max:255'],
-            'tipo' => ['nullable', 'string', 'in:estudiante,egresado,empresa'],
+            'tipo' => ['nullable', 'string', 'in:estudiante,egresado,empresa,admin'],
         ];
     }
 
