@@ -47,7 +47,7 @@
 
       <div class="input-group">
         <label>Hoja de vida (PDF)</label>
-        <div class="file-drop" onclick="document.getElementById('cv-file').click()">
+        <div class="file-drop">
           <input type="file" id="cv-file" accept=".pdf" onchange="cvSelected()"/>
           <div class="file-icon">📄</div>
           <div class="file-text">Arrastra o <span>haz clic para subir</span> tu CV</div>
@@ -214,7 +214,7 @@
         <input type="text" id="search-input" placeholder="Buscar oportunidades..."/>
         <div id="search-results" class="search-results" style="display:none"></div>
       </div>
-      <div class="icon-btn">
+      <div class="icon-btn" style="cursor:pointer" title="Ver alertas" onclick="showPage('alertas',null)">
         <svg viewBox="0 0 24 24"><path d="M18 8A6 6 0 0 0 6 8c0 7-3 9-3 9h18s-3-2-3-9"/><path d="M13.73 21a2 2 0 0 1-3.46 0"/></svg>
         <div class="notif-dot"></div>
       </div>
@@ -247,9 +247,9 @@
           <div class="card">
             <div class="card-header"><h3>Mi perfil</h3><span class="link"  onclick="showPage('perfil',null)">Editar →</span></div>
             <div class="card-body">
-              <div style="display:flex;justify-content:space-between;font-size:12px;margin-bottom:5px"><span>Completitud</span><span style="color:var(--gold);font-weight:700">60%</span></div>
-              <div style="height:6px;background:var(--dark3);border-radius:3px;overflow:hidden;margin-bottom:10px"><div style="height:100%;width:60%;background:linear-gradient(90deg,var(--gold),var(--gold-light));border-radius:3px"></div></div>
-              <p style="font-size:11px;color:var(--muted);line-height:1.6">Te faltan: foto, habilidades y experiencia. <span style="color:var(--gold);cursor:pointer;font-weight:600" onclick="showPage('perfil',null)">Completar →</span></p>
+              <div style="display:flex;justify-content:space-between;font-size:12px;margin-bottom:5px"><span>Completitud</span><span id="dash-perfil-pct" style="color:var(--gold);font-weight:700">0%</span></div>
+              <div style="height:6px;background:var(--dark3);border-radius:3px;overflow:hidden;margin-bottom:10px"><div id="dash-perfil-fill" style="height:100%;width:0%;background:linear-gradient(90deg,var(--gold),var(--gold-light));border-radius:3px;transition:width 0.6s ease"></div></div>
+              <p style="font-size:11px;color:var(--muted);line-height:1.6"><span id="dash-perfil-hint">Completa tus datos académicos y hoja de vida.</span> <span style="color:var(--gold);cursor:pointer;font-weight:600" onclick="showPage('perfil',null)">Editar →</span></p>
             </div>
           </div>
           <!-- Alertas -->

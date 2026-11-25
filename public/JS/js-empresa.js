@@ -40,9 +40,12 @@ let currentVacanteTitulo = null;
 let companyChatPollingInterval = null;
 
 // Función para mostrar/ocultar páginas (movida fuera del bloque)
-function showPage(name, el) {
+function showPage(name, el, keepEditState = false) {
   if (window.uniempleoAbortBackground) window.uniempleoAbortBackground();
   if (name !== 'mensajes' && window.companyChatPoller) window.companyChatPoller.stop();
+  if (name === 'publicar' && !keepEditState && typeof resetVacanteForm === 'function') {
+    resetVacanteForm(true);
+  }
   console.log('[showPage] === NAVEGANDO A:', name, '=== Elemento:', el);
   console.log('[showPage] Tipo de name:', typeof name, 'Valor:', JSON.stringify(name));
 
@@ -192,6 +195,11 @@ function loadCompanyProfile(){
       const p = data.profile || {};
       const nameEl = document.getElementById('sidebar-company-name'); if (nameEl) nameEl.textContent = p.razon || 'Empresa';
       const sectorEl = document.getElementById('sidebar-company-sector'); if (sectorEl) sectorEl.textContent = p.sector || '';
+      const words = (p.razon || '').trim().split(/\s+/).filter(Boolean);
+      const initials = (words.length >= 2 ? (words[0][0] + words[1][0]) : (p.razon || '').trim().slice(0, 2)).toUpperCase() || 'EM';
+      const topAvatar = document.getElementById('topbar-company-avatar'); if (topAvatar) topAvatar.textContent = initials;
+      const subEl = document.getElementById('perfil-company-sub');
+      if (subEl) subEl.textContent = [p.sector, p.ciudad, 'Registrada'].filter(Boolean).join(' · ');
 
       const setText = (id, val) => { const el = document.getElementById(id); if (el) el.textContent = val || '—'; };
       setText('perfil-company-name', p.razon);
@@ -225,7 +233,7 @@ document.addEventListener('DOMContentLoaded', () => {
   const publishBtn = document.getElementById('vac-publish-btn');
   if (publishBtn) publishBtn.addEventListener('click', (e) => { e.preventDefault(); submitVacante(); });
   const saveDraft = document.getElementById('vac-save-draft');
-  if (saveDraft) saveDraft.addEventListener('click', (e) => { e.preventDefault(); alert('Guardado como borrador (pendiente)'); });
+  if (saveDraft) saveDraft.addEventListener('click', (e) => { e.preventDefault(); saveVacanteDraft(); });
 
   // Event listeners para edición de perfil
   const btnEditProfile = document.getElementById('btn-edit-profile');
@@ -669,6 +677,81 @@ function changePostulacionStatus(postulacionId, newStatus, selectEl) {
 }
 
 // Submit vacante from form
+function renderSkillTags(skillsList) {
+  const skillWrap = document.getElementById('skill-wrap');
+  const skillInp = document.getElementById('skill-inp');
+  if (!skillWrap || !skillInp) return;
+  skillWrap.querySelectorAll('.skill-tag').forEach(tag => tag.remove());
+  (skillsList || []).forEach(skill => {
+    const clean = String(skill || '').trim();
+    if (!clean) return;
+    const tag = document.createElement('span');
+    tag.className = 'skill-tag';
+    tag.appendChild(document.createTextNode(clean + ' '));
+    const rm = document.createElement('span');
+    rm.className = 'rm';
+    rm.textContent = '×';
+    rm.addEventListener('click', () => tag.remove());
+    tag.appendChild(rm);
+    skillWrap.insertBefore(tag, skillInp);
+  });
+}
+
+function saveVacanteDraft() {
+  const draft = {
+    titulo: document.getElementById('vac-titulo')?.value || '',
+    area: document.getElementById('vac-area')?.value || '',
+    descripcion: document.getElementById('vac-descripcion')?.value || '',
+    experiencia: document.getElementById('vac-experiencia')?.value || '',
+    educacion: document.getElementById('vac-educacion')?.value || '',
+    modalidad: document.getElementById('vac-modalidad')?.value || '',
+    tipo: document.getElementById('vac-tipo')?.value || '',
+    jornada: document.getElementById('vac-jornada')?.value || '',
+    salario_min: document.getElementById('vac-salario-min')?.value || '',
+    salario_max: document.getElementById('vac-salario-max')?.value || '',
+    ciudad: document.getElementById('vac-ciudad')?.value || 'Cartagena',
+    habilidades: collectSkills()
+  };
+  try {
+    localStorage.setItem('uniempleo_vacante_draft', JSON.stringify(draft));
+    alert('✅ Borrador guardado. Se cargará automáticamente cuando vuelvas a Nueva vacante.');
+  } catch {
+    alert('No se pudo guardar el borrador en este navegador.');
+  }
+}
+
+function resetVacanteForm(restoreDraft = false) {
+  window.editingVacanteId = null;
+  const publishBtn = document.getElementById('vac-publish-btn');
+  if (publishBtn) publishBtn.textContent = 'Publicar vacante';
+  const formTitle = document.querySelector('#page-publicar .card-header h3');
+  if (formTitle) formTitle.textContent = 'Nueva vacante';
+
+  let draft = null;
+  if (restoreDraft) {
+    try {
+      const raw = localStorage.getItem('uniempleo_vacante_draft');
+      if (raw) draft = JSON.parse(raw);
+    } catch {
+      draft = null;
+    }
+  }
+
+  document.getElementById('vac-titulo').value = draft?.titulo || '';
+  document.getElementById('vac-area').value = draft?.area || '';
+  document.getElementById('vac-descripcion').value = draft?.descripcion || '';
+  document.getElementById('vac-experiencia').value = draft?.experiencia || '';
+  document.getElementById('vac-educacion').value = draft?.educacion || '';
+  document.getElementById('vac-modalidad').value = draft?.modalidad || '';
+  document.getElementById('vac-tipo').value = draft?.tipo || '';
+  document.getElementById('vac-jornada').value = draft?.jornada || '';
+  document.getElementById('vac-salario-min').value = draft?.salario_min || '';
+  document.getElementById('vac-salario-max').value = draft?.salario_max || '';
+  document.getElementById('vac-ciudad').value = draft?.ciudad || 'Cartagena';
+  const skills = draft?.habilidades ? String(draft.habilidades).split(',').map(s => s.trim()).filter(Boolean) : [];
+  renderSkillTags(skills);
+}
+
 function submitVacante() {
   const titulo = document.getElementById('vac-titulo').value.trim();
   const descripcion = document.getElementById('vac-descripcion').value.trim();
@@ -716,26 +799,10 @@ function submitVacante() {
       if (data.ok) {
         alert(isEditing ? '✅ Vacante actualizada' : '✅ Vacante publicada');
         
-        // Limpiar el estado de edición
-        window.editingVacanteId = null;
-        const publishBtn = document.getElementById('vac-publish-btn');
-        if (publishBtn) publishBtn.textContent = 'Publicar vacante';
-        const formTitle = document.querySelector('#page-publicar .card-header h3');
-        if (formTitle) formTitle.textContent = 'Nueva vacante';
-        
-        // Limpiar formulario
-        document.getElementById('vac-titulo').value = '';
-        document.getElementById('vac-area').value = '';
-        document.getElementById('vac-descripcion').value = '';
-        document.getElementById('vac-experiencia').value = '';
-        document.getElementById('vac-modalidad').value = '';
-        document.getElementById('vac-tipo').value = '';
-        document.getElementById('vac-jornada').value = '';
-        document.getElementById('vac-educacion').value = '';
-        document.getElementById('vac-salario-min').value = '';
-        document.getElementById('vac-salario-max').value = '';
-        document.getElementById('vac-ciudad').value = 'Cartagena';
-        document.getElementById('skill-wrap').querySelectorAll('.skill-tag').forEach(tag => tag.remove());
+        if (!isEditing) {
+          try { localStorage.removeItem('uniempleo_vacante_draft'); } catch {}
+        }
+        resetVacanteForm(false);
         
         showPage('vacantes', null);
         loadCompanyVacantes();
@@ -1541,8 +1608,8 @@ function editVacante(id){
       // Cambiar el título del formulario
       document.querySelector('#page-publicar .card-header h3').textContent = 'Editar vacante';
       
-      // Ir a la página de edición
-      showPage('publicar', null);
+      // Ir a la página de edición conservando el estado de edición
+      showPage('publicar', null, true);
     })
     .catch(err => {
       console.error('Error:', err);

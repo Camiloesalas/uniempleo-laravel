@@ -102,7 +102,7 @@
         <input id="search-input" type="text" placeholder="Buscar vacantes..." autocomplete="off"/>
         <div id="search-results" class="search-results" style="display:none;"></div>
       </div>
-      <div class="icon-btn">
+      <div class="icon-btn" style="cursor:pointer" title="Ver alertas" onclick="showPage('alertas', null)">
         <svg viewBox="0 0 24 24"><path d="M18 8A6 6 0 0 0 6 8c0 7-3 9-3 9h18s-3-2-3-9"/><path d="M13.73 21a2 2 0 0 1-3.46 0"/></svg>
         <div class="notif-dot"></div>
       </div>
@@ -172,10 +172,10 @@
             <div class="card-header"><h3>Completitud del perfil</h3></div>
             <div class="card-body">
               <div class="progress-wrap">
-                <div class="progress-label"><span>Perfil</span><span>75%</span></div>
-                <div class="progress-bar"><div class="progress-fill" style="width:75%"></div></div>
+                <div class="progress-label"><span>Perfil</span><span id="dash-perfil-pct">0%</span></div>
+                <div class="progress-bar"><div class="progress-fill" id="dash-perfil-fill" style="width:0%"></div></div>
               </div>
-              <p style="font-size:11px;color:var(--muted);margin-top:10px;line-height:1.6">Completa tu perfil para aparecer en más búsquedas de empresas. <span style="color:var(--gold);cursor:pointer;font-weight:600" onclick="showPage('perfil',null)">Completar ahora →</span></p>
+              <p style="font-size:11px;color:var(--muted);margin-top:10px;line-height:1.6"><span id="dash-perfil-hint">Completa tu perfil para aparecer en más búsquedas de empresas.</span> <span style="color:var(--gold);cursor:pointer;font-weight:600" onclick="showPage('perfil',null)">Editar perfil →</span></p>
             </div>
           </div>
 
@@ -374,7 +374,7 @@
 
       <div class="input-group">
         <label>Hoja de vida (PDF)</label>
-        <div class="file-drop" onclick="document.getElementById('cv-file').click()">
+        <div class="file-drop">
           <input type="file" id="cv-file" accept=".pdf" onchange="cvSelected()"/>
           <div class="file-icon">📄</div>
           <div class="file-text">Arrastra o <span>haz clic para subir</span> tu CV</div>
@@ -401,6 +401,60 @@
       <div class="modal-btn-row">
         <button type="button" class="btn-cancel" onclick="mostrarDetalleVacante()">Volver</button>
         <button type="button" class="btn-confirm" onclick="confirmarPostulacionEgresado()">Enviar postulación ✈️</button>
+      </div>
+    </div>
+  </div>
+</div>
+
+<!-- ══ MODAL EMPRESA (PÚBLICO) ══ -->
+<div class="modal-overlay" id="modal-empresa-public" style="display:none;">
+  <div class="modal" style="max-width:720px;position:relative">
+    <div class="modal-close" onclick="closeEmpresaPanel()">✕</div>
+    <h2 id="empresa-modal-titulo">Empresa</h2>
+    <div class="sub" id="empresa-modal-sub">Información pública</div>
+
+    <div class="modal-body empresa-panel">
+      <div class="empresa-panel-header">
+        <div id="empresa-avatar" class="empresa-avatar">🏢</div>
+        <div class="empresa-panel-head">
+          <div id="empresa-modal-name" class="empresa-modal-name">Nombre de la empresa</div>
+          <div class="empresa-modal-sub">Información pública</div>
+          <div id="empresa-modal-bio" class="empresa-modal-bio">Esta empresa comparte información pública de contacto y vacantes.</div>
+        </div>
+      </div>
+
+      <div class="empresa-stat-grid">
+        <div class="empresa-stat-card">
+          <div class="stat-label">Vacantes activas</div>
+          <div id="empresa-modal-vacantes" class="stat-value">0</div>
+        </div>
+        <div class="empresa-stat-card">
+          <div class="stat-label">Empleados</div>
+          <div id="empresa-modal-empleados" class="stat-value">—</div>
+        </div>
+        <div class="empresa-stat-card">
+          <div class="stat-label">Tamaño</div>
+          <div id="empresa-modal-tamanio" class="stat-value">—</div>
+        </div>
+      </div>
+
+      <div class="empresa-detail-grid">
+        <div class="empresa-detail-card">
+          <div class="detail-title">Ubicación</div>
+          <div id="empresa-modal-city">—</div>
+        </div>
+        <div class="empresa-detail-card">
+          <div class="detail-title">Sector</div>
+          <div id="empresa-modal-sector">—</div>
+        </div>
+        <div class="empresa-detail-card">
+          <div class="detail-title">Contacto público</div>
+          <div id="empresa-modal-contact">—</div>
+        </div>
+      </div>
+
+      <div class="empresa-panel-footer">
+        <button class="btn-secondary" onclick="closeEmpresaPanel()">Cerrar</button>
       </div>
     </div>
   </div>

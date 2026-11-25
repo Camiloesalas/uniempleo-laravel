@@ -383,12 +383,18 @@ function closeEmpresaPanel() {
     if (f) { n.textContent = '📎 ' + f.name; n.style.display = 'block'; }
   }
   function confirmarPostulacion() {
-    // Enviar postulacion real al servidor
+    // Enviar postulacion real al servidor (incluyendo CV opcional, fecha entrevista y disponibilidad)
     const mensaje = document.getElementById('carta').value.trim();
+    const fechaEntrevista = document.getElementById('fecha-entrevista') ? document.getElementById('fecha-entrevista').value.trim() : '';
+    const disponibilidad = document.getElementById('disponibilidad') ? document.getElementById('disponibilidad').value.trim() : '';
+    const cvInput = document.getElementById('cv-file');
     if (!currentVacanteId) { alert('Vacante no seleccionada'); return; }
-    const body = new URLSearchParams();
+    const body = new FormData();
     body.append('vacante_id', currentVacanteId);
     body.append('mensaje', mensaje);
+    if (fechaEntrevista) body.append('fecha_entrevista', fechaEntrevista);
+    if (disponibilidad) body.append('disponibilidad', disponibilidad);
+    if (cvInput && cvInput.files && cvInput.files[0]) body.append('cv', cvInput.files[0]);
     fetch('../PHP/postular.php', { method: 'POST', body: body, credentials: 'same-origin' })
       .then(r => r.json())
       .then(data => {
@@ -479,6 +485,15 @@ function loadStudentProfile(){
       // Barra superior / subtítulo de página
       const pageSub = document.getElementById('page-sub');
       if (pageSub) pageSub.textContent = 'Bienvenido de nuevo, ' + (p.nombres || 'Usuario') + ' 👋';
+
+      // Completitud dinámica del perfil en Inicio
+      const reqFields = ['nombres', 'apellidos', 'cedula', 'codigo', 'telefono', 'programa', 'semestre', 'promedio', 'ciudad', 'cv_path'];
+      const doneFields = reqFields.filter(f => p[f] && String(p[f]).trim() !== '').length;
+      const pct = Math.round((doneFields / reqFields.length) * 100);
+      const pctEl = document.getElementById('dash-perfil-pct'); if (pctEl) pctEl.textContent = pct + '%';
+      const fillEl = document.getElementById('dash-perfil-fill'); if (fillEl) fillEl.style.width = pct + '%';
+      const hintEl = document.getElementById('dash-perfil-hint');
+      if (hintEl) hintEl.textContent = pct >= 100 ? '¡Tu perfil está 100% completo!' : 'Completa tus datos académicos y hoja de vida.';
 
       // Sección hero del perfil
       const perfilNombre = document.getElementById('perfil-nombre');

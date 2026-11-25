@@ -339,6 +339,15 @@ function loadEgresadoProfile(){
       setText('perfil-anio-graduacion', p.anio_grado);
       setText('perfil-cv', p.cv_path ? '✓ Cargada' : 'No cargada');
 
+      // Completitud dinámica del perfil en Inicio
+      const reqFields = ['nombres', 'apellidos', 'cedula', 'codigo', 'telefono', 'programa', 'titulo', 'experiencia', 'ciudad', 'cv_path'];
+      const doneFields = reqFields.filter(f => p[f] && String(p[f]).trim() !== '').length;
+      const pct = Math.round((doneFields / reqFields.length) * 100);
+      const pctEl = document.getElementById('dash-perfil-pct'); if (pctEl) pctEl.textContent = pct + '%';
+      const fillEl = document.getElementById('dash-perfil-fill'); if (fillEl) fillEl.style.width = pct + '%';
+      const hintEl = document.getElementById('dash-perfil-hint');
+      if (hintEl) hintEl.textContent = pct >= 100 ? '¡Tu perfil está 100% completo!' : 'Completa tu perfil para aparecer en más búsquedas de empresas.';
+
       // Estadísticas
       const sp = document.getElementById('stat-postulaciones-active'); if (sp) sp.textContent = data.postulaciones ?? 0;
       // Actualizar badge de postulaciones en la navegación
@@ -648,6 +657,8 @@ document.addEventListener('DOMContentLoaded', () => {
   document.addEventListener('keydown', e => { if (e.key === 'Escape') closeModal(); });
   const modal = document.getElementById('modal-postular');
   if (modal) modal.addEventListener('click', function(e){ if (e.target === this) closeModal(); });
+  const modalEmp = document.getElementById('modal-empresa-public');
+  if (modalEmp) modalEmp.addEventListener('click', function(e){ if (e.target === this) closeEmpresaPanel(); });
 
   // Event listeners para edición de perfil
   const btnEditProfile = document.getElementById('btn-edit-profile');
@@ -766,7 +777,8 @@ function abrirEmpresaPanel(empresaId) {
       const titleEl = document.getElementById('empresa-modal-titulo'); if (titleEl) titleEl.textContent = e.razon || 'Empresa';
       const subEl = document.getElementById('empresa-modal-sub'); if (subEl) subEl.textContent = e.sector ? e.sector : 'Información pública';
       const nameEl = document.getElementById('empresa-modal-name'); if (nameEl) nameEl.textContent = e.razon || '—';
-      const cityEl = document.getElementById('empresa-modal-city'); if (cityEl) cityEl.textContent = (e.ciudad || '—') + (e.sector ? ' · ' + e.sector : '');
+      const cityEl = document.getElementById('empresa-modal-city'); if (cityEl) cityEl.textContent = e.ciudad || '—';
+      const sectorEl = document.getElementById('empresa-modal-sector'); if (sectorEl) sectorEl.textContent = e.sector || '—';
       const vacEl = document.getElementById('empresa-modal-vacantes'); if (vacEl) vacEl.textContent = (e.vacantes_activas ?? 0);
       const empEl = document.getElementById('empresa-modal-empleados'); if (empEl) empEl.textContent = (e.empleados !== null && typeof e.empleados !== 'undefined') ? e.empleados : (e.tamanio || '—');
       const contactEl = document.getElementById('empresa-modal-contact'); if (contactEl) contactEl.textContent = (e.contacto || e.telefono) || '—';
@@ -818,10 +830,26 @@ function cvSelected() {
 
 function confirmarPostulacionEgresado(){
   const mensaje = document.getElementById('carta') ? document.getElementById('carta').value.trim() : '';
+  const fechaEntrevista = document.getElementById('fecha-entrevista') ? document.getElementById('fecha-entrevista').value.trim() : '';
+  const disponibilidad = document.getElementById('disponibilidad') ? document.getElementById('disponibilidad').value.trim() : '';
+  const cvInput = document.getElementById('cv-file');
   if (!currentVacanteId) { alert('Vacante no seleccionada'); return; }
-  const body = new URLSearchParams(); body.append('vacante_id', currentVacanteId); body.append('mensaje', mensaje);
+  const body = new FormData();
+  body.append('vacante_id', currentVacanteId);
+  body.append('mensaje', mensaje);
+  if (fechaEntrevista) body.append('fecha_entrevista', fechaEntrevista);
+  if (disponibilidad) body.append('disponibilidad', disponibilidad);
+  if (cvInput && cvInput.files && cvInput.files[0]) body.append('cv', cvInput.files[0]);
   fetch('../PHP/postular.php', { method:'POST', body: body, credentials: 'same-origin' }).then(r=>r.json()).then(data=>{
-    if (data.ok) { alert('✅ Postulación enviada'); loadMyPostulacionesEgresado(); const navPost = document.getElementById('nav-badge-postulaciones'); if (navPost) navPost.textContent = (parseInt(navPost.textContent||'0')+1); } else alert(data.msg||'Error');
+    if (data.ok) {
+      closeModal();
+      loadMyPostulacionesEgresado();
+      const navPost = document.getElementById('nav-badge-postulaciones');
+      if (navPost) navPost.textContent = (parseInt(navPost.textContent||'0')+1);
+      alert('✅ Postulación enviada exitosamente');
+    } else {
+      alert(data.msg||'Error al enviar postulación');
+    }
   }).catch(()=>alert('Error de red'));
 }
 
@@ -1068,10 +1096,8 @@ function cancelEdit() {
   editButtons.style.display = 'none';
 }
 
+// Buscador superior (sin duplicar listeners de edición de perfil)
 document.addEventListener('DOMContentLoaded', function() {
-  loadEgresadoProfile();
-  loadAlerts();
-
   const searchInput = document.getElementById('search-input');
   if (searchInput) {
     let searchTimeout;
@@ -1088,18 +1114,5 @@ document.addEventListener('DOMContentLoaded', function() {
       }, 150);
     });
   }
-
-  // Event listeners para edición
-  const btnEditProfile = document.getElementById('btn-edit-profile');
-  if (btnEditProfile) btnEditProfile.addEventListener('click', toggleEditMode);
-
-  const btnSaveProfile = document.getElementById('btn-save-profile');
-  if (btnSaveProfile) btnSaveProfile.addEventListener('click', saveProfile);
-
-  const btnCancelEdit = document.getElementById('btn-cancel-edit');
-  if (btnCancelEdit) btnCancelEdit.addEventListener('click', cancelEdit);
-
-  const btnClearAlerts = document.getElementById('btn-clear-alertas');
-  if (btnClearAlerts) btnClearAlerts.addEventListener('click', clearAlerts);
 });
 

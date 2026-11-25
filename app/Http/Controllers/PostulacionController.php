@@ -14,6 +14,7 @@ use Illuminate\Http\Request;
 use Illuminate\Support\Facades\Auth;
 use Illuminate\Support\Facades\Cache;
 use Illuminate\Support\Facades\DB;
+use Illuminate\Support\Facades\Validator;
 
 class PostulacionController extends Controller
 {
@@ -39,6 +40,8 @@ class PostulacionController extends Controller
 
         $vacanteId = (int) $request->input('vacante_id', 0);
         $mensaje = trim((string) $request->input('mensaje', ''));
+        $disponibilidad = trim((string) $request->input('disponibilidad', ''));
+        $fechaEntrevista = trim((string) $request->input('fecha_entrevista', ''));
 
         if ($vacanteId <= 0) {
             return response()->json([
@@ -47,8 +50,37 @@ class PostulacionController extends Controller
             ], 422);
         }
 
+        if ($request->hasFile('cv')) {
+            $cvValidator = Validator::make($request->all(), [
+                'cv' => ['file', 'mimes:pdf', 'mimetypes:application/pdf', 'max:5120'],
+            ], [
+                'cv.mimes' => 'El archivo CV debe ser un PDF válido.',
+                'cv.mimetypes' => 'El archivo CV debe ser un PDF válido.',
+                'cv.max' => 'El archivo CV no debe superar los 5 MB.',
+            ]);
+
+            if ($cvValidator->fails()) {
+                return response()->json([
+                    'ok' => false,
+                    'msg' => $cvValidator->errors()->first(),
+                ], 422);
+            }
+        }
+
+        $extras = [];
+        if ($disponibilidad !== '') {
+            $extras[] = 'Disponibilidad: '.mb_substr($disponibilidad, 0, 60);
+        }
+        if ($fechaEntrevista !== '') {
+            $extras[] = 'Entrevista sugerida: '.mb_substr($fechaEntrevista, 0, 30);
+        }
+        if ($extras !== []) {
+            $suffix = '['.implode(' | ', $extras).']';
+            $mensaje = $mensaje !== '' ? "{$mensaje}\n\n{$suffix}" : $suffix;
+        }
+
         try {
-            $result = DB::transaction(function () use ($vacanteId, $user, $mensaje): Postulacion|JsonResponse {
+            $result = DB::transaction(function () use ($request, $vacanteId, $user, $mensaje): Postulacion|JsonResponse {
                 $vacante = Vacante::with('empresa')
                     ->whereKey($vacanteId)
                     ->lockForUpdate()
@@ -70,6 +102,19 @@ class PostulacionController extends Controller
                         'ok' => false,
                         'msg' => 'Ya te has postulado a esta vacante',
                     ], 409);
+                }
+
+                if ($request->hasFile('cv')) {
+                    $cvPath = $request->file('cv')->store('cvs', 'local');
+                    if ($cvPath) {
+                        if ($user->tipo === 'estudiante' && $user->estudiante !== null) {
+                            $user->estudiante->cv_path = $cvPath;
+                            $user->estudiante->save();
+                        } elseif ($user->tipo === 'egresado' && $user->egresado !== null) {
+                            $user->egresado->cv_path = $cvPath;
+                            $user->egresado->save();
+                        }
+                    }
                 }
 
                 $created = Postulacion::create([
