@@ -35,10 +35,10 @@
       return 'Las empresas ingresan con su NIT o correo corporativo en la pestaña "Empresa". Desde el panel empresarial puedes publicar vacantes, revisar candidatos, descargar hojas de vida y chatear con postulados.';
     }
     if (q.includes('egresado') || q.includes('cedula')) {
-      return 'Si eres egresado de Unicolombo, selecciona la pestaña "Egresado" e inicia sesión con tu número de cédula (o haz clic en "Ingresar con correo" para usar tu correo registrado).';
+      return 'Si eres egresado de Unicolombo, selecciona la pestaña "Egresado" e inicia sesión con tu número de cédula.';
     }
     if (q.includes('estudiante') || q.includes('codigo') || q.includes('ingreso') || q.includes('entrar') || q.includes('iniciar')) {
-      return 'Para ingresar selecciona tu rol arriba: Estudiante (código institucional), Egresado (cédula) o Empresa (NIT). También puedes entrar con tu correo pulsando "Ingresar con correo".';
+      return 'Para ingresar selecciona tu rol arriba: Estudiante (código institucional), Egresado (cédula) o Empresa (NIT).';
     }
     if (q.includes('cv') || q.includes('hoja de vida') || q.includes('pdf')) {
       return 'Puedes adjuntar tu hoja de vida en formato PDF (máximo 5 MB) al registrarte o actualizarla en cualquier momento desde tu panel de perfil.';
