@@ -150,6 +150,39 @@ class UniempleoSecurityAuditTest extends TestCase
         $response->assertHeader('Permissions-Policy');
     }
 
+    public function test_cv_download_survives_ephemeral_disk_wipe_via_database_fallback(): void
+    {
+        Storage::fake('local');
+
+        $student = $this->createUsuario('serverless@unicolombo.edu.co', 'estudiante');
+        Estudiante::create([
+            'usuario_id' => $student->id,
+            'nombres' => 'Camilo',
+            'apellidos' => 'Serverless',
+            'cedula' => '1199887766',
+            'codigo' => '20269999',
+        ]);
+
+        $pdfBytes = "%PDF-1.4\n1 0 obj <<>> endobj\ntrailer <<>>\n%%EOF";
+        $pdfFile = UploadedFile::fake()->createWithContent('mi_cv.pdf', $pdfBytes);
+
+        $this->actingAs($student)->post('/PHP/update_student_profile.php', [
+            'nombres' => 'Camilo',
+            'apellidos' => 'Serverless',
+            'cedula' => '1199887766',
+            'codigo' => '20269999',
+            'cv' => $pdfFile,
+        ])->assertStatus(200);
+
+        // Simulate Vercel cold-start wiping /tmp local disk completely
+        Storage::fake('local');
+
+        $download = $this->actingAs($student)->get("/api/cv/{$student->id}");
+        $download->assertStatus(200);
+        $download->assertHeader('Content-Type', 'application/pdf');
+        $this->assertSame($pdfBytes, $download->streamedContent());
+    }
+
     private function createUsuario(string $email, string $tipo): Usuario
     {
         $user = new Usuario([

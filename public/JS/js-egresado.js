@@ -337,7 +337,14 @@ function loadEgresadoProfile(){
       setText('perfil-titulo', p.titulo);
       setText('perfil-experiencia', p.experiencia);
       setText('perfil-anio-graduacion', p.anio_grado);
-      setText('perfil-cv', p.cv_path ? '✓ Cargada' : 'No cargada');
+      const elPerfilCv = document.getElementById('perfil-cv');
+      if (elPerfilCv) {
+        if (p.cv_path && p.usuario_id) {
+          elPerfilCv.innerHTML = `✓ Cargada · <a href="/api/cv/${encodeURIComponent(p.usuario_id)}" target="_blank" rel="noopener noreferrer" style="color:var(--gold);font-weight:700;text-decoration:underline">Ver PDF</a>`;
+        } else {
+          elPerfilCv.textContent = p.cv_path ? '✓ Cargada' : 'No cargada';
+        }
+      }
 
       // Completitud dinámica del perfil en Inicio
       const reqFields = ['nombres', 'apellidos', 'cedula', 'codigo', 'telefono', 'programa', 'titulo', 'experiencia', 'ciudad', 'cv_path'];
@@ -960,7 +967,9 @@ function toggleEditMode() {
     infoRows.forEach(row => {
       const key = row.querySelector('.info-key').textContent;
       const valEl = row.querySelector('.info-val');
-      originalData[key] = valEl.textContent === '—' ? '' : valEl.textContent;
+      originalData[key] = key === 'Hoja de vida'
+        ? { html: valEl.innerHTML }
+        : (valEl.textContent === '—' ? '' : valEl.textContent);
     });
 
     // Cambiar a modo edición
@@ -1089,7 +1098,11 @@ function cancelEdit() {
   infoRows.forEach(row => {
     const key = row.querySelector('.info-key').textContent;
     const valEl = row.querySelector('.info-val');
-    valEl.textContent = originalData[key] || '—';
+    if (key === 'Hoja de vida' && originalData[key] && typeof originalData[key].html === 'string') {
+      valEl.innerHTML = originalData[key].html || '—';
+    } else {
+      valEl.textContent = originalData[key] || '—';
+    }
   });
 
   btnEdit.textContent = '✏️ Editar perfil';

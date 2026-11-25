@@ -5,6 +5,7 @@ declare(strict_types=1);
 namespace App\Http\Controllers;
 
 use App\Http\Requests\LoginRequest;
+use App\Models\CvArchivo;
 use App\Models\Egresado;
 use App\Models\Empresa;
 use App\Models\Estudiante;
@@ -183,12 +184,10 @@ class AuthController extends Controller
             $telefono = mb_substr($telefono, 0, 30);
             $programa = mb_substr($programa, 0, 150);
 
-            $cvPath = $request->hasFile('cv')
-                ? $request->file('cv')->store('cvs', 'local')
-                : null;
+            $cvFile = $request->file('cv');
 
             try {
-                DB::transaction(function () use ($email, $nombres, $apellidos, $password, $cedula, $codigo, $telefono, $programa, $cvPath): void {
+                DB::transaction(function () use ($email, $nombres, $apellidos, $password, $cedula, $codigo, $telefono, $programa, $cvFile): void {
                     $usuario = new Usuario([
                         'email' => $email,
                         'nombres' => $nombres,
@@ -198,6 +197,10 @@ class AuthController extends Controller
                     $usuario->tipo = 'estudiante';
                     $usuario->activo = true;
                     $usuario->save();
+
+                    $cvPath = $cvFile !== null
+                        ? CvArchivo::storeForUser($usuario->id, $cvFile)
+                        : null;
 
                     Estudiante::create([
                         'usuario_id' => $usuario->id,
@@ -243,12 +246,10 @@ class AuthController extends Controller
             $telefono = mb_substr($telefono, 0, 30);
             $programa = mb_substr($programa, 0, 150);
 
-            $cvPath = $request->hasFile('cv')
-                ? $request->file('cv')->store('cvs', 'local')
-                : null;
+            $cvFile = $request->file('cv');
 
             try {
-                DB::transaction(function () use ($email, $nombres, $apellidos, $password, $cedula, $codigo, $telefono, $programa, $cvPath): void {
+                DB::transaction(function () use ($email, $nombres, $apellidos, $password, $cedula, $codigo, $telefono, $programa, $cvFile): void {
                     $usuario = new Usuario([
                         'email' => $email,
                         'nombres' => $nombres,
@@ -258,6 +259,10 @@ class AuthController extends Controller
                     $usuario->tipo = 'egresado';
                     $usuario->activo = true;
                     $usuario->save();
+
+                    $cvPath = $cvFile !== null
+                        ? CvArchivo::storeForUser($usuario->id, $cvFile)
+                        : null;
 
                     Egresado::create([
                         'usuario_id' => $usuario->id,

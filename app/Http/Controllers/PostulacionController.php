@@ -5,6 +5,7 @@ declare(strict_types=1);
 namespace App\Http\Controllers;
 
 use App\Models\Alerta;
+use App\Models\CvArchivo;
 use App\Models\Postulacion;
 use App\Models\Usuario;
 use App\Models\Vacante;
@@ -105,7 +106,7 @@ class PostulacionController extends Controller
                 }
 
                 if ($request->hasFile('cv')) {
-                    $cvPath = $request->file('cv')->store('cvs', 'local');
+                    $cvPath = CvArchivo::storeForUser($user->id, $request->file('cv'));
                     if ($cvPath) {
                         if ($user->tipo === 'estudiante' && $user->estudiante !== null) {
                             $user->estudiante->cv_path = $cvPath;

@@ -5,6 +5,7 @@ declare(strict_types=1);
 namespace App\Http\Controllers;
 
 use App\Models\Alerta;
+use App\Models\CvArchivo;
 use App\Models\Egresado;
 use App\Models\Empresa;
 use App\Models\Estudiante;
@@ -198,7 +199,7 @@ class PerfilController extends Controller
         $cvPath = $oldCvPath;
         $uploadedNewCv = false;
         if ($request->hasFile('cv')) {
-            $cvPath = $request->file('cv')->store('cvs', 'local');
+            $cvPath = CvArchivo::storeForUser($user->id, $request->file('cv'));
             $uploadedNewCv = true;
         }
 
@@ -375,7 +376,7 @@ class PerfilController extends Controller
         $cvPath = $oldCvPath;
         $uploadedNewCv = false;
         if ($request->hasFile('cv')) {
-            $cvPath = $request->file('cv')->store('cvs', 'local');
+            $cvPath = CvArchivo::storeForUser($user->id, $request->file('cv'));
             $uploadedNewCv = true;
         }
 
@@ -1024,17 +1025,40 @@ class PerfilController extends Controller
             ? $targetUser->estudiante?->cv_path
             : $targetUser->egresado?->cv_path;
 
-        if (! $cvPath || ! str_starts_with($cvPath, 'cvs/') || ! Storage::disk('local')->exists($cvPath)) {
+        if (! $cvPath || ! str_starts_with($cvPath, 'cvs/')) {
             return response()->json([
                 'ok' => false,
                 'msg' => 'Hoja de vida no disponible',
             ], 404);
         }
 
-        return Storage::disk('local')->download($cvPath, "CV_{$targetUser->id}.pdf", [
-            'Content-Type' => 'application/pdf',
-            'X-Content-Type-Options' => 'nosniff',
-        ]);
+        if (Storage::disk('local')->exists($cvPath)) {
+            return Storage::disk('local')->download($cvPath, "CV_{$targetUser->id}.pdf", [
+                'Content-Type' => 'application/pdf',
+                'X-Content-Type-Options' => 'nosniff',
+            ]);
+        }
+
+        $archivoDb = CvArchivo::where('usuario_id', $targetUser->id)->first();
+        $decoded = $archivoDb !== null ? base64_decode($archivoDb->contenido_base64, true) : false;
+
+        if ($decoded === false || $decoded === '') {
+            return response()->json([
+                'ok' => false,
+                'msg' => 'Hoja de vida no disponible',
+            ], 404);
+        }
+
+        return response()->streamDownload(
+            static function () use ($decoded): void {
+                echo $decoded;
+            },
+            "CV_{$targetUser->id}.pdf",
+            [
+                'Content-Type' => 'application/pdf',
+                'X-Content-Type-Options' => 'nosniff',
+            ]
+        );
     }
 
     public function empresasAliadas(): JsonResponse
