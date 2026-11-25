@@ -754,18 +754,32 @@ function abrirModal(titulo, empresa, id) {
       if (data.ok && data.vacante) {
         currentVacanteData = data.vacante;
 
-        // Llenar detalles del modal
+        // Llenar detalles del modal con presentación profesional
+        const empNombre = data.vacante.empresa_razon || data.vacante.empresa || empresa.split(' · ')[0] || 'Empresa';
+        const initials = (empNombre.split(/\s+/).filter(Boolean).map(w => w[0]).slice(0, 2).join('') || empNombre.slice(0, 2)).toUpperCase() || 'EM';
+        const avEl = document.getElementById('modal-vac-avatar'); if (avEl) avEl.textContent = initials;
         document.getElementById('modal-titulo').textContent = data.vacante.titulo || 'Detalles de la vacante';
-        document.getElementById('modal-empresa').textContent = empresa;
+        document.getElementById('modal-empresa').textContent = empNombre + (data.vacante.ciudad ? ' · ' + data.vacante.ciudad : '');
+        const chipSal = document.getElementById('modal-chip-salario'); if (chipSal) chipSal.textContent = data.vacante.salario || 'Salario a convenir';
+        const chipMod = document.getElementById('modal-chip-modalidad'); if (chipMod) chipMod.textContent = data.vacante.modalidad || 'Presencial';
+        const chipTip = document.getElementById('modal-chip-tipo'); if (chipTip) chipTip.textContent = data.vacante.tipo || 'Oportunidad';
         document.getElementById('modal-modalidad').textContent = data.vacante.modalidad || '—';
         document.getElementById('modal-ciudad').textContent = data.vacante.ciudad || '—';
-        document.getElementById('modal-salario').textContent = data.vacante.salario || '—';
+        document.getElementById('modal-salario').textContent = data.vacante.salario || 'A convenir';
         document.getElementById('modal-tipo').textContent = data.vacante.tipo || '—';
-        document.getElementById('modal-experiencia').textContent = data.vacante.experiencia || '—';
+        document.getElementById('modal-experiencia').textContent = data.vacante.experiencia || 'Sin especificar';
         document.getElementById('modal-educacion').textContent = data.vacante.educacion || '—';
-        document.getElementById('modal-habilidades').textContent = data.vacante.habilidades || '—';
+        const habEl = document.getElementById('modal-habilidades');
+        if (habEl) {
+          const skills = String(data.vacante.habilidades || '').split(',').map(s => s.trim()).filter(Boolean);
+          habEl.innerHTML = skills.length
+            ? skills.map(s => `<span class="vac-skill-pill">${escapeHtml(s)}</span>`).join('')
+            : '<span style="color:var(--muted);font-size:12px">No se especificaron habilidades técnicas particulares.</span>';
+        }
         document.getElementById('modal-fecha').textContent = data.vacante.fecha_publicacion ? new Date(data.vacante.fecha_publicacion).toLocaleDateString('es-ES') : '—';
         document.getElementById('modal-descripcion').textContent = data.vacante.descripcion || 'No se proporcionó descripción adicional.';
+        const visitBtn = document.getElementById('modal-visit-company-btn');
+        if (visitBtn) visitBtn.style.display = data.vacante.empresa_id ? '' : 'none';
 
         // Configurar botón de postular
         const btnPostular = document.getElementById('modal-open-form-btn');
@@ -795,16 +809,19 @@ function abrirEmpresaPanel(empresaId) {
       const e = data.empresa;
       // Reuse candidate modal layout if available, else create a quick panel
       // Try to find modal elements from estudiante HTML if present
+      const empWords = (e.razon || '').trim().split(/\s+/).filter(Boolean);
+      const empInit = (empWords.length >= 2 ? (empWords[0][0] + empWords[1][0]) : (e.razon || '').trim().slice(0, 2)).toUpperCase() || 'EM';
       const titleEl = document.getElementById('empresa-modal-titulo'); if (titleEl) titleEl.textContent = e.razon || 'Empresa';
-      const subEl = document.getElementById('empresa-modal-sub'); if (subEl) subEl.textContent = e.sector ? e.sector : 'Información pública';
+      const subEl = document.getElementById('empresa-modal-sub'); if (subEl) subEl.textContent = [e.sector, e.ciudad].filter(Boolean).join(' · ') || 'Empresa aliada Unicolombo';
       const nameEl = document.getElementById('empresa-modal-name'); if (nameEl) nameEl.textContent = e.razon || '—';
       const cityEl = document.getElementById('empresa-modal-city'); if (cityEl) cityEl.textContent = e.ciudad || '—';
       const sectorEl = document.getElementById('empresa-modal-sector'); if (sectorEl) sectorEl.textContent = e.sector || '—';
+      const bioEl = document.getElementById('empresa-modal-bio'); if (bioEl) bioEl.textContent = e.descripcion || `${e.razon || 'Esta empresa'} es una organización aliada a la Fundación Universitaria Colombo Internacional comprometida con el talento joven y el crecimiento profesional en ${e.ciudad || 'la región'}.`;
       const vacEl = document.getElementById('empresa-modal-vacantes'); if (vacEl) vacEl.textContent = (e.vacantes_activas ?? 0);
       const empEl = document.getElementById('empresa-modal-empleados'); if (empEl) empEl.textContent = (e.empleados !== null && typeof e.empleados !== 'undefined') ? e.empleados : (e.tamanio || '—');
-      const contactEl = document.getElementById('empresa-modal-contact'); if (contactEl) contactEl.textContent = (e.contacto || e.telefono) || '—';
+      const contactEl = document.getElementById('empresa-modal-contact'); if (contactEl) contactEl.textContent = [e.contacto, e.telefono].filter(Boolean).join(' · ') || '—';
       const tamEl = document.getElementById('empresa-modal-tamanio'); if (tamEl) tamEl.textContent = e.tamanio || '—';
-      const avatar = document.getElementById('empresa-avatar'); if (avatar) avatar.textContent = (e.razon ? e.razon.charAt(0).toUpperCase() : '🏢');
+      const avatar = document.getElementById('empresa-avatar'); if (avatar) avatar.textContent = empInit;
       const modal = document.getElementById('modal-empresa-public'); if (modal) modal.style.display = 'flex';
     })
     .catch(err => {

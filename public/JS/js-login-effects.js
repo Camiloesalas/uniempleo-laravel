@@ -96,5 +96,94 @@
       handleUserQuestion(question);
     });
   }
+
+  // ── Módulo de Testimonios (carrusel rotativo suave) ──
+  const testiBox = document.getElementById('testimonials-box');
+  const testiSlide = document.getElementById('testi-slide');
+  const testiQuote = document.getElementById('testi-quote');
+  const testiAvatar = document.getElementById('testi-avatar');
+  const testiName = document.getElementById('testi-name');
+  const testiRole = document.getElementById('testi-role');
+  const testiDots = document.getElementById('testi-dots');
+  const testiPrev = document.getElementById('testi-prev');
+  const testiNext = document.getElementById('testi-next');
+
+  if (testiBox && testiSlide && testiQuote && testiAvatar && testiName && testiRole && testiDots) {
+    const testimonials = [
+      {
+        quote: '“Gracias a Uniempleo conseguí mis prácticas profesionales en menos de tres semanas y hoy hago parte del equipo de desarrollo.”',
+        avatar: 'LM',
+        name: 'Laura Mendoza',
+        role: 'Egresada de Ing. de Sistemas · TechCaribe',
+      },
+      {
+        quote: '“Como empresa encontramos practicantes con excelente formación en Cartagena y pudimos gestionar entrevistas y hojas de vida desde un solo lugar.”',
+        avatar: 'SH',
+        name: 'Sofía Herrera',
+        role: 'Talento Humano · Grupo Bolívar Caribe',
+      },
+      {
+        quote: '“El seguimiento en tiempo real de mis postulaciones y el chat directo con las empresas hicieron el proceso súper claro y rápido.”',
+        avatar: 'CR',
+        name: 'Carlos Ramírez',
+        role: 'Estudiante de Administración · Unicolombo',
+      },
+      {
+        quote: '“Subí mi hoja de vida una sola vez y en pocos días recibí dos invitaciones a entrevista para cargos acordes a mi perfil.”',
+        avatar: 'MP',
+        name: 'Mateo Pérez',
+        role: 'Egresado de Contaduría Pública · Analista Jr.',
+      },
+    ];
+
+    let idx = 0;
+    let timer = null;
+    let hovered = false;
+
+    testimonials.forEach((_, i) => {
+      const dot = document.createElement('button');
+      dot.type = 'button';
+      dot.className = 'testi-dot' + (i === 0 ? ' active' : '');
+      dot.setAttribute('aria-label', `Ver testimonio ${i + 1}`);
+      dot.addEventListener('click', () => goTo(i));
+      testiDots.appendChild(dot);
+    });
+
+    function render(nextIdx) {
+      idx = (nextIdx + testimonials.length) % testimonials.length;
+      const item = testimonials[idx];
+      testiSlide.classList.add('fading');
+      setTimeout(() => {
+        testiQuote.textContent = item.quote;
+        testiAvatar.textContent = item.avatar;
+        testiName.textContent = item.name;
+        testiRole.textContent = item.role;
+        testiDots.querySelectorAll('.testi-dot').forEach((d, i) => {
+          d.classList.toggle('active', i === idx);
+        });
+        testiSlide.classList.remove('fading');
+      }, 160);
+    }
+
+    function schedule() {
+      clearTimeout(timer);
+      timer = setTimeout(() => {
+        if (!document.hidden && !hovered) render(idx + 1);
+        schedule();
+      }, 6500);
+    }
+
+    function goTo(i) {
+      render(i);
+      schedule();
+    }
+
+    if (testiPrev) testiPrev.addEventListener('click', () => goTo(idx - 1));
+    if (testiNext) testiNext.addEventListener('click', () => goTo(idx + 1));
+    testiBox.addEventListener('mouseenter', () => { hovered = true; });
+    testiBox.addEventListener('mouseleave', () => { hovered = false; });
+
+    schedule();
+  }
 })();
 

@@ -7,6 +7,7 @@
   <title>Dashboard Estudiante – Uniempleo</title>
   <link href="https://fonts.googleapis.com/css2?family=Sora:wght@300;400;600;700&family=Space+Mono:wght@400;700&display=swap" rel="stylesheet"/>
   <link rel="stylesheet" href="/CSS/css-estudiantes.css">
+  <link rel="stylesheet" href="/CSS/css-modals-pro.css">
 </head>
 <body>
 
@@ -14,120 +15,192 @@
 
 <!-- ══ MODAL POSTULAR ══ -->
 <div class="modal-overlay" id="modal-postular">
-  <div class="modal" style="position:relative">
-    <div class="modal-close" onclick="closeModal()">✕</div>
-    <h2 id="modal-titulo">Detalles de la vacante</h2>
-    <div class="sub" id="modal-empresa">Empresa · Tipo de oportunidad</div>
-
-    <div id="modal-detail" class="modal-detail">
-      <div class="detail-grid">
-        <div><strong>Modalidad</strong><p id="modal-modalidad">—</p></div>
-        <div><strong>Ubicación</strong><p id="modal-ciudad">—</p></div>
-        <div><strong>Salario</strong><p id="modal-salario">—</p></div>
-        <div><strong>Tipo</strong><p id="modal-tipo">—</p></div>
-        <div><strong>Experiencia</strong><p id="modal-experiencia">—</p></div>
-        <div><strong>Nivel educativo</strong><p id="modal-educacion">—</p></div>
-        <div><strong>Habilidades</strong><p id="modal-habilidades">—</p></div>
-        <div><strong>Publicado</strong><p id="modal-fecha">—</p></div>
-      </div>
-      <div class="detail-description">
-        <h3>Descripción</h3>
-        <p id="modal-descripcion">—</p>
-      </div>
-      <div class="modal-btn-row">
-        <button class="btn-primary" id="modal-open-form-btn" type="button">Postular</button>
-      </div>
-    </div>
-
-    <div id="modal-form" class="modal-form" style="display:none">
-      <div class="input-group">
-        <label>Carta de presentación</label>
-        <textarea id="carta" placeholder="Cuéntale a la empresa por qué eres el candidato ideal para esta posición..."></textarea>
-      </div>
-
-      <div class="input-group">
-        <label>Hoja de vida (PDF)</label>
-        <div class="file-drop">
-          <input type="file" id="cv-file" accept=".pdf" onchange="cvSelected()"/>
-          <div class="file-icon">📄</div>
-          <div class="file-text">Arrastra o <span>haz clic para subir</span> tu CV</div>
-          <div class="file-name" id="cv-name"></div>
+  <div class="modal modal-pro" style="position:relative">
+    <div class="modal-close" style="z-index:5" onclick="closeModal()">✕</div>
+    <div class="modal-pro-scroll">
+      <div class="vac-modal-hero">
+        <div class="vac-modal-top">
+          <div class="vac-modal-avatar" id="modal-vac-avatar">EM</div>
+          <div class="vac-modal-heading">
+            <h2 id="modal-titulo">Detalles de la vacante</h2>
+            <div class="sub" id="modal-empresa">Empresa · Tipo de oportunidad</div>
+            <div class="vac-modal-chips">
+              <span class="vac-chip gold" id="modal-chip-salario">Salario a convenir</span>
+              <span class="vac-chip blue" id="modal-chip-modalidad">Modalidad</span>
+              <span class="vac-chip" id="modal-chip-tipo">Tipo</span>
+            </div>
+          </div>
         </div>
       </div>
 
-      <div class="input-group">
-        <label>¿Quieres agendar entrevista? (opcional)</label>
-        <input type="date" id="fecha-entrevista" style="color-scheme:dark"/>
-      </div>
+      <div class="vac-modal-body">
+        <div id="modal-detail" class="modal-detail" style="margin-bottom:0">
+          <div class="vac-meta-grid">
+            <div class="vac-meta-card">
+              <span class="vac-meta-label"><svg viewBox="0 0 24 24"><path d="M21 10c0 7-9 13-9 13s-9-6-9-13a9 9 0 0 1 18 0z"/><circle cx="12" cy="10" r="3"/></svg>Ubicación</span>
+              <p class="vac-meta-val" id="modal-ciudad">—</p>
+            </div>
+            <div class="vac-meta-card">
+              <span class="vac-meta-label"><svg viewBox="0 0 24 24"><rect x="2" y="7" width="20" height="14" rx="2"/><path d="M16 21V5a2 2 0 0 0-2-2h-4a2 2 0 0 0-2 2v16"/></svg>Modalidad</span>
+              <p class="vac-meta-val" id="modal-modalidad">—</p>
+            </div>
+            <div class="vac-meta-card">
+              <span class="vac-meta-label"><svg viewBox="0 0 24 24"><line x1="12" y1="1" x2="12" y2="23"/><path d="M17 5H9.5a3.5 3.5 0 0 0 0 7h5a3.5 3.5 0 0 1 0 7H6"/></svg>Salario</span>
+              <p class="vac-meta-val" id="modal-salario">—</p>
+            </div>
+            <div class="vac-meta-card">
+              <span class="vac-meta-label"><svg viewBox="0 0 24 24"><circle cx="12" cy="12" r="10"/><polyline points="12 6 12 12 16 14"/></svg>Tipo</span>
+              <p class="vac-meta-val" id="modal-tipo">—</p>
+            </div>
+            <div class="vac-meta-card">
+              <span class="vac-meta-label"><svg viewBox="0 0 24 24"><path d="M22 10v6M2 10l10-5 10 5-10 5z"/><path d="M6 12v5c3 3 9 3 12 0v-5"/></svg>Educación</span>
+              <p class="vac-meta-val" id="modal-educacion">—</p>
+            </div>
+            <div class="vac-meta-card">
+              <span class="vac-meta-label"><svg viewBox="0 0 24 24"><rect x="3" y="4" width="18" height="18" rx="2"/><line x1="16" y1="2" x2="16" y2="6"/><line x1="8" y1="2" x2="8" y2="6"/><line x1="3" y1="10" x2="21" y2="10"/></svg>Experiencia / Fecha</span>
+              <p class="vac-meta-val"><span id="modal-experiencia">—</span> · <span id="modal-fecha">—</span></p>
+            </div>
+          </div>
 
-      <div class="input-group">
-        <label>Disponibilidad de inicio</label>
-        <select id="disponibilidad">
-          <option value="">Selecciona</option>
-          <option>Inmediata</option>
-          <option>En 15 días</option>
-          <option>En 1 mes</option>
-          <option>En 2 meses</option>
-        </select>
-      </div>
+          <div class="vac-section-block accent-left">
+            <div class="vac-section-title">
+              <svg viewBox="0 0 24 24"><path d="M14 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V8z"/><polyline points="14 2 14 8 20 8"/><line x1="16" y1="13" x2="8" y2="13"/><line x1="16" y1="17" x2="8" y2="17"/></svg>
+              Descripción del cargo
+            </div>
+            <p class="vac-desc-text" id="modal-descripcion">—</p>
+          </div>
 
-      <div class="modal-btn-row">
-        <button class="btn-cancel" type="button" onclick="mostrarDetalleVacante()">Volver</button>
-        <button class="btn-confirm" type="button" onclick="confirmarPostulacion()">Enviar postulación ✈️</button>
+          <div class="vac-section-block">
+            <div class="vac-section-title">
+              <svg viewBox="0 0 24 24"><polygon points="12 2 15.09 8.26 22 9.27 17 14.14 18.18 21.02 12 17.77 5.82 21.02 7 14.14 2 9.27 8.91 8.26 12 2"/></svg>
+              Habilidades y competencias
+            </div>
+            <div class="vac-skills-list" id="modal-habilidades">—</div>
+          </div>
+
+          <div class="vac-modal-footer">
+            <button class="btn-secondary" id="modal-visit-company-btn" type="button" onclick="if(currentVacanteData && currentVacanteData.empresa_id){ closeModal(); abrirEmpresaPanel(currentVacanteData.empresa_id); }">Ver perfil de la empresa</button>
+            <button class="btn-primary" id="modal-open-form-btn" type="button">Postularme a esta vacante →</button>
+          </div>
+        </div>
+
+        <div id="modal-form" class="modal-form" style="display:none">
+          <div class="apply-step-banner">
+            <svg viewBox="0 0 24 24" fill="none" stroke="var(--gold)" stroke-width="2" width="18" height="18" style="flex-shrink:0"><path d="M22 11.08V12a10 10 0 1 1-5.93-9.14"/><polyline points="22 4 12 14.01 9 11.01"/></svg>
+            <span>Completa tu postulación. Si ya tienes tu hoja de vida cargada en tu perfil, adjuntar un nuevo PDF aquí es opcional.</span>
+          </div>
+
+          <div class="input-group">
+            <label>Carta de presentación</label>
+            <textarea id="carta" placeholder="Cuéntale a la empresa por qué eres el candidato ideal para esta posición..."></textarea>
+          </div>
+
+          <div class="apply-form-two">
+            <div class="input-group">
+              <label>Entrevista sugerida (opcional)</label>
+              <input type="date" id="fecha-entrevista" style="color-scheme:dark"/>
+            </div>
+            <div class="input-group">
+              <label>Disponibilidad de inicio</label>
+              <select id="disponibilidad">
+                <option value="">Selecciona</option>
+                <option>Inmediata</option>
+                <option>En 15 días</option>
+                <option>En 1 mes</option>
+                <option>En 2 meses</option>
+              </select>
+            </div>
+          </div>
+
+          <div class="input-group">
+            <label>Hoja de vida (PDF opcional)</label>
+            <div class="file-drop">
+              <input type="file" id="cv-file" accept=".pdf" onchange="cvSelected()"/>
+              <div class="file-icon">📄</div>
+              <div class="file-text">Arrastra o <span>haz clic para subir</span> tu CV en PDF</div>
+              <div class="file-name" id="cv-name"></div>
+            </div>
+          </div>
+
+          <div class="vac-modal-footer">
+            <button class="btn-cancel" type="button" onclick="mostrarDetalleVacante()">← Volver al detalle</button>
+            <button class="btn-confirm" type="button" onclick="confirmarPostulacion()">Enviar postulación</button>
+          </div>
+        </div>
       </div>
     </div>
   </div>
 </div>
 
-<!-- ══ MODAL EMPRESA (PÚBLICO) ══ -->
+<!-- ══ MODAL EMPRESA (PÚBLICO - PRESENTACIÓN CORPORATIVA) ══ -->
 <div class="modal-overlay" id="modal-empresa-public" style="display:none;">
-  <div class="modal" style="max-width:720px;position:relative">
-    <div class="modal-close" onclick="closeEmpresaPanel()">✕</div>
-    <h2 id="empresa-modal-titulo">Empresa</h2>
-    <div class="sub" id="empresa-modal-sub">Información pública</div>
+  <div class="modal modal-pro" style="position:relative">
+    <div class="modal-close" style="z-index:5" onclick="closeEmpresaPanel()">✕</div>
+    <div class="modal-pro-scroll">
+      <div class="emp-cover-banner"></div>
+      <div class="emp-modal-content">
+        <div class="emp-profile-header">
+          <div class="emp-profile-id">
+            <div id="empresa-avatar" class="emp-hero-avatar">EM</div>
+            <div>
+              <span class="emp-verified-badge">✓ Empresa Aliada · Unicolombo</span>
+              <div id="empresa-modal-name" class="emp-hero-name">Nombre de la empresa</div>
+              <div id="empresa-modal-sub" class="emp-hero-tagline">Sector empresarial · Cartagena</div>
+            </div>
+          </div>
+        </div>
+        <span id="empresa-modal-titulo" style="display:none"></span>
 
-    <div class="modal-body empresa-panel">
-      <div class="empresa-panel-header">
-        <div id="empresa-avatar" class="empresa-avatar">🏢</div>
-        <div class="empresa-panel-head">
-          <div id="empresa-modal-name" class="empresa-modal-name">Nombre de la empresa</div>
-          <div class="empresa-modal-sub">Información pública</div>
-          <div id="empresa-modal-bio" class="empresa-modal-bio">Esta empresa comparte información pública de contacto y vacantes.</div>
+        <div class="emp-kpi-grid">
+          <div class="emp-kpi-card">
+            <div class="emp-kpi-icon"><svg viewBox="0 0 24 24"><rect x="2" y="7" width="20" height="14" rx="2"/><path d="M16 21V5a2 2 0 0 0-2-2h-4a2 2 0 0 0-2 2v16"/></svg></div>
+            <div>
+              <div id="empresa-modal-vacantes" class="emp-kpi-val">0</div>
+              <div class="emp-kpi-lbl">Vacantes activas</div>
+            </div>
+          </div>
+          <div class="emp-kpi-card">
+            <div class="emp-kpi-icon"><svg viewBox="0 0 24 24"><path d="M17 21v-2a4 4 0 0 0-4-4H5a4 4 0 0 0-4 4v2"/><circle cx="9" cy="7" r="4"/><path d="M23 21v-2a4 4 0 0 0-3-3.87"/><path d="M16 3.13a4 4 0 0 1 0 7.75"/></svg></div>
+            <div>
+              <div id="empresa-modal-empleados" class="emp-kpi-val">—</div>
+              <div class="emp-kpi-lbl">Colaboradores</div>
+            </div>
+          </div>
+          <div class="emp-kpi-card">
+            <div class="emp-kpi-icon"><svg viewBox="0 0 24 24"><polygon points="12 2 2 7 12 12 22 7 12 2"/><polyline points="2 17 12 22 22 17"/><polyline points="2 12 12 17 22 12"/></svg></div>
+            <div>
+              <div id="empresa-modal-tamanio" class="emp-kpi-val">—</div>
+              <div class="emp-kpi-lbl">Tamaño</div>
+            </div>
+          </div>
         </div>
-      </div>
 
-      <div class="empresa-stat-grid">
-        <div class="empresa-stat-card">
-          <div class="stat-label">Vacantes activas</div>
-          <div id="empresa-modal-vacantes" class="stat-value">0</div>
+        <div class="vac-section-block accent-left">
+          <div class="vac-section-title">
+            <svg viewBox="0 0 24 24"><circle cx="12" cy="12" r="10"/><line x1="12" y1="16" x2="12" y2="12"/><line x1="12" y1="8" x2="12.01" y2="8"/></svg>
+            Acerca de la empresa
+          </div>
+          <p id="empresa-modal-bio" class="vac-desc-text">Organización aliada a la Fundación Universitaria Colombo Internacional para la vinculación de talento universitario y egresados.</p>
         </div>
-        <div class="empresa-stat-card">
-          <div class="stat-label">Empleados</div>
-          <div id="empresa-modal-empleados" class="stat-value">—</div>
-        </div>
-        <div class="empresa-stat-card">
-          <div class="stat-label">Tamaño</div>
-          <div id="empresa-modal-tamanio" class="stat-value">—</div>
-        </div>
-      </div>
 
-      <div class="empresa-detail-grid">
-        <div class="empresa-detail-card">
-          <div class="detail-title">Ubicación</div>
-          <div id="empresa-modal-city">—</div>
+        <div class="emp-info-grid">
+          <div class="emp-info-item">
+            <div class="detail-title"><svg viewBox="0 0 24 24"><path d="M21 10c0 7-9 13-9 13s-9-6-9-13a9 9 0 0 1 18 0z"/><circle cx="12" cy="10" r="3"/></svg>Ubicación</div>
+            <div class="detail-val" id="empresa-modal-city">—</div>
+          </div>
+          <div class="emp-info-item">
+            <div class="detail-title"><svg viewBox="0 0 24 24"><rect x="2" y="7" width="20" height="14" rx="2"/><path d="M16 21V5a2 2 0 0 0-2-2h-4a2 2 0 0 0-2 2v16"/></svg>Sector</div>
+            <div class="detail-val" id="empresa-modal-sector">—</div>
+          </div>
+          <div class="emp-info-item">
+            <div class="detail-title"><svg viewBox="0 0 24 24"><path d="M22 16.92v3a2 2 0 0 1-2.18 2A19.79 19.79 0 0 1 11.62 19a19.45 19.45 0 0 1-6-6A19.79 19.79 0 0 1 3.09 4.18 2 2 0 0 1 5.08 2h3a2 2 0 0 1 2 1.72c.127.96.361 1.903.7 2.81a2 2 0 0 1-.45 2.11L9.07 9.91a16 16 0 0 0 6 6l1.27-1.27a2 2 0 0 1 2.11-.45c.907.339 1.85.573 2.81.7A2 2 0 0 1 22 16.92z"/></svg>Contacto público</div>
+            <div class="detail-val" id="empresa-modal-contact">—</div>
+          </div>
         </div>
-        <div class="empresa-detail-card">
-          <div class="detail-title">Sector</div>
-          <div id="empresa-modal-sector">—</div>
-        </div>
-        <div class="empresa-detail-card">
-          <div class="detail-title">Contacto público</div>
-          <div id="empresa-modal-contact">—</div>
-        </div>
-      </div>
 
-      <div class="empresa-panel-footer">
-        <button class="btn-secondary" onclick="closeEmpresaPanel()">Cerrar</button>
+        <div class="vac-modal-footer" style="justify-content:flex-end">
+          <button class="btn-secondary" type="button" onclick="closeEmpresaPanel()">Cerrar</button>
+        </div>
       </div>
     </div>
   </div>

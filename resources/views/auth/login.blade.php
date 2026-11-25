@@ -66,6 +66,32 @@
       <div class="stat-label">Egresados registrados</div>
     </div>
   </div>
+
+  <!-- Módulo de Testimonios Uniempleo -->
+  <div class="testimonials-box" id="testimonials-box" aria-label="Experiencias en Uniempleo">
+    <div class="testimonials-top">
+      <span class="testimonials-badge">
+        <svg viewBox="0 0 24 24" fill="currentColor" width="12" height="12"><path d="M12 2l3.09 6.26L22 9.27l-5 4.87 1.18 6.88L12 17.77l-6.18 3.25L7 14.14 2 9.27l6.91-1.01L12 2z"/></svg>
+        Historias de éxito
+      </span>
+      <div class="testimonials-controls">
+        <button type="button" class="testi-nav-btn" id="testi-prev" aria-label="Testimonio anterior">‹</button>
+        <div class="testi-dots" id="testi-dots"></div>
+        <button type="button" class="testi-nav-btn" id="testi-next" aria-label="Siguiente testimonio">›</button>
+      </div>
+    </div>
+    <div class="testi-slide" id="testi-slide">
+      <p class="testi-quote" id="testi-quote">“Gracias a Uniempleo conseguí mis prácticas profesionales en menos de tres semanas y hoy hago parte del equipo de desarrollo.”</p>
+      <div class="testi-author">
+        <div class="testi-avatar" id="testi-avatar">LM</div>
+        <div class="testi-meta">
+          <div class="testi-name" id="testi-name">Laura Mendoza</div>
+          <div class="testi-role" id="testi-role">Egresada de Ing. de Sistemas · TechCaribe</div>
+        </div>
+        <div class="testi-stars" aria-label="5 de 5 estrellas">★★★★★</div>
+      </div>
+    </div>
+  </div>
 </div>
 
 <!-- ════════ RIGHT PANEL ════════ -->
