@@ -463,15 +463,18 @@ function loadStudentProfile(){
     .then(data => {
       if (!data.ok) return;
       const p = data.profile || {};
-      const fullName = (p.nombres + ' ' + p.apellidos).trim();
+      const fullName = ((p.nombres || '') + ' ' + (p.apellidos || '')).trim();
+      const initials = (((p.nombres || '').trim()[0] || '') + ((p.apellidos || '').trim()[0] || (p.nombres || '').trim()[1] || '')).toUpperCase() || 'ES';
 
       // Sidebar
       const sidName = document.getElementById('sidebar-name');
       const sidRole = document.getElementById('sidebar-role');
       const sidAvatar = document.getElementById('sidebar-avatar');
+      const topAvatar = document.getElementById('topbar-avatar');
       if (sidName) sidName.textContent = fullName || 'Usuario';
       if (sidRole) sidRole.textContent = (p.programa ? 'Estudiante · ' + p.programa : 'Estudiante');
-      if (sidAvatar) sidAvatar.textContent = (p.nombres ? p.nombres.split(' ').map(s=>s[0]).slice(0,2).join('') : 'US');
+      if (sidAvatar) sidAvatar.textContent = initials;
+      if (topAvatar) topAvatar.textContent = initials;
 
       // Barra superior / subtítulo de página
       const pageSub = document.getElementById('page-sub');

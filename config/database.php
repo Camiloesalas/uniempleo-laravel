@@ -97,9 +97,10 @@ return [
             'prefix_indexes' => true,
             'search_path' => env('DB_SCHEMA', 'public'),
             'sslmode' => env('DB_SSLMODE', 'prefer'),
-            'options' => extension_loaded('pdo_pgsql') && filter_var(env('DB_PERSISTENT', false), FILTER_VALIDATE_BOOLEAN) ? [
-                PDO::ATTR_PERSISTENT => true,
-            ] : [],
+            'options' => extension_loaded('pdo_pgsql') ? array_filter([
+                PDO::ATTR_EMULATE_PREPARES => ((int) env('DB_PORT', 5432) === 6543 || filter_var(env('DB_EMULATE_PREPARES', false), FILTER_VALIDATE_BOOLEAN)) ?: null,
+                PDO::ATTR_PERSISTENT => filter_var(env('DB_PERSISTENT', false), FILTER_VALIDATE_BOOLEAN) ?: null,
+            ], static fn (mixed $v): bool => $v !== null) : [],
         ],
 
         'sqlsrv' => [

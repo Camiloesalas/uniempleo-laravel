@@ -308,21 +308,24 @@ function loadEgresadoProfile(){
     .then(data => {
       if (!data.ok) return;
       const p = data.profile || {};
-      const fullName = (p.nombres + ' ' + p.apellidos).trim();
+      const fullName = ((p.nombres || '') + ' ' + (p.apellidos || '')).trim();
+      const initials = (((p.nombres || '').trim()[0] || '') + ((p.apellidos || '').trim()[0] || (p.nombres || '').trim()[1] || '')).toUpperCase() || 'EG';
 
       const sidName = document.getElementById('sidebar-name');
       const sidRole = document.getElementById('sidebar-role');
       const sidAvatar = document.getElementById('sidebar-avatar');
+      const topAvatar = document.getElementById('topbar-avatar');
       if (sidName) sidName.textContent = fullName || 'Usuario';
       if (sidRole) sidRole.textContent = (p.programa ? ('Egresado · ' + p.programa) : 'Egresado');
-      if (sidAvatar) sidAvatar.textContent = (p.nombres ? p.nombres.split(' ').map(s=>s[0]).slice(0,2).join('') : 'EG');
+      if (sidAvatar) sidAvatar.textContent = initials;
+      if (topAvatar) topAvatar.textContent = initials;
 
       const pageSub = document.getElementById('page-subtitle'); if (pageSub) pageSub.textContent = 'Bienvenido de nuevo, ' + (p.nombres || 'Usuario') + ' 👋';
 
       // Perfil
       const perfilNombre = document.getElementById('perfil-nombre'); if (perfilNombre) perfilNombre.textContent = fullName || 'Usuario';
       const perfilSub = document.getElementById('perfil-sub'); if (perfilSub) perfilSub.textContent = (p.programa ? (p.programa + ' · Egresado') : 'Egresado');
-      const perfilAvatar = document.getElementById('perfil-avatar'); if (perfilAvatar) perfilAvatar.textContent = (p.nombres ? p.nombres.split(' ').map(s=>s[0]).slice(0,2).join('') : 'EG');
+      const perfilAvatar = document.getElementById('perfil-avatar'); if (perfilAvatar) perfilAvatar.textContent = initials;
 
       const setText = (id, val) => { const el = document.getElementById(id); if (el) el.textContent = (val !== null && val !== undefined && val !== '') ? val : '—'; };
       setText('perfil-cedula', p.cedula);
