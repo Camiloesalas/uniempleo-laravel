@@ -128,7 +128,7 @@
             <label>Correo institucional</label>
             <div class="input-wrap">
               <svg class="field-icon" viewBox="0 0 24 24"><path d="M4 4h16c1.1 0 2 .9 2 2v12c0 1.1-.9 2-2 2H4c-1.1 0-2-.9-2-2V6c0-1.1.9-2 2-2z"/><polyline points="22,6 12,13 2,6"/></svg>
-              <input type="email" name="email" id="eg-email" placeholder="usuario@unicolombo.edu.co"/>
+              <input type="email" name="email" id="eg-email" autocomplete="email" placeholder="usuario@unicolombo.edu.co"/>
             </div>
             <span class="error-msg" id="err-eg-email">Correo inválido.</span>
           </div>
@@ -212,7 +212,7 @@
             <label>Correo institucional</label>
             <div class="input-wrap">
               <svg class="field-icon" viewBox="0 0 24 24"><path d="M4 4h16c1.1 0 2 .9 2 2v12c0 1.1-.9 2-2 2H4c-1.1 0-2-.9-2-2V6c0-1.1.9-2 2-2z"/><polyline points="22,6 12,13 2,6"/></svg>
-              <input type="email" name="email_est" id="eg-email-est" placeholder="usuario@unicolombo.edu.co"/>
+              <input type="email" name="email_est" id="eg-email-est" autocomplete="email" placeholder="usuario@unicolombo.edu.co"/>
             </div>
             <span class="error-msg" id="err-eg-email-est">Correo inválido.</span>
           </div>
@@ -296,7 +296,7 @@
             <label>Correo corporativo</label>
             <div class="input-wrap">
               <svg class="field-icon" viewBox="0 0 24 24"><path d="M4 4h16c1.1 0 2 .9 2 2v12c0 1.1-.9 2-2 2H4c-1.1 0-2-.9-2-2V6c0-1.1.9-2 2-2z"/><polyline points="22,6 12,13 2,6"/></svg>
-              <input type="email" name="em_email" id="em-email" placeholder="contacto@empresa.com"/>
+              <input type="email" name="em_email" id="em-email" autocomplete="email" placeholder="contacto@empresa.com"/>
             </div>
             <span class="error-msg" id="err-em-email">Correo inválido.</span>
           </div>
@@ -351,7 +351,7 @@
           <label>Contraseña</label>
           <div class="input-wrap">
             <svg class="field-icon" viewBox="0 0 24 24"><rect x="3" y="11" width="18" height="11" rx="2" ry="2"/><path d="M7 11V7a5 5 0 0 1 10 0v4"/></svg>
-            <input type="password" name="password" id="pass1" placeholder="Mínimo 8 caracteres" oninput="checkStrength()"/>
+            <input type="password" name="password" id="pass1" autocomplete="new-password" placeholder="Mínimo 8 caracteres" oninput="checkStrength()"/>
             <button class="password-toggle" type="button" onclick="togglePassField('pass1','eye1')">
               <svg id="eye1" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" style="width:15px;height:15px">
                 <path d="M1 12s4-8 11-8 11 8 11 8-4 8-11 8-11-8-11-8z"/><circle cx="12" cy="12" r="3"/>
@@ -368,7 +368,7 @@
           <label>Confirmar contraseña</label>
           <div class="input-wrap">
             <svg class="field-icon" viewBox="0 0 24 24"><rect x="3" y="11" width="18" height="11" rx="2" ry="2"/><path d="M7 11V7a5 5 0 0 1 10 0v4"/></svg>
-            <input type="password" id="pass2" placeholder="Repite tu contraseña"/>
+            <input type="password" id="pass2" autocomplete="new-password" placeholder="Repite tu contraseña"/>
             <button class="password-toggle" type="button" onclick="togglePassField('pass2','eye2')">
               <svg id="eye2" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" style="width:15px;height:15px">
                 <path d="M1 12s4-8 11-8 11 8 11 8-4 8-11 8-11-8-11-8z"/><circle cx="12" cy="12" r="3"/>

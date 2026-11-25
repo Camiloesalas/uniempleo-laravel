@@ -1,6 +1,23 @@
 let currentStep = 1;
 let selectedRole = "";
 let termsAccepted = false;
+let savedStep2Email = "";
+
+function getActiveEmailInput() {
+  if (selectedRole === 'egresado') return document.getElementById('eg-email');
+  if (selectedRole === 'estudiante') return document.getElementById('eg-email-est');
+  if (selectedRole === 'empresa') return document.getElementById('em-email');
+  return null;
+}
+
+function restoreEmailIfCorrupted() {
+  const emailEl = getActiveEmailInput();
+  if (!emailEl || !savedStep2Email) return;
+  const current = emailEl.value.trim();
+  if (!/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(current)) {
+    emailEl.value = savedStep2Email;
+  }
+}
 
 // ── Role selection ──
 function selectRole(role) {
@@ -91,6 +108,10 @@ function validateStep(step, next) {
            reqEmail('em-email','err-em-email')     &&
            req('em-telefono',  'err-em-telefono')  &&
            reqSelect('em-sector', 'err-em-sector');
+    }
+    if (ok) {
+      const emailEl = getActiveEmailInput();
+      if (emailEl) savedStep2Email = emailEl.value.trim();
     }
     return !!ok;
   }
@@ -195,6 +216,7 @@ function escapeHtml(text) {
 }
 
 function buildSummary() {
+  restoreEmailIfCorrupted();
   let html = '';
 
   const row = (k, v) =>
@@ -253,6 +275,7 @@ function buildSummary() {
 // ── Submit ──
 async function submitForm() {
   if (!termsAccepted) { show('err-terms'); return; }
+  restoreEmailIfCorrupted();
 
   const errSubmit = document.getElementById('err-submit');
   if (errSubmit) {
