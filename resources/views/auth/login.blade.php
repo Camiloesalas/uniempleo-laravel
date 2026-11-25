@@ -31,7 +31,7 @@
 
   <div class="brand">
     <div class="brand-logo">
-      <div class="brand-icon"><svg viewBox="0 0 24 24" fill="none" stroke="var(--dark)" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" width="22" height="22"><path d="M22 10v6M2 10l10-5 10 5-10 5z"/><path d="M6 12v5c3 3 9 3 12 0v-5"/></svg></div>
+      <div class="brand-icon"><svg viewBox="0 0 24 24" fill="none" stroke="var(--dark)" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" width="20" height="20"><path d="M22 10v6M2 10l10-5 10 5-10 5z"/><path d="M6 12v5c3 3 9 3 12 0v-5"/></svg></div>
       <div class="brand-name">Uni<span>empleo</span></div>
     </div>
     <div class="brand-sub">Fundación Universitaria Colombo Internacional · Cartagena</div>
@@ -90,7 +90,7 @@
       <div class="input-wrap">
         <input type="text" id="identifier" placeholder="Ej: 2021150023" autocomplete="off"/>
         <!-- Ícono usuario -->
-        <svg viewBox="0 0 24 24" fill="none" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" style="position:absolute;left:14px;top:50%;transform:translateY(-50%);width:16px;height:16px;stroke:var(--muted);pointer-events:none;transition:stroke .2s" id="id-icon">
+        <svg viewBox="0 0 24 24" fill="none" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" style="position:absolute;left:13px;top:50%;transform:translateY(-50%);width:14.5px;height:14.5px;stroke:var(--muted);pointer-events:none;transition:stroke .2s" id="id-icon">
           <path d="M20 21v-2a4 4 0 0 0-4-4H8a4 4 0 0 0-4 4v2"/><circle cx="12" cy="7" r="4"/>
         </svg>
       </div>
@@ -102,7 +102,7 @@
       <label>Contraseña</label>
       <div class="input-wrap">
         <input type="password" id="password" placeholder="••••••••"/>
-        <svg viewBox="0 0 24 24" fill="none" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" style="position:absolute;left:14px;top:50%;transform:translateY(-50%);width:16px;height:16px;stroke:var(--muted);pointer-events:none">
+        <svg viewBox="0 0 24 24" fill="none" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" style="position:absolute;left:13px;top:50%;transform:translateY(-50%);width:14.5px;height:14.5px;stroke:var(--muted);pointer-events:none">
           <rect x="3" y="11" width="18" height="11" rx="2" ry="2"/><path d="M7 11V7a5 5 0 0 1 10 0v4"/>
         </svg>
         <button class="password-toggle" onclick="togglePass()" id="pass-toggle" type="button">

@@ -28,7 +28,7 @@
       display: flex;
       flex-direction: column;
       justify-content: center;
-      padding: 60px 70px;
+      padding: clamp(36px, 6.5vh, 54px) clamp(44px, 4.6vw, 64px);
       background: var(--dark2);
       overflow: hidden;
       perspective: 1100px;
@@ -73,10 +73,10 @@
     /* ZONA 2: Estudiante flotando con efecto 3D sobre el fondo */
     .student-3d-stage {
       position: absolute;
-      right: 22px;
-      bottom: 126px;
-      width: clamp(230px, 24vw, 355px);
-      height: clamp(330px, 56vh, 520px);
+      right: clamp(16px, 1.5vw, 24px);
+      bottom: clamp(84px, 17.5vh, 120px);
+      width: clamp(205px, 21.6vw, 320px);
+      height: clamp(280px, 56vh, 468px);
       display: flex;
       align-items: flex-end;
       justify-content: center;
@@ -131,49 +131,49 @@
     .brand {
       position: relative;
       z-index: 4;
-      margin-bottom: 56px;
+      margin-bottom: clamp(32px, 6.8vh, 48px);
       animation: fadeDown 0.7s ease both;
     }
     .brand-logo {
       display: flex;
       align-items: center;
-      gap: 14px;
-      margin-bottom: 10px;
+      gap: 12px;
+      margin-bottom: 8px;
     }
     .brand-icon {
-      width: 48px; height: 48px;
+      width: 42px; height: 42px;
       background: var(--gold);
       border-radius: 6px;
       display: flex; align-items: center; justify-content: center;
-      font-size: 22px;
+      font-size: 20px;
     }
     .brand-name {
-      font-size: 28px;
+      font-size: 25px;
       font-weight: 700;
       letter-spacing: -0.5px;
     }
     .brand-name span { color: var(--gold); }
     .brand-sub {
       font-family: 'Space Mono', monospace;
-      font-size: 10px;
+      font-size: 9px;
       color: var(--muted);
-      letter-spacing: 3px;
+      letter-spacing: 2.7px;
       text-transform: uppercase;
-      padding-left: 62px;
+      padding-left: 54px;
     }
 
     .headline {
       position: relative;
       z-index: 4;
-      max-width: 340px;
+      max-width: 310px;
       animation: fadeDown 0.7s 0.1s ease both;
     }
     .headline h1 {
-      font-size: clamp(32px, 3.5vw, 48px);
+      font-size: clamp(28px, 3.15vw, 43px);
       font-weight: 700;
       line-height: 1.15;
       letter-spacing: -1px;
-      margin-bottom: 18px;
+      margin-bottom: 15px;
     }
     .headline h1 .accent {
       color: var(--gold);
@@ -187,16 +187,16 @@
       background: linear-gradient(90deg, var(--gold), transparent);
     }
     .headline p {
-      font-size: 15px;
+      font-size: 13.5px;
       color: var(--muted);
-      line-height: 1.7;
-      max-width: 380px;
+      line-height: 1.68;
+      max-width: 335px;
     }
 
     .stats {
       display: flex;
-      gap: 40px;
-      margin-top: 56px;
+      gap: clamp(22px, 2.5vw, 35px);
+      margin-top: clamp(32px, 6.8vh, 48px);
       position: relative;
       z-index: 4;
       animation: fadeUp 0.7s 0.3s ease both;
@@ -204,16 +204,17 @@
     
     .stat-num {
       font-family: 'Space Mono', monospace;
-      font-size: 26px;
+      font-size: 23px;
       font-weight: 700;
       color: var(--gold);
     }
     .stat-label {
-      font-size: 11px;
+      font-size: 9.5px;
       color: var(--muted);
       text-transform: uppercase;
-      letter-spacing: 1.5px;
+      letter-spacing: 1.35px;
       margin-top: 3px;
+      line-height: 1.35;
     }
     .stat-divider {
       width: 1px;
@@ -227,48 +228,48 @@
       display: flex;
       align-items: center;
       justify-content: center;
-      padding: 40px 60px;
+      padding: clamp(24px, 4vh, 36px) clamp(32px, 4vw, 54px);
       background: var(--dark);
       position: relative;
     }
 
     .login-card {
       width: 100%;
-      max-width: 400px;
+      max-width: clamp(340px, 26.3vw, 380px);
       animation: fadeUp 0.6s 0.2s ease both;
     }
 
     .login-header {
-      margin-bottom: 36px;
+      margin-bottom: 28px;
     }
     .login-header h2 {
-      font-size: 24px;
+      font-size: 21.5px;
       font-weight: 700;
-      margin-bottom: 6px;
+      margin-bottom: 5px;
     }
     .login-header p {
-      font-size: 13px;
+      font-size: 11.5px;
       color: var(--muted);
     }
 
     /* Tipo de acceso */
     .access-tabs {
       display: flex;
-      gap: 6px;
-      margin-bottom: 30px;
+      gap: 5px;
+      margin-bottom: 24px;
       background: var(--dark3);
-      padding: 5px;
+      padding: 4px;
       border-radius: 6px;
     }
     .tab {
       flex: 1;
-      padding: 9px 6px;
+      padding: 8px 6px;
       border: none;
       border-radius: 4px;
       background: transparent;
       color: var(--muted);
       font-family: 'Sora', sans-serif;
-      font-size: 12px;
+      font-size: 11px;
       font-weight: 600;
       cursor: pointer;
       transition: all 0.25s ease;
@@ -283,26 +284,26 @@
 
     /* Input groups */
     .input-group {
-      margin-bottom: 20px;
+      margin-bottom: 17px;
     }
     label {
       display: block;
-      font-size: 11px;
+      font-size: 10px;
       font-weight: 600;
       color: var(--muted);
       text-transform: uppercase;
-      letter-spacing: 1.5px;
-      margin-bottom: 8px;
+      letter-spacing: 1.35px;
+      margin-bottom: 7px;
     }
     .input-wrap {
       position: relative;
     }
-    .input-wrap svg {
+    .input-wrap > svg {
       position: absolute;
-      left: 14px;
+      left: 13px;
       top: 50%;
       transform: translateY(-50%);
-      width: 16px; height: 16px;
+      width: 14.5px; height: 14.5px;
       stroke: var(--muted);
       pointer-events: none;
       transition: stroke 0.2s;
@@ -312,10 +313,10 @@
       background: var(--dark3);
       border: 1.5px solid var(--border);
       border-radius: 6px;
-      padding: 13px 14px 13px 42px;
+      padding: 11px 38px 11px 38px;
       color: var(--text);
       font-family: 'Sora', sans-serif;
-      font-size: 14px;
+      font-size: 12.5px;
       outline: none;
       transition: border-color 0.2s, box-shadow 0.2s;
     }
@@ -324,7 +325,7 @@
       border-color: var(--gold);
       box-shadow: 0 0 0 3px rgba(201,168,76,0.1);
     }
-    input:focus + svg, .input-wrap:focus-within svg {
+    input:focus + svg, .input-wrap:focus-within > svg {
       stroke: var(--gold);
     }
     /* Para el ícono dentro del input-wrap con input primero */
@@ -332,30 +333,31 @@
 
     .password-toggle {
       position: absolute;
-      right: 14px;
+      right: 12px;
       top: 50%; transform: translateY(-50%);
       background: none; border: none;
       cursor: pointer; padding: 0;
+      display: flex; align-items: center; justify-content: center;
       color: var(--muted);
       transition: color 0.2s;
     }
     .password-toggle:hover { color: var(--gold); }
-    .password-toggle svg { width: 16px; height: 16px; stroke: currentColor; fill: none; }
+    .password-toggle svg { width: 14.5px; height: 14.5px; stroke: currentColor; fill: none; }
 
     .remember-row {
       display: flex;
       justify-content: space-between;
       align-items: center;
-      margin-bottom: 28px;
+      margin-bottom: 23px;
     }
     .remember-label {
       display: flex;
       align-items: center;
-      gap: 8px;
+      gap: 7px;
       cursor: pointer;
     }
     .custom-check {
-      width: 16px; height: 16px;
+      width: 14.5px; height: 14.5px;
       background: var(--dark3);
       border: 1.5px solid var(--border);
       border-radius: 4px;
@@ -366,15 +368,15 @@
       background: var(--gold);
       border-color: var(--gold);
     }
-    .custom-check svg { width: 10px; height: 10px; stroke: var(--dark); display: none; }
+    .custom-check svg { width: 9px; height: 9px; stroke: var(--dark); display: none; }
     .custom-check.checked svg { display: block; }
     .remember-text {
-      font-size: 13px;
+      font-size: 11.5px;
       color: var(--muted);
       user-select: none;
     }
     .forgot-link {
-      font-size: 12px;
+      font-size: 11px;
       color: var(--gold);
       text-decoration: none;
       font-weight: 600;
@@ -384,13 +386,13 @@
 
     .btn-login {
       width: 100%;
-      padding: 14px;
+      padding: 12px;
       background: var(--gold);
       border: none;
       border-radius: 4px;
       color: var(--dark);
       font-family: 'Sora', sans-serif;
-      font-size: 15px;
+      font-size: 13px;
       font-weight: 700;
       cursor: pointer;
       text-transform: uppercase;
@@ -415,11 +417,11 @@
     .divider {
       display: flex;
       align-items: center;
-      gap: 14px;
-      margin: 24px 0;
+      gap: 12px;
+      margin: 20px 0;
     }
     .divider-line { flex: 1; height: 1px; background: var(--border); }
-    .divider-text { font-size: 11px; color: var(--muted); letter-spacing: 1px; text-transform: uppercase; }
+    .divider-text { font-size: 10px; color: var(--muted); letter-spacing: 1px; text-transform: uppercase; }
 
     .alt-options {
       display: grid;
@@ -427,29 +429,29 @@
       gap: 10px;
     }
     .btn-alt {
-      padding: 11px 8px;
+      padding: 9.5px 8px;
       background: var(--dark3);
       border: 1.5px solid var(--border);
       border-radius: 4px;
       color: var(--text);
       font-family: 'Sora', sans-serif;
-      font-size: 12px;
+      font-size: 11px;
       font-weight: 600;
       cursor: pointer;
       transition: border-color 0.2s, background 0.2s;
-      display: flex; align-items: center; justify-content: center; gap: 7px;
+      display: flex; align-items: center; justify-content: center; gap: 6px;
     }
     .btn-alt:hover {
       border-color: var(--gold);
       background: rgba(201,168,76,0.05);
       color: var(--gold);
     }
-    .btn-alt svg { width: 14px; height: 14px; }
+    .btn-alt svg { width: 13px; height: 13px; }
 
     .register-hint {
       text-align: center;
-      margin-top: 28px;
-      font-size: 12px;
+      margin-top: 23px;
+      font-size: 11px;
       color: var(--muted);
     }
     .register-hint a {
@@ -629,16 +631,16 @@
 /* ── ZONA 4: CHATBOT FLOTANTE UNIEMPLEO ── */
 .unibot-root {
   position: fixed;
-  right: 22px;
-  bottom: 22px;
+  right: 20px;
+  bottom: 20px;
   z-index: 950;
   font-family: 'Sora', sans-serif;
 }
 
 .unibot-fab {
   position: relative;
-  width: 56px;
-  height: 56px;
+  width: 50px;
+  height: 50px;
   border-radius: 50%;
   border: 1.5px solid rgba(232, 201, 122, 0.45);
   background: linear-gradient(135deg, #C9A84C, #E8C97A);
