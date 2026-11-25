@@ -10,27 +10,51 @@ const modes = {
   email:  { label: 'Correo electrónico',     placeholder: 'Ej: usuario@unicolombo.edu.co', error: 'Ingresa tu correo electrónico.' }
 };
 
+function defaultModeForTab(type) {
+  if (type === 'Egresado') return 'cedula';
+  if (type === 'Empresa') return 'nit';
+  return 'codigo';
+}
+
+function updateAltEmailButton() {
+  const lbl = document.getElementById('btn-alt-email-label');
+  if (!lbl) return;
+  if (currentMode === 'email') {
+    const backLabel = currentTab === 'Egresado'
+      ? 'Ingresar con cédula'
+      : currentTab === 'Empresa'
+        ? 'Ingresar con NIT'
+        : 'Ingresar con código';
+    lbl.textContent = backLabel;
+  } else {
+    lbl.textContent = 'Ingresar con correo';
+  }
+}
+
 function setTab(btn, type) {
   document.querySelectorAll('.tab').forEach(t => t.classList.remove('active'));
   btn.classList.add('active');
   currentTab = type;
 
-  if (type === 'Estudiante') applyMode('codigo');
-  else if (type === 'Egresado') applyMode('cedula');
-  else if (type === 'Empresa')  applyMode('nit');
+  applyMode(defaultModeForTab(type));
 }
 
 function applyMode(mode) {
+  currentMode = mode;
   const cfg = modes[mode];
   document.getElementById('id-label').textContent   = cfg.label;
   document.getElementById('identifier').placeholder = cfg.placeholder;
   document.getElementById('id-error').textContent   = cfg.error;
+  updateAltEmailButton();
   clearErrors();
 }
 
 function switchToEmail() {
-  currentMode = 'email';
-  applyMode('email');
+  if (currentMode === 'email') {
+    applyMode(defaultModeForTab(currentTab));
+  } else {
+    applyMode('email');
+  }
   document.getElementById('identifier').focus();
 }
 
@@ -125,7 +149,20 @@ function handleLogin() {
 
 
 document.addEventListener('keydown', e => {
-  if (e.key === 'Enter') handleLogin();
+  const modalRec = document.getElementById('modal-recuperar');
+  const isModalOpen = modalRec && modalRec.classList.contains('open');
+  if (e.key === 'Escape' && isModalOpen) {
+    cerrarRecuperar();
+    return;
+  }
+  if (e.key === 'Enter') {
+    if (isModalOpen) {
+      e.preventDefault();
+      enviarRecuperar();
+    } else {
+      handleLogin();
+    }
+  }
 });
 
 const idInput = document.getElementById('identifier');

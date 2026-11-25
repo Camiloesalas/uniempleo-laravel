@@ -194,6 +194,54 @@ function fileSelected(prefix) {
   }
 }
 
+// ── Legal Modals (Términos y Privacidad) ──
+const LEGAL_CONTENT = {
+  terminos: {
+    title: 'Términos y Condiciones de Uso – Uniempleo',
+    html: `
+      <h4>1. Objeto de la plataforma</h4>
+      <p>Uniempleo conecta a estudiantes y egresados de la Fundación Universitaria Colombo Internacional (Unicolombo) con empresas aliadas para prácticas, pasantías y ofertas laborales.</p>
+      <h4>2. Veracidad de la información</h4>
+      <p>El usuario garantiza que los datos académicos, personales, empresariales y hojas de vida registrados son verídicos y actualizados. El uso de información falsa podrá ocasionar la suspensión de la cuenta.</p>
+      <h4>3. Uso adecuado</h4>
+      <p>Las empresas se comprometen a publicar ofertas reales y legítimas, absteniéndose de solicitar pagos a los candidatos. Los estudiantes y egresados utilizarán los canales de mensajería con fines exclusivamente profesionales.</p>
+      <h4>4. Seguridad de la cuenta</h4>
+      <p>Cada usuario es responsable de resguardar sus credenciales de acceso y notificar cualquier uso no autorizado.</p>
+    `
+  },
+  privacidad: {
+    title: 'Política de Privacidad y Datos Personales',
+    html: `
+      <h4>1. Tratamiento de datos (Ley 1581 de 2012)</h4>
+      <p>Al registrarte en Uniempleo autorizas el tratamiento de tus datos personales, académicos y hoja de vida únicamente con fines de intermediación laboral, prácticas universitarias y contacto entre candidatos y empresas registradas.</p>
+      <h4>2. Visibilidad controlada</h4>
+      <p>Tu hoja de vida en PDF solo puede ser consultada por ti mismo y por las empresas a cuyas vacantes decidas postularte activamente.</p>
+      <h4>3. Derechos del titular (Habeas Data)</h4>
+      <p>Puedes conocer, actualizar y rectificar tu información desde la sección "Mi perfil" en cualquier momento, así como solicitar la baja de tu cuenta.</p>
+      <h4>4. Medidas de seguridad</h4>
+      <p>Las contraseñas se almacenan cifradas mediante algoritmos irreversibles (bcrypt) y las comunicaciones viajan cifradas bajo HTTPS.</p>
+    `
+  }
+};
+
+function openLegalModal(kind, e) {
+  if (e) e.preventDefault();
+  const doc = LEGAL_CONTENT[kind];
+  if (!doc) return;
+  document.getElementById('legal-modal-title').textContent = doc.title;
+  document.getElementById('legal-modal-body').innerHTML = doc.html;
+  document.getElementById('modal-legal').classList.add('open');
+}
+
+function closeLegalModal() {
+  const m = document.getElementById('modal-legal');
+  if (m) m.classList.remove('open');
+}
+
+document.addEventListener('keydown', (e) => {
+  if (e.key === 'Escape') closeLegalModal();
+});
+
 // ── Terms ──
 function toggleTerms() {
   termsAccepted = !termsAccepted;

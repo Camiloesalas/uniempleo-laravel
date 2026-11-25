@@ -398,7 +398,7 @@
         <div class="custom-check" id="terms-check" onclick="toggleTerms()" style="margin-top:3px;cursor:pointer;width:16px;height:16px;background:var(--dark3);border:1.5px solid var(--border);border-radius:4px;display:flex;align-items:center;justify-content:center;transition:all .2s;flex-shrink:0">
           <svg viewBox="0 0 12 12" fill="none" stroke="var(--dark)" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round" style="width:10px;height:10px;display:none" id="terms-check-svg"><polyline points="1.5 6 4.5 9 10.5 3"/></svg>
         </div>
-        <p style="font-size:12px;color:var(--muted)">Acepto los <a href="#" style="color:var(--gold);font-weight:600">Términos y condiciones</a> y la <a href="#" style="color:var(--gold);font-weight:600">Política de privacidad</a> de Uniempleo.</p>
+        <p style="font-size:12px;color:var(--muted)">Acepto los <a href="#terminos" onclick="openLegalModal('terminos', event)" style="color:var(--gold);font-weight:600">Términos y condiciones</a> y la <a href="#privacidad" onclick="openLegalModal('privacidad', event)" style="color:var(--gold);font-weight:600">Política de privacidad</a> de Uniempleo.</p>
       </div>
       <span class="error-msg" id="err-terms">Debes aceptar los términos.</span>
       <div class="error-msg" id="err-submit" style="margin-top:12px;padding:10px 14px;border-radius:8px;background:rgba(224,92,92,0.12);border:1px solid rgba(224,92,92,0.35);"></div>
@@ -420,6 +420,20 @@
     </div>
 
   </form>
+</div>
+
+<!-- ══ MODAL LEGAL (TÉRMINOS Y PRIVACIDAD) ══ -->
+<div class="legal-modal-overlay" id="modal-legal" onclick="if(event.target===this) closeLegalModal()">
+  <div class="legal-modal-card" role="dialog" aria-modal="true" aria-labelledby="legal-modal-title">
+    <div class="legal-modal-head">
+      <h3 id="legal-modal-title">Términos y condiciones</h3>
+      <button type="button" class="legal-modal-close" onclick="closeLegalModal()" aria-label="Cerrar">✕</button>
+    </div>
+    <div class="legal-modal-body" id="legal-modal-body"></div>
+    <div class="legal-modal-foot">
+      <button type="button" class="btn-next" onclick="closeLegalModal()">Entendido</button>
+    </div>
+  </div>
 </div>
 
 <script src="/JS/csrf-init.js"></script>
