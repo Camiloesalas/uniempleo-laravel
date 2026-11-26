@@ -11,7 +11,6 @@ const titles = {
 
 // Función para cargar la página de estadísticas detalladas
 function loadEstadisticasPage() {
-  console.log('[loadEstadisticasPage] Loading detailed stats');
 
   // Cargar estadísticas básicas y detalladas en paralelo
   Promise.all([
@@ -19,8 +18,6 @@ function loadEstadisticasPage() {
     fetch('../PHP/student_detailed_stats.php', { credentials: 'same-origin' }).then(r => r.json())
   ])
   .then(([infoData, detailedData]) => {
-    console.log('[loadEstadisticasPage] Info data:', infoData);
-    console.log('[loadEstadisticasPage] Detailed data:', detailedData);
 
     // Actualizar estadísticas básicas
     if (infoData.ok) {
@@ -57,7 +54,6 @@ function loadEstadisticasPage() {
 
 // Función para actualizar el gráfico de postulaciones por mes
 function updatePostulacionesChart(postulacionesData) {
-  console.log('[updatePostulacionesChart] Updating chart with data:', postulacionesData);
   const chartContainer = document.getElementById('postulaciones-chart');
   if (!chartContainer) {
     console.error('[updatePostulacionesChart] Chart container not found');
@@ -83,7 +79,6 @@ function updatePostulacionesChart(postulacionesData) {
   }).join('');
 
   chartContainer.innerHTML = barsHtml;
-  console.log('[updatePostulacionesChart] Chart updated successfully');
 }
 
 // Función para buscar vacantes
@@ -175,7 +170,7 @@ function abrirEmpresaPanel(empresaId) {
     .then(r => r.json())
     .then(data => {
       if (!data.ok || !data.empresa) {
-        alert('No se pudo cargar la información de la empresa');
+        uniempleoToast('No se pudo cargar la información de la empresa');
         return;
       }
       const e = data.empresa;
@@ -196,7 +191,7 @@ function abrirEmpresaPanel(empresaId) {
     })
     .catch(err => {
       console.error('[abrirEmpresaPanel] Error:', err);
-      alert('Error de red al cargar empresa');
+      uniempleoToast('Error de red al cargar empresa');
     });
 }
 
@@ -297,18 +292,26 @@ function closeEmpresaPanel() {
       .catch(() => {});
   }
 
-  function clearAlerts() {
-    if (!confirm('¿Borrar todas las alertas?')) return;
+  async function clearAlerts() {
+    const ok = await uniempleoConfirm({
+      title: 'Limpiar alertas',
+      message: '¿Deseas borrar todas tus alertas recientes?',
+      confirmText: 'Borrar todo',
+      cancelText: 'Cancelar',
+      danger: true
+    });
+    if (!ok) return;
     fetch('../PHP/clear_alertas.php', { method: 'POST', credentials: 'same-origin' })
       .then(r => r.json())
       .then(data => {
         if (data.ok) {
+          uniempleoToast('Alertas borradas', 'success');
           loadAlerts();
         } else {
-          alert('Error al borrar alertas: ' + (data.msg || 'Intenta de nuevo'));
+          uniempleoToast('Error al borrar alertas: ' + (data.msg || 'Intenta de nuevo'), 'error');
         }
       })
-      .catch(() => alert('Error de red al borrar alertas'));
+      .catch(() => uniempleoToast('Error de red al borrar alertas', 'error'));
   }
 
   function toggleSidebar(force) {
@@ -404,7 +407,7 @@ function closeEmpresaPanel() {
     const fechaEntrevista = document.getElementById('fecha-entrevista') ? document.getElementById('fecha-entrevista').value.trim() : '';
     const disponibilidad = document.getElementById('disponibilidad') ? document.getElementById('disponibilidad').value.trim() : '';
     const cvInput = document.getElementById('cv-file');
-    if (!currentVacanteId) { alert('Vacante no seleccionada'); return; }
+    if (!currentVacanteId) { uniempleoToast('Vacante no seleccionada'); return; }
     const body = new FormData();
     body.append('vacante_id', currentVacanteId);
     body.append('mensaje', mensaje);
@@ -420,12 +423,12 @@ function closeEmpresaPanel() {
           const navPost = document.getElementById('nav-badge-postulaciones'); if (navPost) navPost.textContent = (parseInt(navPost.textContent||'0') + 1);
           // recargar lista de postulaciones
           loadMyPostulaciones();
-          alert('✅ ¡Postulación enviada exitosamente!');
+          uniempleoToast('✅ ¡Postulación enviada exitosamente!');
         } else {
-          alert('Error: ' + (data.msg || 'No se pudo postular'));
+          uniempleoToast('Error: ' + (data.msg || 'No se pudo postular'));
         }
       })
-      .catch(() => alert('Error de red'));
+      .catch(() => uniempleoToast('Error de red'));
   }
   // Cerrar modal con Escape
   document.addEventListener('keydown', e => { if (e.key === 'Escape') closeModal(); });
@@ -677,7 +680,6 @@ function loadMyPostulaciones(){
     .then(data => {
       if (!data.ok) return;
       const list = data.postulaciones || [];
-      console.log('loadMyPostulaciones -> fetched', list);
       // dashboard (top 3)
       const dash = document.getElementById('dashboard-postulaciones'); if (dash) {
         dash.innerHTML = '';
@@ -856,8 +858,6 @@ function loadDashboardAlerts(){
 function loadEmpresas(){
   fetch('../PHP/get_empresas.php', { credentials: 'same-origin' })
     .then(r => r.json())
-    .then(data => { console.log('[loadEmpresas data]', JSON.stringify(data)); return data; })
-    .then(data => { console.log('[DEBUG loadEmpresas]', data); return data; })
     .then(data => {
       if (!data.ok) return;
       const list = data.empresas || [];
@@ -1008,10 +1008,10 @@ function sendMsgBtn() {
       inp.value = '';
       reloadChatMessages();
     } else {
-      alert('Error al enviar: ' + (data.msg || 'Intenta de nuevo'));
+      uniempleoToast('Error al enviar: ' + (data.msg || 'Intenta de nuevo'));
     }
   })
-  .catch(() => alert('Error al enviar mensaje'));
+  .catch(() => uniempleoToast('Error al enviar mensaje'));
 }
 
 function sendMsg(e) {
@@ -1141,14 +1141,14 @@ function saveProfile() {
   .then(r => r.json())
   .then(data => {
     if (data.ok) {
-      alert('Perfil actualizado exitosamente');
+      uniempleoToast('Perfil actualizado exitosamente');
       loadStudentProfile(); // Recargar perfil
       toggleEditMode(); // Salir de modo edición
     } else {
-      alert('Error: ' + (data.msg || 'No se pudo actualizar'));
+      uniempleoToast('Error: ' + (data.msg || 'No se pudo actualizar'));
     }
   })
-  .catch(() => alert('Error de red'));
+  .catch(() => uniempleoToast('Error de red'));
 }
 
 function cancelEdit() {

@@ -46,12 +46,9 @@ function showPage(name, el, keepEditState = false) {
   if (name === 'publicar' && !keepEditState && typeof resetVacanteForm === 'function') {
     resetVacanteForm(true);
   }
-  console.log('[showPage] === NAVEGANDO A:', name, '=== Elemento:', el);
-  console.log('[showPage] Tipo de name:', typeof name, 'Valor:', JSON.stringify(name));
 
   // Verificar que los elementos existen
   const targetPage = document.getElementById('page-' + name);
-  console.log('[showPage] Página objetivo:', 'page-' + name, 'existe:', !!targetPage);
 
   if (!targetPage) {
     console.error('[showPage] ERROR: Página no encontrada:', 'page-' + name);
@@ -60,19 +57,16 @@ function showPage(name, el, keepEditState = false) {
 
   // Ocultar todas las páginas
   document.querySelectorAll('.page').forEach(p => {
-    console.log('[showPage] Ocultando página:', p.id);
     p.classList.remove('active');
   });
 
   // Mostrar la página específica
   targetPage.classList.add('active');
-  console.log('[showPage] Mostrando página:', targetPage.id);
 
   // Actualizar navbar
   if (el) {
     document.querySelectorAll('.nav-item').forEach(n => n.classList.remove('active'));
     el.classList.add('active');
-    console.log('[showPage] Navbar actualizado para:', el.textContent.trim());
   }
 
   // Actualizar título
@@ -83,54 +77,40 @@ function showPage(name, el, keepEditState = false) {
   if (pageTitle) pageTitle.textContent = t;
   if (pageSub) pageSub.textContent = s;
 
-  console.log('[showPage] Título actualizado a:', t, '-', s);
 
   // Cargar datos específicos de la página
   if (name === 'estadisticas') {
-    console.log('[showPage] Cargando datos de estadísticas...');
     loadEstadisticasPage();
   }
 
   if (window.innerWidth <= 900) toggleSidebar(false);
 
   // Cargar datos específicos de la página si es necesario
-  console.log('[showPage] Verificando condición para name:', name);
-  console.log('[showPage] name === "vacantes":', name === 'vacantes');
-  console.log('[showPage] name === "candidatos":', name === 'candidatos');
-  console.log('[showPage] name === "dashboard":', name === 'dashboard');
 
   if (name === 'vacantes') {
-    console.log('[showPage] Cargando vacantes...');
     if (typeof loadCompanyVacantes === 'function') {
-      console.log('[showPage] Función loadCompanyVacantes existe, ejecutando...');
       loadCompanyVacantes();
     } else {
       console.error('[showPage] Función loadCompanyVacantes NO existe!');
     }
   } else if (name === 'candidatos') {
-    console.log('[showPage] Cargando candidatos...');
     if (typeof loadCandidatos === 'function') {
-      console.log('[showPage] Función loadCandidatos existe, ejecutando...');
       loadCandidatos();
     } else {
       console.error('[showPage] Función loadCandidatos NO existe!');
     }
   } else if (name === 'mensajes') {
-    console.log('[showPage] Cargando chats empresa...');
     if (typeof loadCompanyChats === 'function') {
       loadCompanyChats(currentChatUserId === null);
     }
   } else if (name === 'dashboard') {
-    console.log('[showPage] Cargando perfil de empresa...');
     if (typeof loadCompanyProfile === 'function') {
-      console.log('[showPage] Función loadCompanyProfile existe, ejecutando...');
       loadCompanyProfile();
     } else {
       console.error('[showPage] Función loadCompanyProfile NO existe!');
     }
   }
 
-  console.log('[showPage] === NAVEGACIÓN COMPLETADA ===');
 }
 
 // Función para alternar el sidebar
@@ -178,10 +158,9 @@ function toggleSidebar(force) {
       if (data.ok) {
         inp.value = '';
         reloadChatMessages();
-        console.log('[sendMsgBtn] Mensaje enviado correctamente');
       } else {
         console.error('[sendMsgBtn] Error enviando mensaje:', data);
-        alert('Error al enviar mensaje: ' + (data.msg || 'Error desconocido'));
+        uniempleoToast('Error al enviar mensaje: ' + (data.msg || 'Error desconocido'));
       }
     })
   }
@@ -323,46 +302,38 @@ function loadDashboardCompanyAlerts(){
 
 // Cargar estadísticas para el dashboard
 function loadDashboardCompanyStats(){
-  console.log('[loadDashboardCompanyStats] Loading stats...');
   fetch('../PHP/company_stats.php', { credentials: 'same-origin' })
     .then(r => {
-      console.log('[loadDashboardCompanyStats] Response status:', r.status);
       return r.json();
     })
     .then(data => {
-      console.log('[loadDashboardCompanyStats] Data received:', data);
       if (!data.ok) {
         console.error('[loadDashboardCompanyStats] Not ok:', data);
         return;
       }
       const stats = data.stats || {};
-      console.log('[loadDashboardCompanyStats] Stats:', stats, 'User ID:', data.user_id);
       // Actualizar los elementos del DOM
       const vacantesEl = document.getElementById('stat-vacantes');
       if (vacantesEl) {
         vacantesEl.textContent = stats.vacantes || 0;
-        console.log('[loadDashboardCompanyStats] Updated stat-vacantes to:', stats.vacantes);
       } else {
         console.error('[loadDashboardCompanyStats] Element stat-vacantes not found');
       }
       const candidatosEl = document.getElementById('stat-candidatos');
       if (candidatosEl) {
         candidatosEl.textContent = stats.candidatos || 0;
-        console.log('[loadDashboardCompanyStats] Updated stat-candidatos to:', stats.candidatos);
       } else {
         console.error('[loadDashboardCompanyStats] Element stat-candidatos not found');
       }
       const vistasEl = document.getElementById('stat-vistas');
       if (vistasEl) {
         vistasEl.textContent = stats.vistas || 0;
-        console.log('[loadDashboardCompanyStats] Updated stat-vistas to:', stats.vistas);
       } else {
         console.error('[loadDashboardCompanyStats] Element stat-vistas not found');
       }
       const entrevistasEl = document.getElementById('stat-entrevistas');
       if (entrevistasEl) {
         entrevistasEl.textContent = stats.entrevistas || 0;
-        console.log('[loadDashboardCompanyStats] Updated stat-entrevistas to:', stats.entrevistas);
       } else {
         console.error('[loadDashboardCompanyStats] Element stat-entrevistas not found');
       }
@@ -381,14 +352,11 @@ function loadDashboardCompanyStats(){
 
 // Cargar datos del dashboard (top candidatos y actividad reciente)
 function loadDashboardCompanyData(){
-  console.log('[loadDashboardCompanyData] Loading dashboard data...');
   fetch('../PHP/company_dashboard_data.php', { credentials: 'same-origin' })
     .then(r => {
-      console.log('[loadDashboardCompanyData] Response status:', r.status);
       return r.json();
     })
     .then(data => {
-      console.log('[loadDashboardCompanyData] Data received:', data);
       if (!data.ok) {
         console.error('[loadDashboardCompanyData] Not ok:', data);
         return;
@@ -407,7 +375,6 @@ function loadDashboardCompanyData(){
 
 // Función para actualizar el top candidatos
 function updateTopCandidatos(candidatos) {
-  console.log('[updateTopCandidatos] Updating with data:', candidatos);
   const container = document.getElementById('dashboard-top-candidatos');
   if (!container) {
     console.error('[updateTopCandidatos] Container not found');
@@ -440,12 +407,10 @@ function updateTopCandidatos(candidatos) {
   `).join('');
 
   container.innerHTML = candidatosHtml;
-  console.log('[updateTopCandidatos] Top candidatos updated successfully');
 }
 
 // Función para actualizar la actividad reciente
 function updateActividadReciente(actividades) {
-  console.log('[updateActividadReciente] Updating with data:', actividades);
   const container = document.getElementById('dashboard-actividad-reciente');
   if (!container) {
     console.error('[updateActividadReciente] Container not found');
@@ -468,7 +433,6 @@ function updateActividadReciente(actividades) {
   `).join('');
 
   container.innerHTML = actividadesHtml;
-  console.log('[updateActividadReciente] Actividad reciente updated successfully');
 }
 
 // Función helper para formatear tiempo de actividad
@@ -491,46 +455,38 @@ function loadEstadisticasPage(){
   const page = document.getElementById('page-estadisticas');
   if (!page || !page.classList.contains('active')) return;
 
-  console.log('[loadEstadisticasPage] Loading stats for estadisticas page...');
 
   // Cargar estadísticas básicas
   fetch('../PHP/company_stats.php', { credentials: 'same-origin' })
     .then(r => {
-      console.log('[loadEstadisticasPage] Basic stats response status:', r.status);
       return r.json();
     })
     .then(data => {
-      console.log('[loadEstadisticasPage] Basic stats data received:', data);
       if (!data.ok) return;
       const stats = data.stats || {};
-      console.log('[loadEstadisticasPage] Basic stats:', stats, 'User ID:', data.user_id);
 
       // Actualizar los elementos del DOM en la página de estadísticas
       const vacantesEl = document.getElementById('estadisticas-vacantes');
       if (vacantesEl) {
         vacantesEl.textContent = stats.vacantes || 0;
-        console.log('[loadEstadisticasPage] Updated estadisticas-vacantes to:', stats.vacantes);
       } else {
         console.error('[loadEstadisticasPage] Element estadisticas-vacantes not found');
       }
       const candidatosEl = document.getElementById('estadisticas-candidatos');
       if (candidatosEl) {
         candidatosEl.textContent = stats.candidatos || 0;
-        console.log('[loadEstadisticasPage] Updated estadisticas-candidatos to:', stats.candidatos);
       } else {
         console.error('[loadEstadisticasPage] Element estadisticas-candidatos not found');
       }
       const vistasEl = document.getElementById('estadisticas-vistas');
       if (vistasEl) {
         vistasEl.textContent = stats.vistas || 0;
-        console.log('[loadEstadisticasPage] Updated estadisticas-vistas to:', stats.vistas);
       } else {
         console.error('[loadEstadisticasPage] Element estadisticas-vistas not found');
       }
       const entrevistasEl = document.getElementById('estadisticas-entrevistas');
       if (entrevistasEl) {
         entrevistasEl.textContent = stats.entrevistas || 0;
-        console.log('[loadEstadisticasPage] Updated estadisticas-entrevistas to:', stats.entrevistas);
       } else {
         console.error('[loadEstadisticasPage] Element estadisticas-entrevistas not found');
       }
@@ -542,11 +498,9 @@ function loadEstadisticasPage(){
   // Cargar estadísticas detalladas (postulaciones por mes y vacantes por vistas)
   fetch('../PHP/company_detailed_stats.php', { credentials: 'same-origin' })
     .then(r => {
-      console.log('[loadEstadisticasPage] Detailed stats response status:', r.status);
       return r.json();
     })
     .then(data => {
-      console.log('[loadEstadisticasPage] Detailed stats data received:', data);
       if (!data.ok) return;
 
       // Actualizar postulaciones por mes
@@ -564,7 +518,6 @@ function loadEstadisticasPage(){
 
 // Función para actualizar el gráfico de postulaciones por mes
 function updatePostulacionesChart(postulacionesData) {
-  console.log('[updatePostulacionesChart] Updating chart with data:', postulacionesData);
   const chartContainer = document.getElementById('postulaciones-chart');
   if (!chartContainer) {
     console.error('[updatePostulacionesChart] Chart container not found');
@@ -590,12 +543,10 @@ function updatePostulacionesChart(postulacionesData) {
   }).join('');
 
   chartContainer.innerHTML = barsHtml;
-  console.log('[updatePostulacionesChart] Chart updated successfully');
 }
 
 // Función para actualizar las vacantes por vistas
 function updateVacantesPorVistas(vacantesData) {
-  console.log('[updateVacantesPorVistas] Updating with data:', vacantesData);
   const container = document.getElementById('vacantes-vistas-container');
   if (!container) {
     console.error('[updateVacantesPorVistas] Container not found');
@@ -621,7 +572,6 @@ function updateVacantesPorVistas(vacantesData) {
   `).join('');
 
   container.innerHTML = progressHtml;
-  console.log('[updateVacantesPorVistas] Vacantes updated successfully');
 }
 
 // Helper: collect skills from tag-wrap
@@ -668,7 +618,7 @@ function changePostulacionStatus(postulacionId, newStatus, selectEl) {
   .then(data => {
     if (!data.ok) {
       console.error('[changePostulacionStatus] Error', data.msg);
-      alert('No se pudo actualizar el estado: ' + (data.msg || 'Error desconocido'));
+      uniempleoToast('No se pudo actualizar el estado: ' + (data.msg || 'Error desconocido'));
       return;
     }
     const card = selectEl.closest('.cand-item');
@@ -682,7 +632,7 @@ function changePostulacionStatus(postulacionId, newStatus, selectEl) {
   })
   .catch(err => {
     console.error('[changePostulacionStatus] Fetch error:', err);
-    alert('Error de red al actualizar el estado');
+    uniempleoToast('Error de red al actualizar el estado');
   })
   .finally(() => { selectEl.disabled = false; });
 }
@@ -725,9 +675,9 @@ function saveVacanteDraft() {
   };
   try {
     localStorage.setItem('uniempleo_vacante_draft', JSON.stringify(draft));
-    alert('✅ Borrador guardado. Se cargará automáticamente cuando vuelvas a Nueva vacante.');
+    uniempleoToast('✅ Borrador guardado. Se cargará automáticamente cuando vuelvas a Nueva vacante.');
   } catch {
-    alert('No se pudo guardar el borrador en este navegador.');
+    uniempleoToast('No se pudo guardar el borrador en este navegador.');
   }
 }
 
@@ -777,7 +727,7 @@ function submitVacante() {
   const habilidades = collectSkills();
   const experiencia = document.getElementById('vac-experiencia').value;
 
-  if (!titulo || !descripcion) { alert('El título y la descripción son obligatorios'); return; }
+  if (!titulo || !descripcion) { uniempleoToast('El título y la descripción son obligatorios'); return; }
 
   const salario = salarioMin && salarioMax ? `${salarioMin} - ${salarioMax}` : (salarioMin || salarioMax || '');
 
@@ -808,7 +758,7 @@ function submitVacante() {
     .then(r => r.json())
     .then(data => {
       if (data.ok) {
-        alert(isEditing ? '✅ Vacante actualizada' : '✅ Vacante publicada');
+        uniempleoToast(isEditing ? '✅ Vacante actualizada' : '✅ Vacante publicada');
         
         if (!isEditing) {
           try { localStorage.removeItem('uniempleo_vacante_draft'); } catch {}
@@ -819,25 +769,22 @@ function submitVacante() {
         loadCompanyVacantes();
         loadDashboardCompanyVacantes();
       } else {
-        alert('Error: ' + (data.msg || 'No se pudo ' + (isEditing ? 'actualizar' : 'publicar')));
+        uniempleoToast('Error: ' + (data.msg || 'No se pudo ' + (isEditing ? 'actualizar' : 'publicar')));
       }
     })
-    .catch(err => { console.error(err); alert('Error de red'); });
+    .catch(err => { console.error(err); uniempleoToast('Error de red'); });
 }
 
 // Load company vacantes and render into table
 function loadCompanyVacantes(){
-  console.log('[loadCompanyVacantes] Iniciando carga de vacantes...');
   fetch('../PHP/company_vacantes.php', { credentials: 'same-origin' })
     .then(r => r.json())
     .then(data => {
-      console.log('[loadCompanyVacantes] Respuesta del servidor:', data);
       if (!data.ok) {
         console.error('[loadCompanyVacantes] Error en respuesta:', data.msg);
         return;
       }
       const rows = data.vacantes || [];
-      console.log('[loadCompanyVacantes] Vacantes encontradas:', rows.length);
       const tbody = document.getElementById('vacantes-tbody');
       if (!tbody) {
         console.error('[loadCompanyVacantes] Elemento vacantes-tbody no encontrado');
@@ -865,7 +812,6 @@ function loadCompanyVacantes(){
             <td><div style="display:flex;gap:6px"><div class="btn-icon" onclick="toggleVacanteStatus(${v.id})" title="${toggleTitle}">${toggleSvg}</div><div class="btn-icon" onclick="editVacante(${v.id})" title="Editar"><svg viewBox="0 0 24 24"><path d="M11 4H4a2 2 0 0 0-2 2v14a2 2 0 0 0 2 2h14a2 2 0 0 0 2-2v-7"/></svg></div><div class="btn-icon" onclick="deleteVacante(${v.id})" title="Eliminar"><svg viewBox="0 0 24 24"><polyline points="3 6 5 6 21 6"/></svg></div></div></td>
           </tr>`;
       }).join('');
-      console.log('[loadCompanyVacantes] Vacantes renderizadas correctamente');
     })
     .catch(err => {
       console.error('[loadCompanyVacantes] Error de red:', err);
@@ -917,7 +863,6 @@ let candidatosOriginales = [];
 
 // Función para buscar candidatos
 function searchCandidatos(query) {
-  console.log('[searchCandidatos] Buscando candidatos con query:', query);
   const container = document.getElementById('candidatos-list');
   if (!container) {
     console.warn('[searchCandidatos] Container not found');
@@ -946,7 +891,6 @@ function searchCandidatos(query) {
     return null;
   }).filter(vacante => vacante !== null);
 
-  console.log('[searchCandidatos] Candidatos filtrados:', filteredVacantes.length);
   renderCandidatos(filteredVacantes, true); // true indica que es resultado de búsqueda
 }
 
@@ -1155,17 +1099,14 @@ function renderCandidatosSearchResults(vacantes) {
 }
 
 function loadCandidatos(){
-  console.log('[loadCandidatos] Iniciando carga de candidatos...');
   fetch('../PHP/get_candidatos.php', { credentials: 'same-origin' })
     .then(r => r.json())
     .then(data => {
-      console.log('[loadCandidatos] Respuesta del servidor:', data);
       if (!data.ok) {
         console.warn('[loadCandidatos] Error:', data.msg);
         return;
       }
       const vacantes = data.vacantes || [];
-      console.log('[loadCandidatos] Vacantes con candidatos encontradas:', vacantes.length);
 
       // Guardar datos originales para búsqueda
       candidatosOriginales = vacantes;
@@ -1179,7 +1120,6 @@ function loadCandidatos(){
 
 // Abrir chat con un candidato específico
 function openCandidateChat(userId, userName, vacanteId, vacanteTitulo, el){
-  console.log('[openCandidateChat] Iniciando chat con:', {userId, userName, vacanteId, vacanteTitulo});
   currentChatUserId = userId;
   currentVacanteId = vacanteId;
   currentVacanteTitulo = vacanteTitulo;
@@ -1199,12 +1139,6 @@ function openCandidateChat(userId, userName, vacanteId, vacanteTitulo, el){
     const chatMessages = document.getElementById('chat-messages');
     const chatVacante = document.getElementById('chat-vacante-info');
 
-    console.log('[openCandidateChat] Elementos encontrados:', {
-      chatAv: !!chatAv,
-      chatName: !!chatName,
-      chatMessages: !!chatMessages,
-      chatVacante: !!chatVacante
-    });
 
     if (!chatMessages) {
       console.error('[openCandidateChat] Elemento chat-messages no encontrado');
@@ -1254,11 +1188,9 @@ function openCandidateChat(userId, userName, vacanteId, vacanteTitulo, el){
     })
     .then(r => r.json())
     .then(data => {
-      console.log('[openCandidateChat] Respuesta de carga de mensajes:', data);
       if (data.ok) {
         chatMessages.innerHTML = '';
         const msgs = data.mensajes || [];
-        console.log('[openCandidateChat] Mensajes encontrados:', msgs.length);
         if (msgs.length === 0) {
           chatMessages.innerHTML = '<div style="padding:20px;text-align:center;color:var(--muted);font-size:12px">Inicia una conversación con ' + escapeHtml(userName) + '</div>';
           return;
@@ -1293,7 +1225,7 @@ function viewCandidateProfile(userId, vacanteId) {
   .then(([profileRes, vacanteRes]) => Promise.all([profileRes.json(), vacanteRes.json()]))
   .then(([profileData, vacanteData]) => {
     if (!profileData.ok || !vacanteData.ok) {
-      alert('Error cargando datos: ' + (profileData.msg || vacanteData.msg || 'Desconocido'));
+      uniempleoToast('Error cargando datos: ' + (profileData.msg || vacanteData.msg || 'Desconocido'));
       return;
     }
 
@@ -1420,7 +1352,7 @@ function viewCandidateProfile(userId, vacanteId) {
   })
   .catch(err => {
     console.error('Error cargando perfil:', err);
-    alert('Error de conexión: ' + err.message);
+    uniempleoToast('Error de conexión: ' + err.message);
   });
 }
 
@@ -1623,7 +1555,7 @@ function editVacante(id){
     .then(r => r.json())
     .then(data => {
       if (!data.ok || !data.vacante) {
-        alert('No se pudo cargar la vacante');
+        uniempleoToast('No se pudo cargar la vacante');
         return;
       }
       const v = data.vacante;
@@ -1685,7 +1617,7 @@ function editVacante(id){
     })
     .catch(err => {
       console.error('Error:', err);
-      alert('Error al cargar la vacante');
+      uniempleoToast('Error al cargar la vacante');
     });
 }
 
@@ -1702,14 +1634,21 @@ function toggleVacanteStatus(id){
       loadDashboardCompanyVacantes();
       loadDashboardCompanyStats();
     } else {
-      alert('Error: ' + (d.msg || 'No se pudo cambiar el estado'));
+      uniempleoToast('Error: ' + (d.msg || 'No se pudo cambiar el estado'));
     }
   })
-  .catch(() => alert('Error de red'));
+  .catch(() => uniempleoToast('Error de red'));
 }
 
-function deleteVacante(id){
-  if (!confirm('¿Eliminar esta vacante? Esta acción no se puede deshacer.')) return;
+async function deleteVacante(id){
+  const ok = await uniempleoConfirm({
+    title: 'Eliminar vacante',
+    message: '¿Eliminar esta vacante? Esta acción no se puede deshacer.',
+    confirmText: 'Eliminar',
+    cancelText: 'Cancelar',
+    danger: true
+  });
+  if (!ok) return;
   fetch('../PHP/delete_vacante.php', {
     method:'POST',
     credentials:'same-origin',
@@ -1718,14 +1657,14 @@ function deleteVacante(id){
   .then(r=>r.json())
   .then(d=>{
     if(d.ok) {
-      alert('✅ Vacante eliminada correctamente');
+      uniempleoToast('Vacante eliminada correctamente', 'success');
       loadCompanyVacantes();
       loadDashboardCompanyVacantes();
     } else {
-      alert('Error: ' + (d.msg||'No se pudo eliminar'));
+      uniempleoToast('Error: ' + (d.msg||'No se pudo eliminar'), 'error');
     }
   })
-  .catch(()=>alert('Error de red'));
+  .catch(()=>uniempleoToast('Error de red', 'error'));
 }
 
 // Funciones de edición de perfil para empresa
@@ -1812,14 +1751,14 @@ function saveProfile() {
   .then(r => r.json())
   .then(data => {
     if (data.ok) {
-      alert('Perfil actualizado exitosamente');
+      uniempleoToast('Perfil actualizado exitosamente');
       loadCompanyProfile(); // Recargar perfil
       toggleEditMode(); // Salir de modo edición
     } else {
-      alert('Error: ' + (data.msg || 'No se pudo actualizar'));
+      uniempleoToast('Error: ' + (data.msg || 'No se pudo actualizar'));
     }
   })
-  .catch(() => alert('Error de red'));
+  .catch(() => uniempleoToast('Error de red'));
 }
 
 function cancelEdit() {

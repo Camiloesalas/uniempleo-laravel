@@ -155,10 +155,14 @@ function toggleAdminUser(id) {
   })
     .then(r => r.json())
     .then(d => {
-      if (d.ok) loadAdminOverview();
-      else alert(d.msg || 'No se pudo actualizar el usuario');
+      if (d.ok) {
+        uniempleoToast('Estado del usuario actualizado', 'success');
+        loadAdminOverview();
+      } else {
+        uniempleoToast(d.msg || 'No se pudo actualizar el usuario', 'error');
+      }
     })
-    .catch(() => alert('Error de red'));
+    .catch(() => uniempleoToast('Error de red', 'error'));
 }
 
 function toggleAdminVacante(id) {
@@ -169,14 +173,25 @@ function toggleAdminVacante(id) {
   })
     .then(r => r.json())
     .then(d => {
-      if (d.ok) loadAdminOverview();
-      else alert(d.msg || 'No se pudo actualizar la vacante');
+      if (d.ok) {
+        uniempleoToast('Estado de la vacante actualizado', 'success');
+        loadAdminOverview();
+      } else {
+        uniempleoToast(d.msg || 'No se pudo actualizar la vacante', 'error');
+      }
     })
-    .catch(() => alert('Error de red'));
+    .catch(() => uniempleoToast('Error de red', 'error'));
 }
 
-function deleteAdminVacante(id) {
-  if (!confirm('¿Eliminar esta vacante permanentemente?')) return;
+async function deleteAdminVacante(id) {
+  const ok = await uniempleoConfirm({
+    title: 'Eliminar vacante',
+    message: '¿Eliminar esta vacante permanentemente? Esta acción no se puede deshacer.',
+    confirmText: 'Eliminar',
+    cancelText: 'Cancelar',
+    danger: true
+  });
+  if (!ok) return;
   fetch('/api/admin/vacantes/eliminar', {
     method: 'POST',
     credentials: 'same-origin',
@@ -184,10 +199,14 @@ function deleteAdminVacante(id) {
   })
     .then(r => r.json())
     .then(d => {
-      if (d.ok) loadAdminOverview();
-      else alert(d.msg || 'No se pudo eliminar la vacante');
+      if (d.ok) {
+        uniempleoToast('Vacante eliminada permanentemente', 'success');
+        loadAdminOverview();
+      } else {
+        uniempleoToast(d.msg || 'No se pudo eliminar la vacante', 'error');
+      }
     })
-    .catch(() => alert('Error de red'));
+    .catch(() => uniempleoToast('Error de red', 'error'));
 }
 
 document.addEventListener('DOMContentLoaded', () => {

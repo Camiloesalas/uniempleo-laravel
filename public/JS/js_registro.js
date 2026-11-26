@@ -389,7 +389,7 @@ async function submitForm() {
       errSubmit.textContent = msg;
       errSubmit.classList.add('show');
     } else {
-      alert(msg);
+      uniempleoToast(msg);
     }
   } catch {
     if (errSubmit) {
