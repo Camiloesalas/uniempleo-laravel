@@ -774,7 +774,7 @@ function loadPublicVacantes(){
       const navOpp = document.getElementById('nav-badge-oportunidades'); if (navOpp) navOpp.textContent = allEgresadoVacantesCache.length;
       renderEgresadoVacantesList(allEgresadoVacantesCache);
     })
-    .catch(() => {});
+    .catch((err) => uniempleoHandleError(err, 'No se pudieron cargar las vacantes.'));
 }
 
 // Modal and postulacion handling for egresado
@@ -925,7 +925,7 @@ function confirmarPostulacionEgresado(){
     } else {
       uniempleoToast(data.msg||'Error al enviar postulación');
     }
-  }).catch(()=>uniempleoToast('Error de red'));
+  }).catch((err) => uniempleoHandleError(err, 'No se pudo enviar tu postulación. Verifica tu conexión.'));
 }
 
 function loadMyPostulacionesEgresado(){
@@ -1153,7 +1153,7 @@ function saveProfile() {
       uniempleoToast('Error: ' + (data.msg || 'No se pudo actualizar'));
     }
   })
-  .catch(() => uniempleoToast('Error de red'));
+  .catch((err) => uniempleoHandleError(err, 'No se pudo actualizar tu perfil. Verifica tu conexión.'));
 }
 
 function cancelEdit() {

@@ -197,7 +197,7 @@ function loadCompanyProfile(){
         navMsg.style.display = unread > 0 ? '' : 'none';
       }
     })
-    .catch(() => {});
+    .catch((err) => uniempleoHandleError(err, 'No se pudo cargar el perfil de la empresa.'));
 }
 
 document.addEventListener('DOMContentLoaded', () => {
@@ -256,7 +256,7 @@ function loadDashboardCompanyVacantes(){
           </tr>`;
       }).join('');
     })
-    .catch(() => {});
+    .catch((err) => uniempleoHandleError(err, 'No se pudo cargar el perfil de la empresa.'));
 }
 
 // Cargar estadísticas para el dashboard
@@ -731,7 +731,7 @@ function submitVacante() {
         uniempleoToast('Error: ' + (data.msg || 'No se pudo ' + (isEditing ? 'actualizar' : 'publicar')));
       }
     })
-    .catch(err => { console.error(err); uniempleoToast('Error de red'); });
+    .catch((err) => uniempleoHandleError(err, 'No se pudo guardar la vacante. Verifica tu conexión.'));
 }
 
 // Load company vacantes and render into table
@@ -1619,7 +1619,7 @@ function toggleVacanteStatus(id){
       uniempleoToast('Error: ' + (d.msg || 'No se pudo cambiar el estado'));
     }
   })
-  .catch(() => uniempleoToast('Error de red'));
+  .catch((err) => uniempleoHandleError(err, 'No se pudo cambiar el estado de la vacante.'));
 }
 
 async function deleteVacante(id){
@@ -1646,7 +1646,7 @@ async function deleteVacante(id){
       uniempleoToast('Error: ' + (d.msg||'No se pudo eliminar'), 'error');
     }
   })
-  .catch(()=>uniempleoToast('Error de red', 'error'));
+  .catch((err) => uniempleoHandleError(err, 'No se pudo eliminar la vacante.'));
 }
 
 // Funciones de edición de perfil para empresa
@@ -1740,7 +1740,7 @@ function saveProfile() {
       uniempleoToast('Error: ' + (data.msg || 'No se pudo actualizar'));
     }
   })
-  .catch(() => uniempleoToast('Error de red'));
+  .catch((err) => uniempleoHandleError(err, 'No se pudo cambiar el estado de la vacante.'));
 }
 
 function cancelEdit() {

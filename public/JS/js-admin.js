@@ -64,7 +64,7 @@ function loadAdminOverview() {
       adminVacantes = data.vacantes || [];
       renderAdminTables();
     })
-    .catch(() => {});
+    .catch((err) => uniempleoHandleError(err, 'No se pudo cargar el panel de administración.'));
 }
 
 function renderAdminTables() {
@@ -162,7 +162,7 @@ function toggleAdminUser(id) {
         uniempleoToast(d.msg || 'No se pudo actualizar el usuario', 'error');
       }
     })
-    .catch(() => uniempleoToast('Error de red', 'error'));
+    .catch((err) => uniempleoHandleError(err, 'No se pudo actualizar el usuario. Verifica tu conexión.'));
 }
 
 function toggleAdminVacante(id) {
@@ -180,7 +180,7 @@ function toggleAdminVacante(id) {
         uniempleoToast(d.msg || 'No se pudo actualizar la vacante', 'error');
       }
     })
-    .catch(() => uniempleoToast('Error de red', 'error'));
+    .catch((err) => uniempleoHandleError(err, 'No se pudo actualizar la vacante. Verifica tu conexión.'));
 }
 
 async function deleteAdminVacante(id) {
@@ -206,7 +206,7 @@ async function deleteAdminVacante(id) {
         uniempleoToast(d.msg || 'No se pudo eliminar la vacante', 'error');
       }
     })
-    .catch(() => uniempleoToast('Error de red', 'error'));
+    .catch((err) => uniempleoHandleError(err, 'No se pudo eliminar la vacante. Verifica tu conexión.'));
 }
 
 document.addEventListener('DOMContentLoaded', () => {

@@ -428,7 +428,7 @@ function closeEmpresaPanel() {
           uniempleoToast('Error: ' + (data.msg || 'No se pudo postular'));
         }
       })
-      .catch(() => uniempleoToast('Error de red'));
+      .catch((err) => uniempleoHandleError(err, 'No se pudo enviar tu postulación. Verifica tu conexión.'));
   }
   // Cerrar modal con Escape
   document.addEventListener('keydown', e => { if (e.key === 'Escape') closeModal(); });
@@ -1116,7 +1116,7 @@ function saveProfile() {
       uniempleoToast('Error: ' + (data.msg || 'No se pudo actualizar'));
     }
   })
-  .catch(() => uniempleoToast('Error de red'));
+  .catch((err) => uniempleoHandleError(err, 'No se pudo actualizar tu perfil. Verifica tu conexión.'));
 }
 
 function cancelEdit() {
