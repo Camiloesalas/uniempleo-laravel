@@ -159,183 +159,14 @@ class AuthController extends Controller
             }
         }
 
-        if ($tipo === 'estudiante') {
-            $nombres = trim((string) ($request->input('nombres_est') ?: $request->input('nombres', '')));
-            $apellidos = trim((string) ($request->input('apellidos_est') ?: $request->input('apellidos', '')));
-            $cedula = trim((string) ($request->input('cedula_est') ?: $request->input('cedula', '')));
-            $codigo = trim((string) ($request->input('codigo_est') ?: $request->input('codigo', '')));
-            $email = Str::lower(trim((string) ($request->input('email_est') ?: $request->input('email', ''))));
-            $telefono = trim((string) ($request->input('telefono_est') ?: $request->input('telefono', '')));
-            $programa = trim((string) ($request->input('programa_est') ?: $request->input('programa', '')));
+        $error = match ($tipo) {
+            'estudiante' => $this->registerEstudiante($request, $password),
+            'egresado' => $this->registerEgresado($request, $password),
+            default => $this->registerEmpresa($request, $password),
+        };
 
-            if ($nombres === '' || $apellidos === '' || $cedula === '' || $codigo === '' || ! filter_var($email, FILTER_VALIDATE_EMAIL)) {
-                return $this->registroError($request, 'Por favor completa todos los campos requeridos del estudiante.', 422);
-            }
-
-            if (Usuario::whereRaw('LOWER(email) = ?', [$email])->exists()) {
-                return $this->registroError($request, 'El correo electrónico ya está registrado.', 409);
-            }
-
-            if (Estudiante::where('codigo', $codigo)->orWhere('cedula', $cedula)->exists()) {
-                return $this->registroError($request, 'El código estudiantil o la cédula ya están registrados.', 409);
-            }
-
-            $nombres = mb_substr($nombres, 0, 150);
-            $apellidos = mb_substr($apellidos, 0, 150);
-            $cedula = mb_substr($cedula, 0, 30);
-            $codigo = mb_substr($codigo, 0, 50);
-            $email = mb_substr($email, 0, 191);
-            $telefono = mb_substr($telefono, 0, 30);
-            $programa = mb_substr($programa, 0, 150);
-
-            $cvFile = $request->file('cv');
-
-            try {
-                DB::transaction(function () use ($email, $nombres, $apellidos, $password, $cedula, $codigo, $telefono, $programa, $cvFile): void {
-                    $usuario = new Usuario([
-                        'email' => $email,
-                        'nombres' => $nombres,
-                        'apellidos' => $apellidos,
-                        'password_hash' => Hash::make($password),
-                    ]);
-                    $usuario->tipo = 'estudiante';
-                    $usuario->activo = true;
-                    $usuario->save();
-
-                    $cvPath = $cvFile !== null
-                        ? CvArchivo::storeForUser($usuario->id, $cvFile)
-                        : null;
-
-                    Estudiante::create([
-                        'usuario_id' => $usuario->id,
-                        'nombres' => $nombres,
-                        'apellidos' => $apellidos,
-                        'cedula' => $cedula,
-                        'codigo' => $codigo,
-                        'correo' => $email,
-                        'telefono' => $telefono,
-                        'programa' => $programa,
-                        'cv_path' => $cvPath ?: null,
-                    ]);
-                });
-            } catch (UniqueConstraintViolationException) {
-                return $this->registroError($request, 'El correo electrónico, código o cédula ya están registrados.', 409);
-            }
-        } elseif ($tipo === 'egresado') {
-            $nombres = trim((string) $request->input('nombres', ''));
-            $apellidos = trim((string) $request->input('apellidos', ''));
-            $cedula = trim((string) $request->input('cedula', ''));
-            $codigo = trim((string) $request->input('codigo', ''));
-            $email = Str::lower(trim((string) $request->input('email', '')));
-            $telefono = trim((string) $request->input('telefono', ''));
-            $programa = trim((string) $request->input('programa', ''));
-
-            if ($nombres === '' || $apellidos === '' || $cedula === '' || ! filter_var($email, FILTER_VALIDATE_EMAIL)) {
-                return $this->registroError($request, 'Por favor completa todos los campos requeridos del egresado.', 422);
-            }
-
-            if (Usuario::whereRaw('LOWER(email) = ?', [$email])->exists()) {
-                return $this->registroError($request, 'El correo electrónico ya está registrado.', 409);
-            }
-
-            if (Egresado::where('cedula', $cedula)->exists()) {
-                return $this->registroError($request, 'La cédula ya está registrada.', 409);
-            }
-
-            $nombres = mb_substr($nombres, 0, 150);
-            $apellidos = mb_substr($apellidos, 0, 150);
-            $cedula = mb_substr($cedula, 0, 30);
-            $codigo = mb_substr($codigo, 0, 50);
-            $email = mb_substr($email, 0, 191);
-            $telefono = mb_substr($telefono, 0, 30);
-            $programa = mb_substr($programa, 0, 150);
-
-            $cvFile = $request->file('cv');
-
-            try {
-                DB::transaction(function () use ($email, $nombres, $apellidos, $password, $cedula, $codigo, $telefono, $programa, $cvFile): void {
-                    $usuario = new Usuario([
-                        'email' => $email,
-                        'nombres' => $nombres,
-                        'apellidos' => $apellidos,
-                        'password_hash' => Hash::make($password),
-                    ]);
-                    $usuario->tipo = 'egresado';
-                    $usuario->activo = true;
-                    $usuario->save();
-
-                    $cvPath = $cvFile !== null
-                        ? CvArchivo::storeForUser($usuario->id, $cvFile)
-                        : null;
-
-                    Egresado::create([
-                        'usuario_id' => $usuario->id,
-                        'nombres' => $nombres,
-                        'apellidos' => $apellidos,
-                        'cedula' => $cedula,
-                        'codigo' => $codigo !== '' ? $codigo : null,
-                        'correo' => $email,
-                        'telefono' => $telefono,
-                        'programa' => $programa,
-                        'cv_path' => $cvPath ?: null,
-                    ]);
-                });
-            } catch (UniqueConstraintViolationException) {
-                return $this->registroError($request, 'El correo electrónico o la cédula ya están registrados.', 409);
-            }
-        } else {
-            $razon = trim((string) ($request->input('em_razon') ?: $request->input('razon', '')));
-            $nit = trim((string) ($request->input('em_nit') ?: $request->input('nit', '')));
-            $contacto = trim((string) ($request->input('em_contacto') ?: $request->input('contacto', '')));
-            $cargo = trim((string) ($request->input('em_cargo') ?: $request->input('cargo', '')));
-            $email = Str::lower(trim((string) ($request->input('em_email') ?: $request->input('email', ''))));
-            $telefono = trim((string) ($request->input('em_telefono') ?: $request->input('telefono', '')));
-            $sector = trim((string) ($request->input('em_sector') ?: $request->input('sector', '')));
-
-            if ($razon === '' || $nit === '' || ! filter_var($email, FILTER_VALIDATE_EMAIL)) {
-                return $this->registroError($request, 'Por favor completa todos los campos requeridos de la empresa.', 422);
-            }
-
-            if (Usuario::whereRaw('LOWER(email) = ?', [$email])->exists()) {
-                return $this->registroError($request, 'El correo corporativo ya está registrado.', 409);
-            }
-
-            if (Empresa::where('nit', $nit)->exists()) {
-                return $this->registroError($request, 'El NIT ya está registrado.', 409);
-            }
-
-            $razon = mb_substr($razon, 0, 200);
-            $nit = mb_substr($nit, 0, 50);
-            $contacto = mb_substr($contacto, 0, 150);
-            $cargo = mb_substr($cargo, 0, 100);
-            $email = mb_substr($email, 0, 191);
-            $telefono = mb_substr($telefono, 0, 30);
-            $sector = mb_substr($sector, 0, 100);
-
-            try {
-                DB::transaction(function () use ($email, $razon, $password, $nit, $contacto, $cargo, $telefono, $sector): void {
-                    $usuario = new Usuario([
-                        'email' => $email,
-                        'nombres' => mb_substr($razon, 0, 150),
-                        'password_hash' => Hash::make($password),
-                    ]);
-                    $usuario->tipo = 'empresa';
-                    $usuario->activo = true;
-                    $usuario->save();
-
-                    Empresa::create([
-                        'usuario_id' => $usuario->id,
-                        'razon' => $razon,
-                        'nit' => $nit,
-                        'contacto' => $contacto,
-                        'cargo' => $cargo,
-                        'telefono' => $telefono,
-                        'sector' => $sector,
-                    ]);
-                });
-            } catch (UniqueConstraintViolationException) {
-                return $this->registroError($request, 'El correo corporativo o el NIT ya están registrados.', 409);
-            }
+        if ($error !== null) {
+            return $error;
         }
 
         if ($request->expectsJson() || $request->ajax()) {
@@ -347,6 +178,196 @@ class AuthController extends Controller
         }
 
         return redirect('/uniempleo-login.html?registro=exitoso');
+    }
+
+    private function registerEstudiante(Request $request, string $password): JsonResponse|RedirectResponse|null
+    {
+        $nombres = trim((string) ($request->input('nombres_est') ?: $request->input('nombres', '')));
+        $apellidos = trim((string) ($request->input('apellidos_est') ?: $request->input('apellidos', '')));
+        $cedula = trim((string) ($request->input('cedula_est') ?: $request->input('cedula', '')));
+        $codigo = trim((string) ($request->input('codigo_est') ?: $request->input('codigo', '')));
+        $email = Str::lower(trim((string) ($request->input('email_est') ?: $request->input('email', ''))));
+        $telefono = trim((string) ($request->input('telefono_est') ?: $request->input('telefono', '')));
+        $programa = trim((string) ($request->input('programa_est') ?: $request->input('programa', '')));
+
+        if ($nombres === '' || $apellidos === '' || $cedula === '' || $codigo === '' || ! filter_var($email, FILTER_VALIDATE_EMAIL)) {
+            return $this->registroError($request, 'Por favor completa todos los campos requeridos del estudiante.', 422);
+        }
+
+        if (Usuario::whereRaw('LOWER(email) = ?', [$email])->exists()) {
+            return $this->registroError($request, 'El correo electrónico ya está registrado.', 409);
+        }
+
+        if (Estudiante::where('codigo', $codigo)->orWhere('cedula', $cedula)->exists()) {
+            return $this->registroError($request, 'El código estudiantil o la cédula ya están registrados.', 409);
+        }
+
+        $nombres = mb_substr($nombres, 0, 150);
+        $apellidos = mb_substr($apellidos, 0, 150);
+        $cedula = mb_substr($cedula, 0, 30);
+        $codigo = mb_substr($codigo, 0, 50);
+        $email = mb_substr($email, 0, 191);
+        $telefono = mb_substr($telefono, 0, 30);
+        $programa = mb_substr($programa, 0, 150);
+        $cvFile = $request->file('cv');
+
+        try {
+            DB::transaction(function () use ($email, $nombres, $apellidos, $password, $cedula, $codigo, $telefono, $programa, $cvFile): void {
+                $usuario = new Usuario([
+                    'email' => $email,
+                    'nombres' => $nombres,
+                    'apellidos' => $apellidos,
+                    'password_hash' => Hash::make($password),
+                ]);
+                $usuario->tipo = 'estudiante';
+                $usuario->activo = true;
+                $usuario->save();
+
+                $cvPath = $cvFile !== null
+                    ? CvArchivo::storeForUser($usuario->id, $cvFile)
+                    : null;
+
+                Estudiante::create([
+                    'usuario_id' => $usuario->id,
+                    'nombres' => $nombres,
+                    'apellidos' => $apellidos,
+                    'cedula' => $cedula,
+                    'codigo' => $codigo,
+                    'correo' => $email,
+                    'telefono' => $telefono,
+                    'programa' => $programa,
+                    'cv_path' => $cvPath ?: null,
+                ]);
+            });
+        } catch (UniqueConstraintViolationException) {
+            return $this->registroError($request, 'El correo electrónico, código o cédula ya están registrados.', 409);
+        }
+
+        return null;
+    }
+
+    private function registerEgresado(Request $request, string $password): JsonResponse|RedirectResponse|null
+    {
+        $nombres = trim((string) $request->input('nombres', ''));
+        $apellidos = trim((string) $request->input('apellidos', ''));
+        $cedula = trim((string) $request->input('cedula', ''));
+        $codigo = trim((string) $request->input('codigo', ''));
+        $email = Str::lower(trim((string) $request->input('email', '')));
+        $telefono = trim((string) $request->input('telefono', ''));
+        $programa = trim((string) $request->input('programa', ''));
+
+        if ($nombres === '' || $apellidos === '' || $cedula === '' || ! filter_var($email, FILTER_VALIDATE_EMAIL)) {
+            return $this->registroError($request, 'Por favor completa todos los campos requeridos del egresado.', 422);
+        }
+
+        if (Usuario::whereRaw('LOWER(email) = ?', [$email])->exists()) {
+            return $this->registroError($request, 'El correo electrónico ya está registrado.', 409);
+        }
+
+        if (Egresado::where('cedula', $cedula)->exists()) {
+            return $this->registroError($request, 'La cédula ya está registrada.', 409);
+        }
+
+        $nombres = mb_substr($nombres, 0, 150);
+        $apellidos = mb_substr($apellidos, 0, 150);
+        $cedula = mb_substr($cedula, 0, 30);
+        $codigo = mb_substr($codigo, 0, 50);
+        $email = mb_substr($email, 0, 191);
+        $telefono = mb_substr($telefono, 0, 30);
+        $programa = mb_substr($programa, 0, 150);
+        $cvFile = $request->file('cv');
+
+        try {
+            DB::transaction(function () use ($email, $nombres, $apellidos, $password, $cedula, $codigo, $telefono, $programa, $cvFile): void {
+                $usuario = new Usuario([
+                    'email' => $email,
+                    'nombres' => $nombres,
+                    'apellidos' => $apellidos,
+                    'password_hash' => Hash::make($password),
+                ]);
+                $usuario->tipo = 'egresado';
+                $usuario->activo = true;
+                $usuario->save();
+
+                $cvPath = $cvFile !== null
+                    ? CvArchivo::storeForUser($usuario->id, $cvFile)
+                    : null;
+
+                Egresado::create([
+                    'usuario_id' => $usuario->id,
+                    'nombres' => $nombres,
+                    'apellidos' => $apellidos,
+                    'cedula' => $cedula,
+                    'codigo' => $codigo !== '' ? $codigo : null,
+                    'correo' => $email,
+                    'telefono' => $telefono,
+                    'programa' => $programa,
+                    'cv_path' => $cvPath ?: null,
+                ]);
+            });
+        } catch (UniqueConstraintViolationException) {
+            return $this->registroError($request, 'El correo electrónico o la cédula ya están registrados.', 409);
+        }
+
+        return null;
+    }
+
+    private function registerEmpresa(Request $request, string $password): JsonResponse|RedirectResponse|null
+    {
+        $razon = trim((string) ($request->input('em_razon') ?: $request->input('razon', '')));
+        $nit = trim((string) ($request->input('em_nit') ?: $request->input('nit', '')));
+        $contacto = trim((string) ($request->input('em_contacto') ?: $request->input('contacto', '')));
+        $cargo = trim((string) ($request->input('em_cargo') ?: $request->input('cargo', '')));
+        $email = Str::lower(trim((string) ($request->input('em_email') ?: $request->input('email', ''))));
+        $telefono = trim((string) ($request->input('em_telefono') ?: $request->input('telefono', '')));
+        $sector = trim((string) ($request->input('em_sector') ?: $request->input('sector', '')));
+
+        if ($razon === '' || $nit === '' || ! filter_var($email, FILTER_VALIDATE_EMAIL)) {
+            return $this->registroError($request, 'Por favor completa todos los campos requeridos de la empresa.', 422);
+        }
+
+        if (Usuario::whereRaw('LOWER(email) = ?', [$email])->exists()) {
+            return $this->registroError($request, 'El correo corporativo ya está registrado.', 409);
+        }
+
+        if (Empresa::where('nit', $nit)->exists()) {
+            return $this->registroError($request, 'El NIT ya está registrado.', 409);
+        }
+
+        $razon = mb_substr($razon, 0, 200);
+        $nit = mb_substr($nit, 0, 50);
+        $contacto = mb_substr($contacto, 0, 150);
+        $cargo = mb_substr($cargo, 0, 100);
+        $email = mb_substr($email, 0, 191);
+        $telefono = mb_substr($telefono, 0, 30);
+        $sector = mb_substr($sector, 0, 100);
+
+        try {
+            DB::transaction(function () use ($email, $razon, $password, $nit, $contacto, $cargo, $telefono, $sector): void {
+                $usuario = new Usuario([
+                    'email' => $email,
+                    'nombres' => mb_substr($razon, 0, 150),
+                    'password_hash' => Hash::make($password),
+                ]);
+                $usuario->tipo = 'empresa';
+                $usuario->activo = true;
+                $usuario->save();
+
+                Empresa::create([
+                    'usuario_id' => $usuario->id,
+                    'razon' => $razon,
+                    'nit' => $nit,
+                    'contacto' => $contacto,
+                    'cargo' => $cargo,
+                    'telefono' => $telefono,
+                    'sector' => $sector,
+                ]);
+            });
+        } catch (UniqueConstraintViolationException) {
+            return $this->registroError($request, 'El correo corporativo o el NIT ya están registrados.', 409);
+        }
+
+        return null;
     }
 
     public function recuperar(Request $request): JsonResponse

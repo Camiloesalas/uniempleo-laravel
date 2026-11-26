@@ -132,145 +132,149 @@ class MensajeController extends Controller
 
         $action = strtolower(trim((string) ($request->input('action') ?? $request->query('action', ''))));
 
-        if ($action === 'enviar') {
-            if (! $request->isMethod('post')) {
-                return response()->json([
-                    'ok' => false,
-                    'msg' => 'Método no permitido. Usa POST para enviar mensajes.',
-                ], 405);
-            }
+        return match ($action) {
+            'enviar' => $this->sendMensaje($request, $user),
+            'cargar' => $this->loadMensajes($request, $user),
+            default => response()->json([
+                'ok' => false,
+                'msg' => 'Acción inválida',
+            ], 400),
+        };
+    }
 
-            $receptorId = (int) $request->input('receptor_id', 0);
-            $contenido = trim((string) $request->input('contenido', ''));
-
-            if ($receptorId <= 0 || $receptorId === $user->id) {
-                return response()->json([
-                    'ok' => false,
-                    'msg' => 'Receptor inválido',
-                ], 422);
-            }
-
-            if ($contenido === '') {
-                return response()->json([
-                    'ok' => false,
-                    'msg' => 'El mensaje no puede estar vacío',
-                ], 422);
-            }
-
-            if (mb_strlen($contenido) > 1000) {
-                return response()->json([
-                    'ok' => false,
-                    'msg' => 'El mensaje es demasiado largo (máx. 1000 caracteres)',
-                ], 422);
-            }
-
-            $receptor = Usuario::with('empresa')->find($receptorId);
-            if ($receptor === null) {
-                return response()->json([
-                    'ok' => false,
-                    'msg' => 'Receptor no encontrado',
-                ], 404);
-            }
-
-            if (! $this->canMessage($user, $receptor)) {
-                return response()->json([
-                    'ok' => false,
-                    'msg' => 'No tienes permiso para enviar mensajes a este usuario sin una postulación activa.',
-                ], 403);
-            }
-
-            DB::transaction(function () use ($user, $receptor, $contenido): void {
-                Mensaje::create([
-                    'emisor_id' => $user->id,
-                    'receptor_id' => $receptor->id,
-                    'contenido' => $contenido,
-                    'leido' => false,
-                    'fecha' => now(),
-                ]);
-
-                $senderName = $this->resolveSenderName($user);
-
-                Alerta::create([
-                    'usuario_id' => $receptor->id,
-                    'tipo' => 'info',
-                    'mensaje' => "Nuevo mensaje de {$senderName}",
-                    'created_at' => now(),
-                ]);
-            });
-
+    private function sendMensaje(Request $request, Usuario $user): JsonResponse
+    {
+        if (! $request->isMethod('post')) {
             return response()->json([
-                'ok' => true,
-            ]);
+                'ok' => false,
+                'msg' => 'Método no permitido. Usa POST para enviar mensajes.',
+            ], 405);
         }
 
-        if ($action === 'cargar') {
-            $otroId = (int) ($request->query('receptor_id') ?? $request->input('receptor_id', 0));
+        $receptorId = (int) $request->input('receptor_id', 0);
+        $contenido = trim((string) $request->input('contenido', ''));
 
-            if ($otroId <= 0 || $otroId === $user->id) {
-                return response()->json([
-                    'ok' => false,
-                    'msg' => 'Receptor requerido',
-                ], 422);
-            }
-
-            $otro = Usuario::with('empresa')->find($otroId);
-            if ($otro === null) {
-                return response()->json([
-                    'ok' => false,
-                    'msg' => 'Usuario no encontrado',
-                ], 404);
-            }
-
-            $hasExistingThread = Mensaje::where(function ($q) use ($user, $otroId): void {
-                $q->where('emisor_id', $user->id)->where('receptor_id', $otroId);
-            })->orWhere(function ($q) use ($user, $otroId): void {
-                $q->where('emisor_id', $otroId)->where('receptor_id', $user->id);
-            })->exists();
-
-            if (! $hasExistingThread && ! $this->canMessage($user, $otro)) {
-                return response()->json([
-                    'ok' => false,
-                    'msg' => 'No tienes permiso para ver mensajes con este usuario.',
-                ], 403);
-            }
-
-            $mensajes = Mensaje::where(function ($q) use ($user, $otroId): void {
-                $q->where('emisor_id', $user->id)->where('receptor_id', $otroId);
-            })->orWhere(function ($q) use ($user, $otroId): void {
-                $q->where('emisor_id', $otroId)->where('receptor_id', $user->id);
-            })
-                ->orderBy('fecha')
-                ->orderBy('id')
-                ->get()
-                ->map(fn (Mensaje $m): array => [
-                    'id' => $m->id,
-                    'emisor_id' => $m->emisor_id,
-                    'contenido' => $m->contenido,
-                    'fecha' => $m->fecha?->format('Y-m-d H:i:s'),
-                    'leido' => $m->leido,
-                ]);
-
-            Mensaje::where('emisor_id', $otroId)
-                ->where('receptor_id', $user->id)
-                ->where('leido', false)
-                ->update(['leido' => true]);
-
-            $unreadRemaining = Mensaje::where('receptor_id', $user->id)
-                ->where('leido', false)
-                ->count();
-
+        if ($receptorId <= 0 || $receptorId === $user->id) {
             return response()->json([
-                'ok' => true,
-                'yo' => $user->id,
-                'mensajes' => $mensajes,
-                'mensajes_no_leidos' => $unreadRemaining,
-            ]);
+                'ok' => false,
+                'msg' => 'Receptor inválido',
+            ], 422);
         }
+
+        if ($contenido === '') {
+            return response()->json([
+                'ok' => false,
+                'msg' => 'El mensaje no puede estar vacío',
+            ], 422);
+        }
+
+        if (mb_strlen($contenido) > 1000) {
+            return response()->json([
+                'ok' => false,
+                'msg' => 'El mensaje es demasiado largo (máx. 1000 caracteres)',
+            ], 422);
+        }
+
+        $receptor = Usuario::with('empresa')->find($receptorId);
+        if ($receptor === null) {
+            return response()->json([
+                'ok' => false,
+                'msg' => 'Receptor no encontrado',
+            ], 404);
+        }
+
+        if (! $this->canMessage($user, $receptor)) {
+            return response()->json([
+                'ok' => false,
+                'msg' => 'No tienes permiso para enviar mensajes a este usuario sin una postulación activa.',
+            ], 403);
+        }
+
+        DB::transaction(function () use ($user, $receptor, $contenido): void {
+            Mensaje::create([
+                'emisor_id' => $user->id,
+                'receptor_id' => $receptor->id,
+                'contenido' => $contenido,
+                'leido' => false,
+                'fecha' => now(),
+            ]);
+
+            $senderName = $this->resolveSenderName($user);
+
+            Alerta::create([
+                'usuario_id' => $receptor->id,
+                'tipo' => 'info',
+                'mensaje' => "Nuevo mensaje de {$senderName}",
+                'created_at' => now(),
+            ]);
+        });
+
+        return response()->json(['ok' => true]);
+    }
+
+    private function loadMensajes(Request $request, Usuario $user): JsonResponse
+    {
+        $otroId = (int) ($request->query('receptor_id') ?? $request->input('receptor_id', 0));
+
+        if ($otroId <= 0 || $otroId === $user->id) {
+            return response()->json([
+                'ok' => false,
+                'msg' => 'Receptor requerido',
+            ], 422);
+        }
+
+        $otro = Usuario::with('empresa')->find($otroId);
+        if ($otro === null) {
+            return response()->json([
+                'ok' => false,
+                'msg' => 'Usuario no encontrado',
+            ], 404);
+        }
+
+        $hasExistingThread = Mensaje::where(function ($q) use ($user, $otroId): void {
+            $q->where('emisor_id', $user->id)->where('receptor_id', $otroId);
+        })->orWhere(function ($q) use ($user, $otroId): void {
+            $q->where('emisor_id', $otroId)->where('receptor_id', $user->id);
+        })->exists();
+
+        if (! $hasExistingThread && ! $this->canMessage($user, $otro)) {
+            return response()->json([
+                'ok' => false,
+                'msg' => 'No tienes permiso para ver mensajes con este usuario.',
+            ], 403);
+        }
+
+        $mensajes = Mensaje::where(function ($q) use ($user, $otroId): void {
+            $q->where('emisor_id', $user->id)->where('receptor_id', $otroId);
+        })->orWhere(function ($q) use ($user, $otroId): void {
+            $q->where('emisor_id', $otroId)->where('receptor_id', $user->id);
+        })
+            ->orderBy('fecha')
+            ->orderBy('id')
+            ->get()
+            ->map(fn (Mensaje $m): array => [
+                'id' => $m->id,
+                'emisor_id' => $m->emisor_id,
+                'contenido' => $m->contenido,
+                'fecha' => $m->fecha?->format('Y-m-d H:i:s'),
+                'leido' => $m->leido,
+            ]);
+
+        Mensaje::where('emisor_id', $otroId)
+            ->where('receptor_id', $user->id)
+            ->where('leido', false)
+            ->update(['leido' => true]);
+
+        $unreadRemaining = Mensaje::where('receptor_id', $user->id)
+            ->where('leido', false)
+            ->count();
 
         return response()->json([
-            'ok' => false,
-            'msg' => 'Acción inválida',
-        ], 400);
+            'ok' => true,
+            'yo' => $user->id,
+            'mensajes' => $mensajes,
+            'mensajes_no_leidos' => $unreadRemaining,
+        ]);
     }
 
     private function canMessage(Usuario $sender, Usuario $recipient): bool
