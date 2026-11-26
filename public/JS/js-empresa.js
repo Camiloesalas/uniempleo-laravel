@@ -160,7 +160,7 @@ function toggleSidebar(force) {
   function sendMsg(e) { if (e.key === 'Enter') sendMsgBtn(); }
   function sendMsgBtn() {
     const inp = document.getElementById('chat-inp'), txt = inp.value.trim();
-    if (!txt || !currentChatUserId || !currentVacanteId) return;
+    if (!txt || !currentChatUserId) return;
     
     // Enviar mensaje al servidor
     fetch('../PHP/mensajes.php', {
@@ -170,7 +170,7 @@ function toggleSidebar(force) {
         action: 'enviar',
         receptor_id: currentChatUserId,
         contenido: txt,
-        vacante_id: currentVacanteId
+        vacante_id: currentVacanteId || ''
       })
     })
     .then(r => r.json())
@@ -898,7 +898,7 @@ function loadCompanyChats(autoSelect = true){
         div.className = 'msg-item';
         div.dataset.userId = c.id;
         div.dataset.vacanteId = c.vacante_id || '';
-        if (c.id === currentChatUserId && c.vacante_id === currentVacanteId) div.classList.add('active');
+        if (String(c.id) === String(currentChatUserId) && (!currentVacanteId || String(c.vacante_id || '') === String(currentVacanteId))) div.classList.add('active');
         div.onclick = () => openCandidateChat(c.id, nombre, c.vacante_id, c.vacante_titulo, div);
         div.innerHTML = `<div class="msg-avatar" style="background:linear-gradient(135deg,#2563EB,#06B6D4)">${escapeHtml(initials)}</div><div style="flex:1;min-width:0"><div class="msg-name">${escapeHtml(nombre)}</div><div class="msg-text">Vacante: ${escapeHtml(c.vacante_titulo || 'No especificada')}</div></div>`;
         container.appendChild(div);
@@ -984,8 +984,10 @@ function renderCandidatos(vacantes, isSearchResult = false) {
         <span class="vacante-count">${vacante.candidatos.length} candidato${vacante.candidatos.length !== 1 ? 's' : ''}</span>
       </div>
       <div class="vacante-description">${escapeHtml(vacante.descripcion || 'Sin descripción')}</div>
-      <div class="candidatos-por-vacante">
+      <div class="candidatos-por-vacante"></div>
     `;
+
+    const candidatosWrap = vacanteDiv.querySelector('.candidatos-por-vacante');
 
     // Agregar candidatos de esta vacante
     vacante.candidatos.forEach((candidato, cIdx) => {
@@ -1012,7 +1014,7 @@ function renderCandidatos(vacantes, isSearchResult = false) {
           ${candidato.mensaje_postulacion ? `<div class="cand-message">"${escapeHtml(candidato.mensaje_postulacion)}"</div>` : ''}
           <div style="margin-top:10px;display:flex;align-items:center;gap:10px;flex-wrap:wrap">
             <span class="cand-status-pill ${getPostulacionStatusClass(statusValue)}">${getPostulacionStatusLabel(statusValue)}</span>
-            <select class="cand-status-select" style="font-size:12px;padding:6px;border:1px solid var(--border);border-radius:8px;" onchange="changePostulacionStatus(${candidato.postulacion_id}, this.value, this)">
+            <select class="cand-status-select" style="font-size:12px;padding:6px;border:1px solid var(--border);border-radius:8px;" onclick="event.stopPropagation()" onchange="changePostulacionStatus(${candidato.postulacion_id}, this.value, this)">
               <option value="enviada" ${statusValue === 'enviada' ? 'selected' : ''}>Enviada</option>
               <option value="revision" ${statusValue === 'revision' ? 'selected' : ''}>En Revisión</option>
               <option value="aceptada" ${statusValue === 'aceptada' ? 'selected' : ''}>Aceptada</option>
@@ -1041,11 +1043,9 @@ function renderCandidatos(vacantes, isSearchResult = false) {
           openCandidateChat(candidato.user_id, displayName, vacante.id, vacante.titulo || '');
         });
       }
-      vacanteDiv.querySelector('.candidatos-por-vacante').appendChild(candidatoDiv);
+      candidatosWrap.appendChild(candidatoDiv);
     });
 
-    // Cerrar el contenedor de la vacante
-    vacanteDiv.innerHTML += '</div>';
     container.appendChild(vacanteDiv);
   });
 }
@@ -1213,15 +1213,7 @@ function openCandidateChat(userId, userName, vacanteId, vacanteTitulo, el){
     // Mostrar información de la vacante en el chat
     if (chatVacante) {
       chatVacante.innerHTML = `<div style="padding:10px;background:var(--light);border-radius:8px;margin-bottom:10px;font-size:12px;color:var(--muted)">
-        <strong>Vacante:</strong> ${escapeHtml(vacanteTitulo)}
-      </div>`;
-    }
-
-    if (chatAv) chatAv.textContent = userName.split(' ').map(p => p[0]).join('').toUpperCase().slice(0,2);
-    if (chatName) chatName.textContent = userName;
-    if (chatVacante) {
-      chatVacante.innerHTML = `<div style="padding:10px;background:var(--light);border-radius:8px;margin-bottom:10px;font-size:12px;color:var(--muted)">
-        <strong>Vacante:</strong> ${escapeHtml(vacanteTitulo)}
+        <strong>Vacante:</strong> ${escapeHtml(vacanteTitulo || 'General')}
       </div>`;
     }
 
@@ -1269,7 +1261,7 @@ function openCandidateChat(userId, userName, vacanteId, vacanteTitulo, el){
       console.error('[openCandidateChat] Error de red:', err);
       chatMessages.innerHTML = '<div style="padding:20px;text-align:center;color:var(--error);font-size:12px">Error de conexión</div>';
     });
-  }, 50); // Reducir delay a 50ms
+  });
 }
 
 // Ver perfil detallado de un candidato (registra vista)
@@ -1797,6 +1789,22 @@ document.addEventListener('DOMContentLoaded', () => {
   if (searchInput) {
     searchInput.addEventListener('input', function(e) {
       const query = e.target.value.trim();
+      const pageCand = document.getElementById('page-candidatos');
+      if (query && pageCand && !pageCand.classList.contains('active')) {
+        showPage('candidatos', null);
+      }
+      if (query && candidatosOriginales.length === 0) {
+        fetch('../PHP/get_candidatos.php', { credentials: 'same-origin' })
+          .then(r => r.json())
+          .then(data => {
+            if (data.ok) {
+              candidatosOriginales = data.vacantes || [];
+              searchCandidatos(query);
+            }
+          })
+          .catch(() => {});
+        return;
+      }
       searchCandidatos(query);
     });
   }
