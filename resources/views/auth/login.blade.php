@@ -4,7 +4,12 @@
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0"/>
   <meta name="csrf-token" content="{{ csrf_token() }}"/>
-  <title>Uniempleo – Unicolombo</title>
+  <title>Uniempleo – Bolsa de Empleo Unicolombo</title>
+  <link rel="icon" href="/favicon.ico" type="image/x-icon"/>
+  <meta name="description" content="Plataforma oficial de empleabilidad y prácticas profesionales de la Fundación Universitaria Colombo Internacional (Unicolombo)."/>
+  <meta property="og:title" content="Uniempleo – Unicolombo"/>
+  <meta property="og:description" content="Conectamos el talento de estudiantes y egresados Unicolombo con las mejores empresas aliadas."/>
+  <meta property="og:type" content="website"/>
   <link href="https://fonts.googleapis.com/css2?family=Sora:wght@300;400;600;700&family=Space+Mono:wght@400;700&display=swap" rel="stylesheet"/>
   <link rel="stylesheet" href="/CSS/css-login.css">
 </head>

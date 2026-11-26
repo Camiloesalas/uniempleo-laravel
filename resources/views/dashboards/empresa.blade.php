@@ -5,6 +5,7 @@
   <meta name="viewport" content="width=device-width, initial-scale=1.0"/>
   <meta name="csrf-token" content="{{ csrf_token() }}"/>
   <title>Panel Empresa – Uniempleo</title>
+  <link rel="icon" href="/favicon.ico" type="image/x-icon"/>
   <link href="https://fonts.googleapis.com/css2?family=Sora:wght@300;400;600;700&family=Space+Mono:wght@400;700&display=swap" rel="stylesheet"/>
   <link rel="stylesheet" href="/CSS/css-empresa.css">
   <link rel="stylesheet" href="/CSS/css-modals-pro.css">
@@ -16,7 +17,7 @@
 <!-- ══ SIDEBAR ══ -->
 <aside class="sidebar" id="sidebar">
   <div class="sidebar-brand">
-    <div class="brand-icon">🎓</div>
+    <div class="brand-icon"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" width="18" height="18"><path d="M22 10v6M2 10l10-5 10 5-10 5z"/><path d="M6 12v5c3 3 9 3 12 0v-5"/></svg></div>
     <div>
       <div class="brand-name">Uni<span>empleo</span></div>
       <div class="brand-sub">Panel Empresarial</div>
@@ -24,7 +25,7 @@
   </div>
 
   <div class="sidebar-company">
-    <div class="company-logo" id="sidebar-company-logo">💻</div>
+    <div class="company-logo" id="sidebar-company-logo"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" width="18" height="18"><path d="M3 21h18"/><path d="M5 21V7l8-4v18"/><path d="M19 21V11l-6-4"/></svg></div>
     <div>
       <div class="company-name" id="sidebar-company-name">Empresa</div>
       <div class="company-sector" id="sidebar-company-sector">Sector</div>
@@ -288,13 +289,13 @@
     <!-- ══ PERFIL EMPRESA ══ -->
     <div class="page" id="page-perfil">
       <div class="profile-hero">
-        <div class="company-logo-big" id="perfil-company-logo">💻</div>
+        <div class="company-logo-big" id="perfil-company-logo"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" width="28" height="28"><path d="M3 21h18"/><path d="M5 21V7l8-4v18"/><path d="M19 21V11l-6-4"/></svg></div>
         <div class="profile-info">
           <h2 id="perfil-company-name">Empresa</h2>
           <p id="perfil-company-sub">Sector · Ciudad · Registrada</p>
           <div class="profile-tags" id="perfil-company-tags"></div>
         </div>
-        <button class="btn-edit" id="btn-edit-profile">✏️ Editar perfil</button>
+        <button class="btn-edit" id="btn-edit-profile">Editar perfil</button>
       </div>
       <div class="profile-grid">
         <div class="card">

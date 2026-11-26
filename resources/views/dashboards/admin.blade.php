@@ -5,6 +5,7 @@
   <meta name="viewport" content="width=device-width, initial-scale=1.0"/>
   <meta name="csrf-token" content="{{ csrf_token() }}"/>
   <title>Panel Administrador – Uniempleo</title>
+  <link rel="icon" href="/favicon.ico" type="image/x-icon"/>
   <link href="https://fonts.googleapis.com/css2?family=Sora:wght@300;400;600;700&family=Space+Mono:wght@400;700&display=swap" rel="stylesheet"/>
   <link rel="stylesheet" href="/CSS/css-empresa.css">
 </head>
@@ -82,9 +83,9 @@
     <div class="page active" id="page-resumen">
       <div class="stats-row">
         <div class="stat-card"><div class="stat-icon gold">👥</div><div><div class="stat-num" id="adm-stat-usuarios">0</div><div class="stat-label">Cuentas registradas</div></div></div>
-        <div class="stat-card"><div class="stat-icon green">🏢</div><div><div class="stat-num" id="adm-stat-empresas">0</div><div class="stat-label">Empresas</div></div></div>
+        <div class="stat-card"><div class="stat-icon green"><svg fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round" width="20" height="20" viewBox="0 0 24 24"><path d="M3 21h18"/><path d="M5 21V7l8-4v18"/><path d="M19 21V11l-6-4"/></svg></div><div><div class="stat-num" id="adm-stat-empresas">0</div><div class="stat-label">Empresas</div></div></div>
         <div class="stat-card"><div class="stat-icon blue">💼</div><div><div class="stat-num" id="adm-stat-vacantes">0</div><div class="stat-label">Vacantes activas</div></div></div>
-        <div class="stat-card"><div class="stat-icon orange">📨</div><div><div class="stat-num" id="adm-stat-postulaciones">0</div><div class="stat-label">Postulaciones</div></div></div>
+        <div class="stat-card"><div class="stat-icon orange"><svg fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round" width="20" height="20" viewBox="0 0 24 24"><path d="M22 2L11 13"/><polygon points="22 2 15 22 11 13 2 9 22 2"/></svg></div><div><div class="stat-num" id="adm-stat-postulaciones">0</div><div class="stat-label">Postulaciones</div></div></div>
       </div>
 
       <div class="two-col">

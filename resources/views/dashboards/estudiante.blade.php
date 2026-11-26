@@ -4,7 +4,8 @@
   <meta charset="UTF-8"/>
   <meta name="viewport" content="width=device-width, initial-scale=1.0"/>
   <meta name="csrf-token" content="{{ csrf_token() }}"/>
-  <title>Dashboard Estudiante – Uniempleo</title>
+  <title>Panel Estudiante – Uniempleo</title>
+  <link rel="icon" href="/favicon.ico" type="image/x-icon"/>
   <link href="https://fonts.googleapis.com/css2?family=Sora:wght@300;400;600;700&family=Space+Mono:wght@400;700&display=swap" rel="stylesheet"/>
   <link rel="stylesheet" href="/CSS/css-estudiantes.css">
   <link rel="stylesheet" href="/CSS/css-modals-pro.css">
@@ -116,7 +117,7 @@
             <label>Hoja de vida (PDF opcional)</label>
             <div class="file-drop">
               <input type="file" id="cv-file" accept=".pdf" onchange="cvSelected()"/>
-              <div class="file-icon">📄</div>
+              <div class="file-icon"><svg viewBox="0 0 24 24" fill="none" stroke="var(--gold)" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" width="24" height="24"><path d="M14 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V8z"/><polyline points="14 2 14 8 20 8"/></svg></div>
               <div class="file-text">Arrastra o <span>haz clic para subir</span> tu CV en PDF</div>
               <div class="file-name" id="cv-name"></div>
             </div>
@@ -209,7 +210,7 @@
 <!-- ══ SIDEBAR ══ -->
 <aside class="sidebar" id="sidebar">
   <div class="sidebar-brand">
-    <div class="brand-icon">🎓</div>
+    <div class="brand-icon"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" width="18" height="18"><path d="M22 10v6M2 10l10-5 10 5-10 5z"/><path d="M6 12v5c3 3 9 3 12 0v-5"/></svg></div>
     <div class="brand-name">Uni<span>empleo</span></div>
   </div>
   <div class="sidebar-user">
@@ -434,7 +435,7 @@
         <div class="stat-card"><div class="stat-icon gold"><svg fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round" width="20" height="20" viewBox="0 0 24 24"><path d="M4 4h16c1.1 0 2 .9 2 2v12c0 1.1-.9 2-2 2H4c-1.1 0-2-.9-2-2V6c0-1.1.9-2 2-2z"/><polyline points="2,6 12,13 22,6"/></svg></div><div><div class="stat-num" id="stat-est-postulaciones"></div><div class="stat-label">Postulaciones activas</div></div></div>
         <div class="stat-card"><div class="stat-icon green"><svg fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round" width="20" height="20" viewBox="0 0 24 24"><polyline points="20 6 9 17 4 12"/></svg></div><div><div class="stat-num" id="stat-est-entrevistas"></div><div class="stat-label">Entrevistas</div></div></div>
         <div class="stat-card"><div class="stat-icon blue"><svg fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round" width="20" height="20" viewBox="0 0 24 24"><path d="M1 12s4-8 11-8 11 8 11 8-4 8-11 8-11-8-11-8z"/><circle cx="12" cy="12" r="3"/></svg></div><div><div class="stat-num" id="stat-est-vistas"></div><div class="stat-label">Vistas al perfil</div></div></div>
-        <div class="stat-card"><div class="stat-icon orange">📈</div><div><div class="stat-num" id="stat-est-perfil"></div><div class="stat-label">Perfil completo</div></div></div>
+        <div class="stat-card"><div class="stat-icon orange"><svg fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round" width="20" height="20" viewBox="0 0 24 24"><polyline points="23 6 13.5 15.5 8.5 10.5 1 18"/><polyline points="17 6 23 6 23 12"/></svg></div><div><div class="stat-num" id="stat-est-perfil"></div><div class="stat-label">Perfil completo</div></div></div>
       </div>
       <div class="card">
         <div class="card-header"><h3>Postulaciones por mes</h3></div>
@@ -455,7 +456,7 @@
           <p id="perfil-role" style="font-size:13px;color:var(--muted)">Estudiante · — · Unicolombo</p>
           <div id="perfil-tags" style="display:flex;gap:8px;margin-top:10px;flex-wrap:wrap"></div>
         </div>
-        <button class="btn-edit" id="btn-edit-profile">✏️ Editar perfil</button>
+        <button class="btn-edit" id="btn-edit-profile">Editar perfil</button>
       </div>
       <div class="profile-grid">
         <div class="card">

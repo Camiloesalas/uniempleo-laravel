@@ -4,7 +4,11 @@
   <meta charset="UTF-8"/>
   <meta name="viewport" content="width=device-width, initial-scale=1.0"/>
   <meta name="csrf-token" content="{{ csrf_token() }}"/>
-  <title>Registro – Uniempleo</title>
+  <title>Registro – Uniempleo Unicolombo</title>
+  <link rel="icon" href="/favicon.ico" type="image/x-icon"/>
+  <meta name="description" content="Crea tu cuenta como estudiante, egresado o empresa aliada en Uniempleo Unicolombo."/>
+  <meta property="og:title" content="Registro – Uniempleo Unicolombo"/>
+  <meta property="og:type" content="website"/>
   <link href="https://fonts.googleapis.com/css2?family=Sora:wght@300;400;600;700&family=Space+Mono:wght@400;700&display=swap" rel="stylesheet"/>
   <link rel="stylesheet" href="/CSS/css-registro.css">
 </head>

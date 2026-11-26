@@ -1177,7 +1177,7 @@ function cancelEdit() {
     }
   });
 
-  btnEdit.textContent = '✏️ Editar perfil';
+  btnEdit.textContent = 'Editar perfil';
   editButtons.style.display = 'none';
 }
 

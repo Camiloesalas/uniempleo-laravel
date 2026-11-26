@@ -1361,9 +1361,9 @@ function viewCandidateProfile(userId, vacanteId) {
     const footerActions = document.getElementById('candidato-footer-actions');
     if (footerActions) {
       const cvHtml = profile.cv_path
-        ? `<a href="/api/cv/${encodeURIComponent(profile.id)}" target="_blank" rel="noopener noreferrer" class="btn-cv-pro">📄 Descargar CV (PDF)</a>`
+        ? `<a href="/api/cv/${encodeURIComponent(profile.id)}" target="_blank" rel="noopener noreferrer" class="btn-cv-pro"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" width="15" height="15"><path d="M14 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V8z"/><polyline points="14 2 14 8 20 8"/></svg>Descargar CV (PDF)</a>`
         : `<span class="btn-cv-disabled">Sin CV adjunto</span>`;
-      footerActions.innerHTML = `${cvHtml}<button type="button" class="btn-msg-pro" id="candidato-msg-btn">💬 Enviar mensaje</button>`;
+      footerActions.innerHTML = `${cvHtml}<button type="button" class="btn-msg-pro" id="candidato-msg-btn"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" width="15" height="15"><path d="M21 15a2 2 0 0 1-2 2H7l-4 4V5a2 2 0 0 1 2-2h14a2 2 0 0 1 2 2z"/></svg>Enviar mensaje</button>`;
       const msgBtn = document.getElementById('candidato-msg-btn');
       if (msgBtn) {
         msgBtn.addEventListener('click', () => {
@@ -1800,7 +1800,7 @@ function cancelEdit() {
     valEl.textContent = originalData[key] || '—';
   });
 
-  btnEdit.textContent = '✏️ Editar perfil';
+  btnEdit.textContent = 'Editar perfil';
   editButtons.style.display = 'none';
 }
 
