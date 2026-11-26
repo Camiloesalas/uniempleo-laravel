@@ -1,5 +1,5 @@
 @startuml Uniempleo_Diagrama_de_Secuencia
-!theme plain
+skinparam backgroundColor white
 skinparam shadowing false
 skinparam responseMessageBelowArrow true
 
@@ -60,3 +60,4 @@ else Sin relación laboral/postulación
 end
 
 @enduml
+

@@ -1,5 +1,5 @@
 @startuml Uniempleo_Diagrama_de_Estados
-!theme plain
+skinparam backgroundColor white
 skinparam shadowing false
 
 title Uniempleo – Diagrama de Estados (Entidades con Ciclo de Vida)
@@ -41,3 +41,4 @@ state "Ciclo de Vida: Usuario" as UserFlow {
 }
 
 @enduml
+

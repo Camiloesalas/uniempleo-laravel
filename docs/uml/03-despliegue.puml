@@ -1,5 +1,5 @@
 @startuml Uniempleo_Diagrama_de_Despliegue
-!theme plain
+skinparam backgroundColor white
 skinparam shadowing false
 
 title Uniempleo – Diagrama de Despliegue (Producción Vercel + Supabase)
@@ -52,3 +52,4 @@ SessPool --> PG
 Entrypoint --> SmtpSvc : SMTPS :465\n(App Password)
 
 @enduml
+

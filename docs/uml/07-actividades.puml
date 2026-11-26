@@ -1,5 +1,5 @@
 @startuml Uniempleo_Diagrama_de_Actividades
-!theme plain
+skinparam backgroundColor white
 skinparam shadowing false
 
 title Uniempleo – Diagrama de Actividades (Registro Multi-Rol y Descarga Segura de CV)
@@ -82,3 +82,4 @@ partition "Flujo B: Descarga Segura de CV (PerfilController::downloadCv)" {
 }
 
 @enduml
+

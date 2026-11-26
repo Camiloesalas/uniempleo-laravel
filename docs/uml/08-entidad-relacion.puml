@@ -1,5 +1,5 @@
 @startuml Uniempleo_Entidad_Relacion
-!theme plain
+skinparam backgroundColor white
 skinparam shadowing false
 skinparam linetype ortho
 
@@ -176,3 +176,4 @@ empresas ||--o{ vistas_empresa : "1:N (CASCADE)"
 vacantes ||--o{ postulaciones : "1:N (CASCADE)"
 
 @enduml
+

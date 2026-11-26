@@ -1,5 +1,5 @@
 @startuml Uniempleo_Diagrama_de_Componentes
-!theme plain
+skinparam backgroundColor white
 skinparam shadowing false
 skinparam componentStyle rectangle
 
@@ -89,3 +89,4 @@ PgConn --> DB : TLS (sslmode=require)
 Mailer --> SMTP : SMTPS (465)
 
 @enduml
+

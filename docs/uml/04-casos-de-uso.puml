@@ -1,5 +1,5 @@
 @startuml Uniempleo_Casos_de_Uso
-!theme plain
+skinparam backgroundColor white
 left to right direction
 skinparam shadowing false
 skinparam packageStyle rectangle
@@ -102,3 +102,4 @@ Adm --> UC_AdmUsers
 Adm --> UC_AdmVacs
 
 @enduml
+
