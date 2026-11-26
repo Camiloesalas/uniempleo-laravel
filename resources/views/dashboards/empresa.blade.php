@@ -7,6 +7,7 @@
   <title>Panel Empresa – Uniempleo</title>
   <link href="https://fonts.googleapis.com/css2?family=Sora:wght@300;400;600;700&family=Space+Mono:wght@400;700&display=swap" rel="stylesheet"/>
   <link rel="stylesheet" href="/CSS/css-empresa.css">
+  <link rel="stylesheet" href="/CSS/css-modals-pro.css">
 </head>
 <body>
 
@@ -314,53 +315,65 @@
   </div>
 </div>
 
-<!-- ══ MODAL CANDIDATO ══ -->
-<div class="modal-overlay" id="modal-candidato" style="display:none;">
-  <div class="modal-content candidato-modal">
-    <div class="modal-header">
-      <h3>Perfil del Candidato</h3>
-      <button class="modal-close" onclick="closeCandidateModal()">✕</button>
+<!-- ══ MODAL CANDIDATO (EJECUTIVO) ══ -->
+<div class="modal-overlay" id="modal-candidato" style="display:none;" onclick="if(event.target.id==='modal-candidato') closeCandidateModal()">
+  <div class="modal-content cand-modal-pro">
+    <div class="cand-modal-cover">
+      <button type="button" class="emp-cover-close" onclick="closeCandidateModal()" aria-label="Cerrar">✕</button>
     </div>
-    <div class="modal-body">
-      <div class="candidato-info">
-        <div class="candidato-avatar" id="candidato-avatar">👤</div>
-        <div class="candidato-basic">
-          <h4 id="candidato-nombre">Nombre del Candidato</h4>
-          <p id="candidato-email">email@ejemplo.com</p>
-          <p id="candidato-tipo">Estudiante</p>
+
+    <div class="cand-modal-body">
+      <div class="cand-hero-row">
+        <div class="cand-hero-avatar" id="candidato-avatar">US</div>
+        <div class="cand-hero-meta">
+          <div class="cand-hero-top">
+            <h4 id="candidato-nombre">Nombre del Candidato</h4>
+            <span class="cand-role-badge" id="candidato-tipo">Estudiante</span>
+          </div>
+          <p class="cand-hero-email" id="candidato-email">email@ejemplo.com</p>
+          <div class="cand-vacante-pill" id="candidato-vacante-badge" style="display:none;"></div>
         </div>
       </div>
 
-      <div class="afinidad-section">
-        <h5>Porcentaje de Afinidad</h5>
-        <div class="afinidad-bar">
-          <div class="afinidad-fill" id="afinidad-fill" style="width: 0%"></div>
-          <span class="afinidad-text" id="afinidad-text">0%</span>
+      <div class="cand-afinidad-card">
+        <div class="cand-afinidad-head">
+          <span class="cand-afinidad-title">Compatibilidad con la vacante</span>
+          <span class="cand-afinidad-score" id="afinidad-text">0%</span>
         </div>
-        <p class="afinidad-desc" id="afinidad-desc">Calculando afinidad...</p>
+        <div class="cand-afinidad-track">
+          <div class="cand-afinidad-fill" id="afinidad-fill" style="width: 0%"></div>
+        </div>
+        <p class="cand-afinidad-desc" id="afinidad-desc">Calculando afinidad...</p>
+        <div class="cand-factores-wrap" id="afinidad-factores"></div>
       </div>
 
-      <div class="candidato-detalles">
-        <div class="detalle-section">
-          <h5>Información Personal</h5>
-          <div class="detalle-grid" id="candidato-info-personal">
-            <!-- Información personal se carga dinámicamente -->
-          </div>
+      <div class="vac-section-block">
+        <div class="vac-section-title">Información Personal</div>
+        <div class="cand-info-grid" id="candidato-info-personal">
+          <!-- Información personal se carga dinámicamente -->
         </div>
+      </div>
 
-        <div class="detalle-section">
-          <h5>Información Académica</h5>
-          <div class="detalle-grid" id="candidato-info-academica">
-            <!-- Información académica se carga dinámicamente -->
-          </div>
+      <div class="vac-section-block">
+        <div class="vac-section-title">Información Académica</div>
+        <div class="cand-info-grid" id="candidato-info-academica">
+          <!-- Información académica se carga dinámicamente -->
         </div>
+      </div>
 
-        <div class="detalle-section" id="experiencia-section" style="display:none;">
-          <h5>Experiencia Profesional</h5>
-          <div id="candidato-experiencia">
-            <!-- Experiencia se carga dinámicamente -->
-          </div>
+      <div class="vac-section-block" id="experiencia-section" style="display:none;">
+        <div class="vac-section-title">Experiencia Profesional</div>
+        <div class="cand-exp-box" id="candidato-experiencia">
+          <!-- Experiencia se carga dinámicamente -->
         </div>
+      </div>
+
+      <div class="cand-modal-footer">
+        <div class="cand-footer-actions" id="candidato-footer-actions">
+          <span class="btn-cv-disabled" id="candidato-cv-wrap">Sin CV adjunto</span>
+          <button type="button" class="btn-msg-pro" id="candidato-msg-btn">Enviar mensaje</button>
+        </div>
+        <button type="button" class="btn-secondary" onclick="closeCandidateModal()">Cerrar</button>
       </div>
     </div>
   </div>

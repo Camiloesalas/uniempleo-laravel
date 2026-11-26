@@ -975,17 +975,36 @@ function renderCandidatos(vacantes, isSearchResult = false) {
 
   // Formato normal agrupado por vacantes
   vacantes.forEach((vacante, idx) => {
+    const descText = (vacante.descripcion || '').trim() || 'Sin descripción registrada para esta vacante.';
+    const isLongDesc = descText.length > 210 || descText.split('\n').length > 3;
+
     // Crear contenedor para la vacante
     const vacanteDiv = document.createElement('div');
     vacanteDiv.className = 'vacante-section';
     vacanteDiv.innerHTML = `
       <div class="vacante-header">
-        <h4>${escapeHtml(vacante.titulo)}</h4>
+        <div class="vacante-header-left">
+          <span class="vacante-header-tag">Vacante publicada</span>
+          <h4>${escapeHtml(vacante.titulo)}</h4>
+        </div>
         <span class="vacante-count">${vacante.candidatos.length} candidato${vacante.candidatos.length !== 1 ? 's' : ''}</span>
       </div>
-      <div class="vacante-description">${escapeHtml(vacante.descripcion || 'Sin descripción')}</div>
+      <div class="vacante-desc-box">
+        <div class="vacante-desc-label">Descripción de la vacante</div>
+        <p class="vacante-description${isLongDesc ? ' is-clamped' : ''}">${escapeHtml(descText)}</p>
+        ${isLongDesc ? '<button type="button" class="vacante-desc-toggle">Ver descripción completa ▾</button>' : ''}
+      </div>
       <div class="candidatos-por-vacante"></div>
     `;
+
+    const toggleBtn = vacanteDiv.querySelector('.vacante-desc-toggle');
+    const descEl = vacanteDiv.querySelector('.vacante-description');
+    if (toggleBtn && descEl) {
+      toggleBtn.addEventListener('click', () => {
+        const clamped = descEl.classList.toggle('is-clamped');
+        toggleBtn.textContent = clamped ? 'Ver descripción completa ▾' : 'Ocultar descripción ▴';
+      });
+    }
 
     const candidatosWrap = vacanteDiv.querySelector('.candidatos-por-vacante');
 
@@ -1003,18 +1022,18 @@ function renderCandidatos(vacantes, isSearchResult = false) {
 
       const statusValue = candidato.estado || 'enviada';
       const candidatoDiv = document.createElement('div');
-      candidatoDiv.className = 'cand-item';
+      candidatoDiv.className = 'cand-item cand-item-pro';
       candidatoDiv.style.cursor = 'pointer';
       candidatoDiv.onclick = () => viewCandidateProfile(candidato.user_id, vacante.id);
       candidatoDiv.innerHTML = `
         <div class="cand-avatar" style="background:${color}">${escapeHtml(iniciales)}</div>
         <div style="flex:1;min-width:0">
           <div class="cand-name">${escapeHtml(candidato.nombre || candidato.email.split('@')[0])}</div>
-          <div class="cand-role">${escapeHtml(candidato.email)} • Postulado: ${fecha}</div>
+          <div class="cand-role">${escapeHtml(candidato.email)} · Postulado el ${fecha}</div>
           ${candidato.mensaje_postulacion ? `<div class="cand-message">"${escapeHtml(candidato.mensaje_postulacion)}"</div>` : ''}
-          <div style="margin-top:10px;display:flex;align-items:center;gap:10px;flex-wrap:wrap">
+          <div class="cand-status-row">
             <span class="cand-status-pill ${getPostulacionStatusClass(statusValue)}">${getPostulacionStatusLabel(statusValue)}</span>
-            <select class="cand-status-select" style="font-size:12px;padding:6px;border:1px solid var(--border);border-radius:8px;" onclick="event.stopPropagation()" onchange="changePostulacionStatus(${candidato.postulacion_id}, this.value, this)">
+            <select class="cand-status-select" onclick="event.stopPropagation()" onchange="changePostulacionStatus(${candidato.postulacion_id}, this.value, this)">
               <option value="enviada" ${statusValue === 'enviada' ? 'selected' : ''}>Enviada</option>
               <option value="revision" ${statusValue === 'revision' ? 'selected' : ''}>En Revisión</option>
               <option value="aceptada" ${statusValue === 'aceptada' ? 'selected' : ''}>Aceptada</option>
@@ -1023,7 +1042,7 @@ function renderCandidatos(vacantes, isSearchResult = false) {
             </select>
           </div>
         </div>
-        <div style="display:flex;gap:8px;margin-top:12px">
+        <div class="cand-item-actions">
           <button class="btn-ver btn-ver-perfil" type="button">Ver perfil</button>
           <button class="btn-ver btn-mensajear" type="button">Mensajear</button>
         </div>
@@ -1282,75 +1301,88 @@ function viewCandidateProfile(userId, vacanteId) {
     const vacante = vacanteData.vacante;
 
     // Llenar información básica
-    const iniciales = (profile.nombre_completo || profile.email.split('@')[0]).split(' ').map(p => p[0]).join('').toUpperCase().slice(0,2);
+    const displayName = profile.nombre_completo || (profile.email ? profile.email.split('@')[0] : 'Candidato');
+    const iniciales = displayName.split(' ').filter(Boolean).map(p => p[0]).join('').toUpperCase().slice(0,2) || 'US';
     document.getElementById('candidato-avatar').textContent = iniciales;
-    document.getElementById('candidato-nombre').textContent = profile.nombre_completo || profile.email.split('@')[0];
-    document.getElementById('candidato-email').textContent = profile.email;
+    document.getElementById('candidato-nombre').textContent = displayName;
+    document.getElementById('candidato-email').textContent = profile.email || '—';
     document.getElementById('candidato-tipo').textContent = profile.tipo === 'estudiante' ? 'Estudiante' : 'Egresado';
+
+    const vacBadge = document.getElementById('candidato-vacante-badge');
+    if (vacBadge) {
+      if (vacante && vacante.titulo) {
+        vacBadge.textContent = 'Vacante: ' + vacante.titulo;
+        vacBadge.style.display = 'inline-flex';
+      } else {
+        vacBadge.style.display = 'none';
+      }
+    }
 
     // Calcular afinidad
     const afinidad = calcularAfinidad(profile, vacante);
     document.getElementById('afinidad-fill').style.width = afinidad.porcentaje + '%';
     document.getElementById('afinidad-text').textContent = afinidad.porcentaje + '%';
     document.getElementById('afinidad-desc').textContent = afinidad.descripcion;
+    const factoresEl = document.getElementById('afinidad-factores');
+    if (factoresEl) {
+      factoresEl.innerHTML = (afinidad.factores || [])
+        .map(f => `<span class="cand-factor-pill">${escapeHtml(f)}</span>`)
+        .join('');
+    }
 
     // Llenar información personal
     const infoPersonal = document.getElementById('candidato-info-personal');
     infoPersonal.innerHTML = `
-      <div class="detalle-item">
+      <div class="cand-info-card">
         <div class="detalle-label">Cédula</div>
         <div class="detalle-value">${escapeHtml(profile.cedula || '—')}</div>
       </div>
-      <div class="detalle-item">
+      <div class="cand-info-card">
         <div class="detalle-label">Teléfono</div>
         <div class="detalle-value">${escapeHtml(profile.telefono || '—')}</div>
       </div>
-      <div class="detalle-item">
+      <div class="cand-info-card">
         <div class="detalle-label">Ciudad</div>
         <div class="detalle-value">${escapeHtml(profile.ciudad || '—')}</div>
       </div>
-      ${profile.cv_path ? `<div class="detalle-item">
-        <div class="detalle-label">Hoja de Vida</div>
-        <div class="detalle-value"><a href="/api/cv/${encodeURIComponent(profile.id)}" target="_blank" rel="noopener noreferrer" style="color:var(--gold);font-weight:600;text-decoration:underline">Descargar CV (PDF)</a></div>
-      </div>` : ''}
     `;
 
     // Llenar información académica
     const infoAcademica = document.getElementById('candidato-info-academica');
     if (profile.tipo === 'estudiante') {
       infoAcademica.innerHTML = `
-        <div class="detalle-item">
+        <div class="cand-info-card">
           <div class="detalle-label">Código Estudiantil</div>
           <div class="detalle-value">${escapeHtml(profile.codigo || '—')}</div>
         </div>
-        <div class="detalle-item">
+        <div class="cand-info-card">
           <div class="detalle-label">Programa</div>
           <div class="detalle-value">${escapeHtml(profile.programa || '—')}</div>
         </div>
-        <div class="detalle-item">
+        <div class="cand-info-card">
           <div class="detalle-label">Semestre</div>
           <div class="detalle-value">${escapeHtml(profile.semestre || '—')}</div>
         </div>
-        <div class="detalle-item">
+        <div class="cand-info-card">
           <div class="detalle-label">Promedio</div>
           <div class="detalle-value">${escapeHtml(profile.promedio || '—')}</div>
         </div>
-        <div class="detalle-item">
+        <div class="cand-info-card">
           <div class="detalle-label">Apto para Prácticas</div>
           <div class="detalle-value">${profile.apto_practicas ? 'Sí' : 'No'}</div>
         </div>
       `;
     } else {
       infoAcademica.innerHTML = `
-        <div class="detalle-item">
+        <div class="cand-info-card">
           <div class="detalle-label">Código</div>
           <div class="detalle-value">${escapeHtml(profile.codigo || '—')}</div>
         </div>
-        <div class="detalle-item">
+        <div class="cand-info-card">
           <div class="detalle-label">Programa</div>
           <div class="detalle-value">${escapeHtml(profile.programa || '—')}</div>
         </div>
-        <div class="detalle-item">
+        <div class="cand-info-card">
           <div class="detalle-label">Título Obtenido</div>
           <div class="detalle-value">${escapeHtml(profile.titulo || '—')}</div>
         </div>
@@ -1365,6 +1397,22 @@ function viewCandidateProfile(userId, vacanteId) {
       experienciaSection.style.display = 'block';
     } else {
       experienciaSection.style.display = 'none';
+    }
+
+    // Botones de acción en el pie del modal (CV + Mensajear)
+    const footerActions = document.getElementById('candidato-footer-actions');
+    if (footerActions) {
+      const cvHtml = profile.cv_path
+        ? `<a href="/api/cv/${encodeURIComponent(profile.id)}" target="_blank" rel="noopener noreferrer" class="btn-cv-pro">📄 Descargar CV (PDF)</a>`
+        : `<span class="btn-cv-disabled">Sin CV adjunto</span>`;
+      footerActions.innerHTML = `${cvHtml}<button type="button" class="btn-msg-pro" id="candidato-msg-btn">💬 Enviar mensaje</button>`;
+      const msgBtn = document.getElementById('candidato-msg-btn');
+      if (msgBtn) {
+        msgBtn.addEventListener('click', () => {
+          closeCandidateModal();
+          openCandidateChat(profile.id, displayName, vacante ? vacante.id : vacanteId, vacante ? (vacante.titulo || '') : '');
+        });
+      }
     }
 
     // Mostrar modal
@@ -1502,8 +1550,16 @@ function calcularAfinidad(profile, vacante) {
 }
 
 function closeCandidateModal() {
-  document.getElementById('modal-candidato').style.display = 'none';
+  const modal = document.getElementById('modal-candidato');
+  if (modal) modal.style.display = 'none';
 }
+
+document.addEventListener('keydown', (e) => {
+  if (e.key === 'Escape') {
+    const modal = document.getElementById('modal-candidato');
+    if (modal && modal.style.display === 'flex') closeCandidateModal();
+  }
+});
 let lastCompanyChatSig = '';
 function reloadChatMessages(){
   if (!currentChatUserId) {
