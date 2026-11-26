@@ -858,10 +858,19 @@ function loadCompanyChats(autoSelect = true){
 }
 
 // Cargar candidatos que se han postulado a las vacantes de la empresa
-// Variables globales para búsqueda de candidatos
+// Variables globales para búsqueda y filtros de candidatos
 let candidatosOriginales = [];
+let currentCandidatoStatusFilter = 'todos';
 
-// Función para buscar candidatos
+function setCandidatoStatusFilter(status, btn) {
+  currentCandidatoStatusFilter = status || 'todos';
+  document.querySelectorAll('#cand-status-filters .ue-filter-chip').forEach(b => b.classList.remove('active'));
+  if (btn) btn.classList.add('active');
+  const query = (document.getElementById('empresa-search-input')?.value || '').trim();
+  searchCandidatos(query);
+}
+
+// Función para buscar y filtrar candidatos
 function searchCandidatos(query) {
   const container = document.getElementById('candidatos-list');
   if (!container) {
@@ -869,17 +878,22 @@ function searchCandidatos(query) {
     return;
   }
 
-  if (!query.trim()) {
-    // Si no hay query, mostrar todos los candidatos en formato normal
+  const q = String(query || '').trim().toLowerCase();
+  const statusFilter = currentCandidatoStatusFilter || 'todos';
+
+  if (!q && statusFilter === 'todos') {
     renderCandidatos(candidatosOriginales, false);
     return;
   }
 
-  // Filtrar candidatos
+  // Filtrar candidatos por texto y/o estado
   const filteredVacantes = candidatosOriginales.map(vacante => {
     const filteredCandidatos = vacante.candidatos.filter(candidato => {
+      const est = String(candidato.estado || 'enviada').toLowerCase();
+      if (statusFilter !== 'todos' && est !== statusFilter) return false;
+      if (!q) return true;
       const searchText = `${candidato.nombre || ''} ${candidato.email || ''} ${vacante.titulo || ''} ${vacante.descripcion || ''}`.toLowerCase();
-      return searchText.includes(query.toLowerCase());
+      return searchText.includes(q);
     });
 
     if (filteredCandidatos.length > 0) {
@@ -891,7 +905,7 @@ function searchCandidatos(query) {
     return null;
   }).filter(vacante => vacante !== null);
 
-  renderCandidatos(filteredVacantes, true); // true indica que es resultado de búsqueda
+  renderCandidatos(filteredVacantes, Boolean(q));
 }
 
 // Función para renderizar candidatos (extraída de loadCandidatos)
@@ -904,10 +918,17 @@ function renderCandidatos(vacantes, isSearchResult = false) {
 
   container.innerHTML = '';
   if (vacantes.length === 0) {
-    container.innerHTML = `<div style="text-align:center;color:var(--muted);padding:40px;font-size:14px">
-      <div>No se encontraron candidatos que coincidan con la búsqueda.</div>
-      <button onclick="document.getElementById('empresa-search-input').value=''; searchCandidatos('')" style="margin-top:20px;padding:8px 16px;background:var(--gold);color:var(--dark);border:none;border-radius:8px;cursor:pointer;font-size:12px;font-weight:600">Mostrar todos</button>
-    </div>`;
+    const hasFilters = Boolean((document.getElementById('empresa-search-input')?.value || '').trim()) || currentCandidatoStatusFilter !== 'todos';
+    const resetHtml = hasFilters
+      ? '<button type="button" class="btn-secondary" style="margin-top:6px" onclick="document.getElementById(\'empresa-search-input\').value=\'\'; const first=document.querySelector(\'#cand-status-filters .ue-filter-chip\'); setCandidatoStatusFilter(\'todos\', first);">Mostrar todos los candidatos</button>'
+      : '';
+    container.innerHTML = typeof uniempleoEmptyState === 'function'
+      ? uniempleoEmptyState(
+          hasFilters ? 'Sin candidatos para este filtro' : 'Aún no tienes candidatos postulados',
+          hasFilters ? 'Intenta con otro estado o limpia la búsqueda actual.' : 'Cuando los estudiantes y egresados se postulen a tus vacantes aparecerán aquí.',
+          resetHtml
+        )
+      : '<div style="text-align:center;color:var(--muted);padding:40px;font-size:14px">No se encontraron candidatos.</div>';
     return;
   }
 
@@ -1099,6 +1120,10 @@ function renderCandidatosSearchResults(vacantes) {
 }
 
 function loadCandidatos(){
+  const container = document.getElementById('candidatos-list');
+  if (container && typeof uniempleoSkeletonList === 'function') {
+    container.innerHTML = uniempleoSkeletonList(3);
+  }
   fetch('../PHP/get_candidatos.php', { credentials: 'same-origin' })
     .then(r => r.json())
     .then(data => {
@@ -1108,10 +1133,11 @@ function loadCandidatos(){
       }
       const vacantes = data.vacantes || [];
 
-      // Guardar datos originales para búsqueda
+      // Guardar datos originales para búsqueda y filtros
       candidatosOriginales = vacantes;
 
-      renderCandidatos(vacantes, false);
+      const q = (document.getElementById('empresa-search-input')?.value || '').trim();
+      searchCandidatos(q);
     })
     .catch(err => {
       console.error('[loadCandidatos] Fetch error:', err);

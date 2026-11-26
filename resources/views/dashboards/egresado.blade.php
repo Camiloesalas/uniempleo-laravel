@@ -237,6 +237,15 @@
     <div class="page" id="page-vacantes">
       <div class="card">
         <div class="card-header"><h3>Vacantes publicadas</h3></div>
+        <div class="ue-filter-bar" id="egresado-vacante-filters">
+          <button type="button" class="ue-filter-chip active" onclick="setEgresadoFilter(this)">Todas</button>
+          <button type="button" class="ue-filter-chip" onclick="setEgresadoFilter(this)">Tiempo completo</button>
+          <button type="button" class="ue-filter-chip" onclick="setEgresadoFilter(this)">Medio tiempo</button>
+          <button type="button" class="ue-filter-chip" onclick="setEgresadoFilter(this)">Remoto</button>
+          <button type="button" class="ue-filter-chip" onclick="setEgresadoFilter(this)">Híbrido</button>
+          <button type="button" class="ue-filter-chip" onclick="setEgresadoFilter(this)">Presencial</button>
+          <button type="button" class="ue-filter-chip" onclick="setEgresadoFilter(this)">Término indefinido</button>
+        </div>
         <div class="card-body" id="page-vacantes-body">
           <!-- Las vacantes publicadas se cargarán aquí dinámicamente -->
         </div>

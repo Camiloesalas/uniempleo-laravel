@@ -698,46 +698,81 @@ document.addEventListener('DOMContentLoaded', () => {
 });
 
 // Cargar y renderizar vacantes públicas para egresado
+let allEgresadoVacantesCache = [];
+let currentEgresadoFilter = 'todas';
+
+function setEgresadoFilter(btn) {
+  document.querySelectorAll('#egresado-vacante-filters .ue-filter-chip').forEach(b => b.classList.remove('active'));
+  if (btn) btn.classList.add('active');
+  currentEgresadoFilter = (btn?.textContent || 'todas').trim().toLowerCase().normalize('NFD').replace(/[\u0300-\u036f]/g, '');
+  renderEgresadoVacantesList(allEgresadoVacantesCache);
+}
+
+function renderEgresadoVacantesList(rawList) {
+  const container = document.getElementById('page-vacantes-body') || document.getElementById('page-oportunidades-body') || document.getElementById('page-vacantes-list');
+  if (!container) return;
+
+  const list = (rawList || []).filter(v => {
+    if (!currentEgresadoFilter || currentEgresadoFilter === 'todas') return true;
+    const text = `${v.tipo || ''} ${v.modalidad || ''} ${v.jornada || ''}`.toLowerCase().normalize('NFD').replace(/[\u0300-\u036f]/g, '');
+    return text.includes(currentEgresadoFilter);
+  });
+
+  container.innerHTML = '';
+  if (list.length === 0) {
+    const resetBtn = currentEgresadoFilter !== 'todas'
+      ? '<button type="button" class="btn-secondary" style="margin-top:6px" onclick="const first=document.querySelector(\'#egresado-vacante-filters .ue-filter-chip\'); if(first) setEgresadoFilter(first);">Ver todas las vacantes</button>'
+      : '';
+    container.innerHTML = typeof uniempleoEmptyState === 'function'
+      ? uniempleoEmptyState('No hay vacantes para este filtro', 'Prueba seleccionando otra modalidad o vuelve más tarde para ver nuevas ofertas.', resetBtn)
+      : '<div style="text-align:center;color:var(--muted);padding:32px;font-size:14px">No hay vacantes disponibles.</div>';
+    return;
+  }
+
+  list.forEach(v => {
+    const card = document.createElement('div'); card.className = 'opp-card';
+    card.setAttribute('data-vacante-id', v.id);
+    card.addEventListener('click', () => { if (typeof abrirModal === 'function') abrirModal(v.titulo, getEmpresaNombre(v) + ' · ' + (v.tipo||''), v.id); });
+
+    const inner = document.createElement('div'); inner.style.display = 'flex'; inner.style.alignItems = 'flex-start'; inner.style.gap = '14px';
+    const logo = document.createElement('div'); logo.className = 'opp-logo'; logo.textContent = (getEmpresaNombre(v).charAt(0).toUpperCase() || 'E');
+    const mid = document.createElement('div'); mid.style.flex = '1';
+    const title = document.createElement('div'); title.className = 'opp-title'; title.textContent = v.titulo || '';
+    const comp = document.createElement('div'); comp.className = 'opp-company'; comp.textContent = getEmpresaNombre(v) + (v.ciudad ? ' · ' + v.ciudad : '');
+    const tags = document.createElement('div'); tags.className = 'opp-tags';
+    if (v.tipo) { const s = document.createElement('span'); s.className = 'tag'; s.textContent = v.tipo; tags.appendChild(s); }
+    if (v.modalidad) { const s = document.createElement('span'); s.className = 'tag blue'; s.textContent = v.modalidad; tags.appendChild(s); }
+    if (v.habilidades) { const s = document.createElement('span'); s.className = 'tag gold'; s.textContent = v.habilidades; tags.appendChild(s); }
+    mid.appendChild(title); mid.appendChild(comp); mid.appendChild(tags);
+
+    const right = document.createElement('div'); right.className = 'opp-right';
+    if (v.salario) { const sal = document.createElement('div'); sal.className = 'opp-salary'; sal.textContent = v.salario; right.appendChild(sal); }
+    const btn = document.createElement('button'); btn.className = 'btn-postular'; btn.textContent = 'Postular';
+    btn.addEventListener('click', (e) => { e.stopPropagation(); if (typeof abrirModal === 'function') abrirModal(v.titulo, getEmpresaNombre(v) + ' · ' + (v.tipo||''), v.id); });
+    right.appendChild(btn);
+
+    const btnVisit = document.createElement('button'); btnVisit.className = 'btn-secondary btn-visitar'; btnVisit.textContent = 'Visitar empresa';
+    btnVisit.addEventListener('click', (e) => { e.stopPropagation(); if (v.empresa_id) abrirEmpresaPanel(v.empresa_id); });
+    right.appendChild(btnVisit);
+
+    inner.appendChild(logo); inner.appendChild(mid); inner.appendChild(right);
+    card.appendChild(inner);
+    container.appendChild(card);
+  });
+}
+
 function loadPublicVacantes(){
+  const container = document.getElementById('page-vacantes-body') || document.getElementById('page-oportunidades-body') || document.getElementById('page-vacantes-list');
+  if (container && typeof uniempleoSkeletonList === 'function') {
+    container.innerHTML = uniempleoSkeletonList(3);
+  }
   fetch('../PHP/public_vacantes.php', { credentials: 'same-origin' })
     .then(r => r.json())
     .then(data => {
       if (!data.ok) return;
-      const list = data.vacantes || [];
-      const container = document.getElementById('page-vacantes-body') || document.getElementById('page-oportunidades-body') || document.getElementById('page-vacantes-list');
-      // actualizar badge de oportunidades
-      const navOpp = document.getElementById('nav-badge-oportunidades'); if (navOpp) navOpp.textContent = list.length;
-      if (!container) return;
-      container.innerHTML = '';
-      list.forEach(v => {
-        const card = document.createElement('div'); card.className = 'opp-card';
-        card.setAttribute('data-vacante-id', v.id);
-        card.addEventListener('click', () => { if (typeof abrirModal === 'function') abrirModal(v.titulo, getEmpresaNombre(v) + ' · ' + (v.tipo||''), v.id); });
-
-        const inner = document.createElement('div'); inner.style.display = 'flex'; inner.style.alignItems = 'flex-start'; inner.style.gap = '14px';
-        const logo = document.createElement('div'); logo.className = 'opp-logo'; logo.textContent = (getEmpresaNombre(v).charAt(0).toUpperCase() || '🏢');
-        const mid = document.createElement('div'); mid.style.flex = '1';
-        const title = document.createElement('div'); title.className = 'opp-title'; title.textContent = v.titulo || '';
-        const comp = document.createElement('div'); comp.className = 'opp-company'; comp.textContent = getEmpresaNombre(v) + (v.ciudad ? ' · ' + v.ciudad : '');
-        const tags = document.createElement('div'); tags.className = 'opp-tags';
-        if (v.tipo) { const s = document.createElement('span'); s.className = 'tag'; s.textContent = v.tipo; tags.appendChild(s); }
-        if (v.habilidades) { const s = document.createElement('span'); s.className = 'tag gold'; s.textContent = v.habilidades; tags.appendChild(s); }
-        mid.appendChild(title); mid.appendChild(comp); mid.appendChild(tags);
-
-        const right = document.createElement('div'); right.className = 'opp-right';
-        if (v.salario) { const sal = document.createElement('div'); sal.className = 'opp-salary'; sal.textContent = v.salario; right.appendChild(sal); }
-        const btn = document.createElement('button'); btn.className = 'btn-postular'; btn.textContent = 'Postular';
-        btn.addEventListener('click', (e) => { e.stopPropagation(); if (typeof abrirModal === 'function') abrirModal(v.titulo, getEmpresaNombre(v) + ' · ' + (v.tipo||''), v.id); });
-        right.appendChild(btn);
-
-        const btnVisit = document.createElement('button'); btnVisit.className = 'btn-secondary btn-visitar'; btnVisit.textContent = 'Visitar empresa';
-        btnVisit.addEventListener('click', (e) => { e.stopPropagation(); if (v.empresa_id) abrirEmpresaPanel(v.empresa_id); });
-        right.appendChild(btnVisit);
-
-        inner.appendChild(logo); inner.appendChild(mid); inner.appendChild(right);
-        card.appendChild(inner);
-        container.appendChild(card);
-      });
+      allEgresadoVacantesCache = data.vacantes || [];
+      const navOpp = document.getElementById('nav-badge-oportunidades'); if (navOpp) navOpp.textContent = allEgresadoVacantesCache.length;
+      renderEgresadoVacantesList(allEgresadoVacantesCache);
     })
     .catch(() => {});
 }

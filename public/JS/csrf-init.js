@@ -382,5 +382,26 @@
       });
     });
   };
+
+  window.uniempleoSkeletonList = function (count) {
+    var n = Math.max(1, Number(count) || 3);
+    var html = '<div class="ue-skeleton-list" aria-busy="true">';
+    for (var i = 0; i < n; i++) {
+      html += '<div class="ue-skeleton-card"><div class="ue-skeleton-avatar"></div><div class="ue-skeleton-lines"><div class="ue-skeleton-line w-60"></div><div class="ue-skeleton-line w-80"></div><div class="ue-skeleton-line w-40"></div></div></div>';
+    }
+    html += '</div>';
+    return html;
+  };
+
+  window.uniempleoEmptyState = function (title, subtitle, actionHtml) {
+    var safeTitle = String(title || 'Sin resultados').replace(/&/g,'&amp;').replace(/</g,'&lt;').replace(/>/g,'&gt;');
+    var safeSub = String(subtitle || '').replace(/&/g,'&amp;').replace(/</g,'&lt;').replace(/>/g,'&gt;');
+    return '<div class="ue-empty-state">' +
+      '<div class="ue-empty-icon"><svg viewBox="0 0 24 24"><circle cx="11" cy="11" r="8"/><line x1="21" y1="21" x2="16.65" y2="16.65"/></svg></div>' +
+      '<div class="ue-empty-title">' + safeTitle + '</div>' +
+      (safeSub ? '<div class="ue-empty-sub">' + safeSub + '</div>' : '') +
+      (actionHtml || '') +
+      '</div>';
+  };
 })();
 

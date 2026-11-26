@@ -571,7 +571,12 @@ function renderPublicVacantesList(rawList) {
 
   container.innerHTML = '';
   if (list.length === 0) {
-    container.innerHTML = '<div style="text-align:center;color:var(--muted);padding:32px;font-size:14px">No hay oportunidades para este filtro.</div>';
+    const resetBtn = currentVacanteFilter !== 'todas'
+      ? '<button type="button" class="btn-secondary" style="margin-top:6px" onclick="const first=document.querySelector(\'.filter-btn\'); if(first) setFilter(first);">Ver todas las oportunidades</button>'
+      : '';
+    container.innerHTML = typeof uniempleoEmptyState === 'function'
+      ? uniempleoEmptyState('No hay oportunidades para este filtro', 'Prueba con otra categoría o vuelve pronto para ver nuevas vacantes.', resetBtn)
+      : '<div style="text-align:center;color:var(--muted);padding:32px;font-size:14px">No hay oportunidades para este filtro.</div>';
     return;
   }
 
@@ -606,6 +611,10 @@ function renderPublicVacantesList(rawList) {
 }
 
 function loadPublicVacantes(){
+  const container = document.getElementById('page-oportunidades-body');
+  if (container && typeof uniempleoSkeletonList === 'function') {
+    container.innerHTML = uniempleoSkeletonList(3);
+  }
   fetch('../PHP/public_vacantes.php', { credentials: 'same-origin' })
     .then(r => r.json())
     .then(data => {

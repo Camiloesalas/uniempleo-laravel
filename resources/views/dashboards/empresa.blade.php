@@ -106,23 +106,25 @@
     <!-- ══ DASHBOARD ══ -->
     <div class="page active" id="page-dashboard">
       <div class="stats-row">
-        <div class="stat-card"><div class="stat-icon gold"><svg fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round" width="20" height="20" viewBox="0 0 24 24"><rect x="2" y="7" width="20" height="14" rx="2"/><path d="M16 3v4M8 3v4M2 11h20"/></svg></div><div><div class="stat-num" id="stat-vacantes">0</div><div class="stat-delta up" id="stat-vacantes-delta">↑ 0</div><div class="stat-label">Vacantes activas</div></div></div>
-          <div class="stat-card"><div class="stat-icon green"><svg fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round" width="20" height="20" viewBox="0 0 24 24"><path d="M17 21v-2a4 4 0 0 0-4-4H5a4 4 0 0 0-4 4v2"/><circle cx="9" cy="7" r="4"/><path d="M23 21v-2a4 4 0 0 0-3-3.87"/><path d="M16 3.13a4 4 0 0 1 0 7.75"/></svg></div><div><div class="stat-num" id="stat-candidatos">0</div><div class="stat-delta up" id="stat-candidatos-delta">↑ 0</div><div class="stat-label">Candidatos</div></div></div>
-          <div class="stat-card"><div class="stat-icon blue"><svg fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round" width="20" height="20" viewBox="0 0 24 24"><path d="M1 12s4-8 11-8 11 8 11 8-4 8-11 8-11-8-11-8z"/><circle cx="12" cy="12" r="3"/></svg></div><div><div class="stat-num" id="stat-vistas">0</div><div class="stat-delta up" id="stat-vistas-delta">↑ 0</div><div class="stat-label">Vistas a vacantes</div></div></div>
+        <div class="stat-card"><div class="stat-icon gold"><svg fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round" width="20" height="20" viewBox="0 0 24 24"><rect x="2" y="7" width="20" height="14" rx="2"/><path d="M16 3v4M8 3v4M2 11h20"/></svg></div><div><div class="stat-num" id="stat-vacantes">0</div><div class="stat-label">Vacantes activas</div></div></div>
+          <div class="stat-card"><div class="stat-icon green"><svg fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round" width="20" height="20" viewBox="0 0 24 24"><path d="M17 21v-2a4 4 0 0 0-4-4H5a4 4 0 0 0-4 4v2"/><circle cx="9" cy="7" r="4"/><path d="M23 21v-2a4 4 0 0 0-3-3.87"/><path d="M16 3.13a4 4 0 0 1 0 7.75"/></svg></div><div><div class="stat-num" id="stat-candidatos">0</div><div class="stat-label">Candidatos</div></div></div>
+          <div class="stat-card"><div class="stat-icon blue"><svg fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round" width="20" height="20" viewBox="0 0 24 24"><path d="M1 12s4-8 11-8 11 8 11 8-4 8-11 8-11-8-11-8z"/><circle cx="12" cy="12" r="3"/></svg></div><div><div class="stat-num" id="stat-vistas">0</div><div class="stat-label">Vistas a vacantes</div></div></div>
 
-          <div class="stat-card"><div class="stat-icon orange"><svg fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round" width="20" height="20" viewBox="0 0 24 24"><rect x="3" y="4" width="18" height="18" rx="2"/><line x1="16" y1="2" x2="16" y2="6"/><line x1="8" y1="2" x2="8" y2="6"/><line x1="3" y1="10" x2="21" y2="10"/></svg></div><div><div class="stat-num" id="stat-entrevistas">0</div><div class="stat-delta down" id="stat-entrevistas-delta">↓ 0</div><div class="stat-label">Entrevistas prog.</div></div></div>
+          <div class="stat-card"><div class="stat-icon orange"><svg fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round" width="20" height="20" viewBox="0 0 24 24"><rect x="3" y="4" width="18" height="18" rx="2"/><line x1="16" y1="2" x2="16" y2="6"/><line x1="8" y1="2" x2="8" y2="6"/><line x1="3" y1="10" x2="21" y2="10"/></svg></div><div><div class="stat-num" id="stat-entrevistas">0</div><div class="stat-label">Entrevistas prog.</div></div></div>
       </div>
 
       <div class="two-col">
         <div class="card">
           <div class="card-header"><h3>Vacantes publicadas</h3><span class="link" onclick="showPage('vacantes',null)">Ver todas →</span></div>
           <div class="card-body">
+            <div class="ue-table-scroll">
             <table class="vac-table">
               <thead><tr><th>Cargo</th><th>Modalidad</th><th>Estado</th><th>Candidatos</th><th>Vistas</th><th>Publicada</th><th>Acciones</th></tr></thead>
               <tbody id="dashboard-vacantes-tbody">
                 <!-- Vacantes cargadas dinámicamente -->
               </tbody>
             </table>
+            </div>
           </div>
         </div>
 
@@ -203,12 +205,14 @@
       <div class="card">
         <div class="card-header"><h3>Todas mis vacantes</h3><button class="btn-primary" style="font-size:12px;padding:7px 16px" onclick="showPage('publicar',null)">+ Nueva vacante</button></div>
         <div class="card-body">
+          <div class="ue-table-scroll">
           <table class="vac-table">
             <thead><tr><th>Cargo</th><th>Modalidad</th><th>Estado</th><th>Candidatos</th><th>Vistas</th><th>Publicada</th><th>Acciones</th></tr></thead>
             <tbody id="vacantes-tbody">
               <!-- Vacantes serán cargadas dinámicamente -->
             </tbody>
           </table>
+          </div>
         </div>
       </div>
     </div>
@@ -217,6 +221,14 @@
     <div class="page" id="page-candidatos">
       <div class="card">
         <div class="card-header"><h3>Candidatos postulados</h3></div>
+        <div class="ue-filter-bar" id="cand-status-filters">
+          <button type="button" class="ue-filter-chip active" onclick="setCandidatoStatusFilter('todos', this)">Todos</button>
+          <button type="button" class="ue-filter-chip" onclick="setCandidatoStatusFilter('enviada', this)">Enviada</button>
+          <button type="button" class="ue-filter-chip" onclick="setCandidatoStatusFilter('revision', this)">En Revisión</button>
+          <button type="button" class="ue-filter-chip" onclick="setCandidatoStatusFilter('entrevista', this)">Entrevista</button>
+          <button type="button" class="ue-filter-chip" onclick="setCandidatoStatusFilter('aceptada', this)">Aceptada</button>
+          <button type="button" class="ue-filter-chip" onclick="setCandidatoStatusFilter('rechazada', this)">Rechazada</button>
+        </div>
         <div class="card-body" id="candidatos-list">
           <!-- Los candidatos se cargarán dinámicamente aquí -->
         </div>
