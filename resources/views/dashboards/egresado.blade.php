@@ -145,24 +145,7 @@
             <span onclick="showPage('vacantes',null)">Ver todas →</span>
           </div>
           <div class="card-body" id="dashboard-vacantes">
-           
-            
-            <div class="vacante-item" style="display: none;">
-              <div class="vac-logo">🔧</div>
-              <div class="vac-info">
-                <div class="vac-title">Soporte TI</div>
-                <div class="vac-company">Claro Colombia · Cartagena</div>
-                <div class="vac-tags">
-                  <span class="tag green">Medio tiempo</span>
-                  <span class="tag gold">Redes · Hardware</span>
-                  <span class="tag blue">Presencial</span>
-                </div>
-              </div>
-              <div style="display:flex;flex-direction:column;align-items:flex-end;gap:8px">
-                <div class="vac-salary">$1.8M/mes</div>
-                <button class="btn-postular">Postular</button>
-              </div>
-            </div>
+            <!-- Vacantes recomendadas cargadas dinámicamente -->
           </div>
         </div>
 

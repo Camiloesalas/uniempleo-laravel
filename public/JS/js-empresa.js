@@ -37,7 +37,6 @@ function formatAlertTime(dateString) {
 let currentChatUserId = null;
 let currentVacanteId = null;
 let currentVacanteTitulo = null;
-let companyChatPollingInterval = null;
 
 // Función para mostrar/ocultar páginas (movida fuera del bloque)
 function showPage(name, el, keepEditState = false) {
@@ -130,12 +129,6 @@ function toggleSidebar(force) {
     rm.addEventListener('click', () => tag.remove());
     tag.appendChild(rm);
     wrap.insertBefore(tag, inp); inp.value = ''; e.preventDefault();
-  }
-  function selectChat(initials, name, el) {
-    document.querySelectorAll('.msg-item').forEach(m => m.classList.remove('active'));
-    el.classList.add('active');
-    document.getElementById('chat-av').textContent = initials;
-    document.getElementById('chat-name').textContent = name;
   }
   function sendMsg(e) { if (e.key === 'Enter') sendMsgBtn(); }
   function sendMsgBtn() {
@@ -262,40 +255,6 @@ function loadDashboardCompanyVacantes(){
             <td><div style="display:flex;gap:6px"><div class="btn-icon" onclick="toggleVacanteStatus(${v.id})" title="${toggleTitle}">${toggleSvg}</div><div class="btn-icon" onclick="editVacante(${v.id})" title="Editar"><svg viewBox="0 0 24 24"><path d="M11 4H4a2 2 0 0 0-2 2v14a2 2 0 0 0 2 2h14a2 2 0 0 0 2-2v-7"/><path d="M18.5 2.5a2.121 2.121 0 0 1 3 3L12 15l-4 1 1-4z"/></svg></div><div class="btn-icon" onclick="deleteVacante(${v.id})" title="Eliminar"><svg viewBox="0 0 24 24"><polyline points="3 6 5 6 21 6"/><path d="M19 6l-1 14H6L5 6"/></svg></div></div></td>
           </tr>`;
       }).join('');
-    })
-    .catch(() => {});
-}
-
-// Cargar alertas recientes para el dashboard
-function loadDashboardCompanyAlerts(){
-  fetch('../PHP/get_alertas.php', { credentials: 'same-origin' })
-    .then(r => r.json())
-    .then(data => {
-      if (!data.ok) return;
-      const alerts = (data.alerts || []).slice(0,3);
-      const container = document.getElementById('dashboard-alertas');
-      if (!container) return;
-      container.innerHTML = '';
-      if (alerts.length === 0) {
-        container.innerHTML = '<div style="padding:10px;text-align:center;color:var(--muted);font-size:12px">No tienes alertas nuevas.</div>';
-        return;
-      }
-      alerts.forEach(alert => {
-        const type = String(alert.tipo || '').toLowerCase();
-        let colorClass = 'gold';
-        if (type === 'success') colorClass = 'green';
-        else if (type === 'error') colorClass = 'error';
-        else if (type === 'info') colorClass = 'blue';
-        container.insertAdjacentHTML('beforeend', `
-          <div class="alerta-item">
-            <div class="alerta-dot ${colorClass}"></div>
-            <div>
-              <div style="font-size:12px">${escapeHtml(alert.mensaje)}</div>
-              <div style="font-size:10px;color:var(--muted);margin-top:2px">${escapeHtml(formatAlertTime(alert.created_at))}</div>
-            </div>
-          </div>
-        `);
-      });
     })
     .catch(() => {});
 }
@@ -675,7 +634,7 @@ function saveVacanteDraft() {
   };
   try {
     localStorage.setItem('uniempleo_vacante_draft', JSON.stringify(draft));
-    uniempleoToast('✅ Borrador guardado. Se cargará automáticamente cuando vuelvas a Nueva vacante.');
+    uniempleoToast('Borrador guardado. Se cargará automáticamente cuando vuelvas a Nueva vacante.', 'success');
   } catch {
     uniempleoToast('No se pudo guardar el borrador en este navegador.');
   }
@@ -758,7 +717,7 @@ function submitVacante() {
     .then(r => r.json())
     .then(data => {
       if (data.ok) {
-        uniempleoToast(isEditing ? '✅ Vacante actualizada' : '✅ Vacante publicada');
+        uniempleoToast(isEditing ? 'Vacante actualizada' : 'Vacante publicada', 'success');
         
         if (!isEditing) {
           try { localStorage.removeItem('uniempleo_vacante_draft'); } catch {}
@@ -1382,18 +1341,24 @@ function viewCandidateProfile(userId, vacanteId) {
   });
 }
 
+const AFINIDAD_WEIGHTS = {
+  programa: 30,
+  experiencia: 25,
+  habilidades: 25,
+  ubicacion: 10,
+  modalidad: 10
+};
+
 function calcularAfinidad(profile, vacante) {
   let puntuacion = 0;
-  let totalPosible = 0;
+  const totalPosible = AFINIDAD_WEIGHTS.programa + AFINIDAD_WEIGHTS.experiencia + AFINIDAD_WEIGHTS.habilidades + AFINIDAD_WEIGHTS.ubicacion + AFINIDAD_WEIGHTS.modalidad;
   let factores = [];
 
-  // 1. Coincidencia de programa/carrera (30 puntos)
-  totalPosible += 30;
   if (profile.programa && vacante.titulo) {
     const programaLower = profile.programa.toLowerCase();
     const tituloLower = vacante.titulo.toLowerCase();
     if (tituloLower.includes(programaLower) || programaLower.includes(tituloLower.split(' ')[0])) {
-      puntuacion += 30;
+      puntuacion += AFINIDAD_WEIGHTS.programa;
       factores.push('Programa coincide perfectamente');
     } else if (programaLower.includes('sistemas') && tituloLower.includes('sistemas')) {
       puntuacion += 25;
@@ -1406,17 +1371,15 @@ function calcularAfinidad(profile, vacante) {
     }
   }
 
-  // 2. Experiencia requerida vs experiencia del candidato (25 puntos)
-  totalPosible += 25;
   if (vacante.experiencia && profile.experiencia) {
     const expRequerida = vacante.experiencia.toLowerCase();
     const expCandidato = profile.experiencia.toLowerCase();
 
     if (expRequerida.includes('junior') && (expCandidato.includes('poca') || expCandidato.includes('ninguna') || profile.tipo === 'estudiante')) {
-      puntuacion += 25;
+      puntuacion += AFINIDAD_WEIGHTS.experiencia;
       factores.push('Experiencia adecuada para el nivel requerido');
     } else if (expRequerida.includes('senior') && expCandidato.includes('extensa')) {
-      puntuacion += 25;
+      puntuacion += AFINIDAD_WEIGHTS.experiencia;
       factores.push('Experiencia senior coincide');
     } else if (expRequerida.includes('mid') && (expCandidato.includes('media') || expCandidato.includes('2-5'))) {
       puntuacion += 20;
@@ -1430,10 +1393,8 @@ function calcularAfinidad(profile, vacante) {
     factores.push('Experiencia no especificada claramente');
   }
 
-  // 3. Habilidades (25 puntos)
-  totalPosible += 25;
   if (vacante.habilidades && profile.experiencia) {
-    const habRequeridas = vacante.habilidades.toLowerCase().split(',').map(h => h.trim());
+    const habRequeridas = vacante.habilidades.toLowerCase().split(',').map(h => h.trim()).filter(Boolean);
     const expCandidato = profile.experiencia.toLowerCase();
     let habilidadesCoincidentes = 0;
 
@@ -1443,7 +1404,7 @@ function calcularAfinidad(profile, vacante) {
       }
     });
 
-    const porcentajeHabilidades = habRequeridas.length > 0 ? (habilidadesCoincidentes / habRequeridas.length) * 25 : 0;
+    const porcentajeHabilidades = habRequeridas.length > 0 ? (habilidadesCoincidentes / habRequeridas.length) * AFINIDAD_WEIGHTS.habilidades : 0;
     puntuacion += porcentajeHabilidades;
 
     if (habilidadesCoincidentes > 0) {
@@ -1453,11 +1414,9 @@ function calcularAfinidad(profile, vacante) {
     }
   }
 
-  // 4. Ubicación (10 puntos)
-  totalPosible += 10;
   if (profile.ciudad && vacante.ciudad) {
     if (profile.ciudad.toLowerCase() === vacante.ciudad.toLowerCase()) {
-      puntuacion += 10;
+      puntuacion += AFINIDAD_WEIGHTS.ubicacion;
       factores.push('Ubicación coincide perfectamente');
     } else if (profile.ciudad.toLowerCase().includes('carta') && vacante.ciudad.toLowerCase().includes('carta')) {
       puntuacion += 8;
@@ -1467,12 +1426,9 @@ function calcularAfinidad(profile, vacante) {
     }
   }
 
-  // 5. Modalidad de trabajo (10 puntos)
-  totalPosible += 10;
   if (vacante.modalidad) {
-    // Los estudiantes generalmente prefieren presencial o híbrido
     if (profile.tipo === 'estudiante' && (vacante.modalidad === 'Presencial' || vacante.modalidad === 'Híbrido')) {
-      puntuacion += 10;
+      puntuacion += AFINIDAD_WEIGHTS.modalidad;
       factores.push('Modalidad adecuada para estudiantes');
     } else if (profile.tipo === 'egresado') {
       puntuacion += 8;

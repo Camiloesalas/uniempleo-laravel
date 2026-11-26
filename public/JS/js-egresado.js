@@ -1,5 +1,5 @@
 const pageTitles = {
-    dashboard: ['Dashboard', 'Bienvenido de nuevo 👋'],
+    dashboard: ['Dashboard', 'Bienvenido de nuevo'],
     vacantes: ['Vacantes', 'Encuentra tu próxima oportunidad'],
     postulaciones: ['Mis postulaciones', 'Sigue el estado de tus aplicaciones'],
     alertas: ['Alertas', 'Mantente al tanto de las novedades'],
@@ -323,7 +323,7 @@ function loadEgresadoProfile(){
       if (sidAvatar) sidAvatar.textContent = initials;
       if (topAvatar) topAvatar.textContent = initials;
 
-      const pageSub = document.getElementById('page-subtitle'); if (pageSub) pageSub.textContent = 'Bienvenido de nuevo, ' + (p.nombres || 'Usuario') + ' 👋';
+      const pageSub = document.getElementById('page-subtitle'); if (pageSub) pageSub.textContent = 'Bienvenido de nuevo, ' + (p.nombres || 'Usuario');
 
       // Perfil
       const perfilNombre = document.getElementById('perfil-nombre'); if (perfilNombre) perfilNombre.textContent = fullName || 'Usuario';
@@ -900,7 +900,7 @@ function mostrarDetalleVacante() {
 function cvSelected() {
   const f = document.getElementById('cv-file').files[0];
   const n = document.getElementById('cv-name');
-  if (f) { n.textContent = '📎 ' + f.name; n.style.display = 'block'; }
+  if (f) { n.textContent = 'Adjunto: ' + f.name; n.style.display = 'block'; }
 }
 
 function confirmarPostulacionEgresado(){
@@ -921,7 +921,7 @@ function confirmarPostulacionEgresado(){
       loadMyPostulacionesEgresado();
       const navPost = document.getElementById('nav-badge-postulaciones');
       if (navPost) navPost.textContent = (parseInt(navPost.textContent||'0')+1);
-      uniempleoToast('✅ Postulación enviada exitosamente');
+      uniempleoToast('Postulación enviada exitosamente', 'success');
     } else {
       uniempleoToast(data.msg||'Error al enviar postulación');
     }

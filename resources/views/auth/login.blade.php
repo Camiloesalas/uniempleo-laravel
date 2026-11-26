@@ -49,7 +49,7 @@
 
   <div class="stats">
      <div class="stat">
-      <div class="stat-num" id="stat-vacantes">1.2k+</div>
+      <div class="stat-num" id="stat-vacantes">0</div>
       <div class="stat-label">Vacantes disponibles</div>
 
     </div>
@@ -199,7 +199,7 @@
     </button>
 
     <div class="modal-success" id="modal-success">
-      ✅ Enlace enviado. Revisa tu correo.
+      Enlace enviado. Revisa tu correo.
     </div>
   </div>
 </div>

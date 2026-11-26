@@ -1,5 +1,5 @@
 const titles = {
-    dashboard:      ['Dashboard',              'Bienvenido de nuevo,👋'],
+    dashboard:      ['Dashboard',              'Bienvenido de nuevo'],
     oportunidades:  ['Oportunidades',          'Encuentra tu próxima oportunidad'],
     postulaciones:  ['Mis postulaciones',      'Sigue el estado de tus aplicaciones'],
     mensajes:       ['Mensajes',               'Comunicación con empresas'],
@@ -399,7 +399,7 @@ function closeEmpresaPanel() {
   function cvSelected() {
     const f = document.getElementById('cv-file').files[0];
     const n = document.getElementById('cv-name');
-    if (f) { n.textContent = '📎 ' + f.name; n.style.display = 'block'; }
+    if (f) { n.textContent = 'Adjunto: ' + f.name; n.style.display = 'block'; }
   }
   function confirmarPostulacion() {
     // Enviar postulacion real al servidor (incluyendo CV opcional, fecha entrevista y disponibilidad)
@@ -423,7 +423,7 @@ function closeEmpresaPanel() {
           const navPost = document.getElementById('nav-badge-postulaciones'); if (navPost) navPost.textContent = (parseInt(navPost.textContent||'0') + 1);
           // recargar lista de postulaciones
           loadMyPostulaciones();
-          uniempleoToast('✅ ¡Postulación enviada exitosamente!');
+          uniempleoToast('Postulación enviada exitosamente', 'success');
         } else {
           uniempleoToast('Error: ' + (data.msg || 'No se pudo postular'));
         }
@@ -439,47 +439,6 @@ function closeEmpresaPanel() {
   // Chat
 let currentChatEmpresaId = null;
 let currentChatVacanteId = null;
-
-// Abrir chat con una empresa específica desde una vacante
-function abrirEmpresaChat(empresaUserId, empresaNombre, vacanteId, vacanteTitulo, el){
-  currentChatEmpresaId = empresaUserId;
-  currentChatVacanteId = vacanteId || null;
-  
-  // Actualizar el panel derecho
-  const chatAv = document.getElementById('chat-av');
-  const chatName = document.getElementById('chat-name');
-  const chatMessages = document.getElementById('chat-messages');
-  const msgItems = document.querySelectorAll('#msg-list .msg-item');
-  
-  if (chatAv) chatAv.textContent = empresaNombre.split(' ').map(p => p[0]).join('').toUpperCase().slice(0,2);
-  if (chatName) chatName.textContent = empresaNombre;
-  
-  // Marcar el item como activo
-  msgItems.forEach(item => item.classList.remove('active'));
-  if (el) {
-    el.classList.add('active');
-  } else {
-    const activeItem = document.querySelector(`#msg-list .msg-item[data-user-id="${empresaUserId}"]`);
-    if (activeItem) activeItem.classList.add('active');
-  }
-  
-  // Cargar mensajes existentes
-  reloadChatMessages();
-  
-  // Polling inteligente: solo activo en Mensajes, encadenado y con backoff progresivo
-  if (window.studentChatPoller) window.studentChatPoller.stop();
-  if (typeof window.uniempleoCreateSmartPoller === 'function') {
-    window.studentChatPoller = window.uniempleoCreateSmartPoller(reloadChatMessages, {
-      minMs: 5000,
-      maxMs: 25000,
-      isActive: () => {
-        const page = document.getElementById('page-mensajes');
-        return Boolean(currentChatEmpresaId && page && page.classList.contains('active'));
-      }
-    });
-    window.studentChatPoller.start();
-  }
-}
 
 // Cargar datos del estudiante desde sesión
 function loadStudentProfile(){
@@ -503,7 +462,7 @@ function loadStudentProfile(){
 
       // Barra superior / subtítulo de página
       const pageSub = document.getElementById('page-sub');
-      if (pageSub) pageSub.textContent = 'Bienvenido de nuevo, ' + (p.nombres || 'Usuario') + ' 👋';
+      if (pageSub) pageSub.textContent = 'Bienvenido de nuevo, ' + (p.nombres || 'Usuario');
 
       // Completitud dinámica del perfil en Inicio
       const reqFields = ['nombres', 'apellidos', 'cedula', 'codigo', 'telefono', 'programa', 'semestre', 'promedio', 'ciudad', 'cv_path'];
@@ -586,7 +545,7 @@ function renderPublicVacantesList(rawList) {
     card.addEventListener('click', () => abrirModal(v));
 
     const inner = document.createElement('div'); inner.style.display = 'flex'; inner.style.alignItems = 'flex-start'; inner.style.gap = '14px';
-    const logo = document.createElement('div'); logo.className = 'opp-logo'; logo.textContent = (getEmpresaNombre(v).charAt(0).toUpperCase() || '🏢');
+    const logo = document.createElement('div'); logo.className = 'opp-logo'; logo.textContent = (getEmpresaNombre(v).charAt(0).toUpperCase() || 'E');
     const mid = document.createElement('div'); mid.style.flex = '1';
     const title = document.createElement('div'); title.className = 'opp-title'; title.textContent = v.titulo || '';
     const comp = document.createElement('div'); comp.className = 'opp-company'; comp.textContent = getEmpresaNombre(v) + (v.ciudad ? ' · ' + v.ciudad : '');
@@ -803,7 +762,7 @@ function loadDashboardVacantes(){
         card.addEventListener('click', () => abrirModal(v));
 
         const inner = document.createElement('div'); inner.style.display = 'flex'; inner.style.alignItems = 'flex-start'; inner.style.gap = '14px'; inner.style.width = '100%';
-        const logo = document.createElement('div'); logo.className = 'opp-logo'; logo.textContent = (getEmpresaNombre(v).charAt(0).toUpperCase() || '🏢');
+        const logo = document.createElement('div'); logo.className = 'opp-logo'; logo.textContent = (getEmpresaNombre(v).charAt(0).toUpperCase() || 'E');
         const mid = document.createElement('div'); mid.style.flex = '1';
         const title = document.createElement('div'); title.className = 'opp-title'; title.textContent = v.titulo || '';
         const comp = document.createElement('div'); comp.className = 'opp-company'; comp.textContent = getEmpresaNombre(v) + (v.ciudad? (' · '+v.ciudad): '');

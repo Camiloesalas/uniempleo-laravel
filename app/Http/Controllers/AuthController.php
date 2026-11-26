@@ -32,6 +32,12 @@ class AuthController extends Controller
      */
     private const DUMMY_BCRYPT_HASH = '$2y$12$92IXUNpkjO0rOQ5byMi.Ye4oKoEa3Ro9llC/.og/at2.uheWG/igi';
 
+    private const LOGIN_MAX_ATTEMPTS = 5;
+
+    private const LOGIN_IP_MAX_ATTEMPTS = 15;
+
+    private const LOGIN_LOCKOUT_SECONDS = 900;
+
     public function login(LoginRequest $request): JsonResponse
     {
         $identificador = trim((string) $request->input('email', ''));
@@ -41,11 +47,10 @@ class AuthController extends Controller
         $normalizedId = Str::lower($identificador);
         $ip = (string) $request->ip();
 
-        // Dual rate limiting: per IP + identifier (5 attempts / 15 min) & global per IP (15 attempts / 15 min)
         $keyAccount = "login:{$ip}:{$normalizedId}";
         $keyIp = "login-ip:{$ip}";
 
-        if (RateLimiter::tooManyAttempts($keyAccount, 5) || RateLimiter::tooManyAttempts($keyIp, 15)) {
+        if (RateLimiter::tooManyAttempts($keyAccount, self::LOGIN_MAX_ATTEMPTS) || RateLimiter::tooManyAttempts($keyIp, self::LOGIN_IP_MAX_ATTEMPTS)) {
             $seconds = max(
                 RateLimiter::availableIn($keyAccount),
                 RateLimiter::availableIn($keyIp)
@@ -60,14 +65,13 @@ class AuthController extends Controller
 
         $usuario = $this->buscarUsuario($identificador, $tipo);
 
-        // Constant-time password verification to prevent timing enumeration
         $hashToVerify = $usuario !== null ? $usuario->password_hash : self::DUMMY_BCRYPT_HASH;
         $passwordValid = Hash::check($password, $hashToVerify);
 
         if ($usuario === null || ! $passwordValid) {
-            RateLimiter::hit($keyAccount, 900);
-            RateLimiter::hit($keyIp, 900);
-            $restantes = max(0, 5 - RateLimiter::attempts($keyAccount));
+            RateLimiter::hit($keyAccount, self::LOGIN_LOCKOUT_SECONDS);
+            RateLimiter::hit($keyIp, self::LOGIN_LOCKOUT_SECONDS);
+            $restantes = max(0, self::LOGIN_MAX_ATTEMPTS - RateLimiter::attempts($keyAccount));
 
             return response()->json([
                 'ok' => false,
@@ -76,8 +80,8 @@ class AuthController extends Controller
         }
 
         if (! $usuario->activo) {
-            RateLimiter::hit($keyAccount, 900);
-            RateLimiter::hit($keyIp, 900);
+            RateLimiter::hit($keyAccount, self::LOGIN_LOCKOUT_SECONDS);
+            RateLimiter::hit($keyIp, self::LOGIN_LOCKOUT_SECONDS);
 
             return response()->json([
                 'ok' => false,
