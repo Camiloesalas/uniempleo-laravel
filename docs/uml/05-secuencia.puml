@@ -1,0 +1,62 @@
+@startuml Uniempleo_Diagrama_de_Secuencia
+!theme plain
+skinparam shadowing false
+skinparam responseMessageBelowArrow true
+
+title Uniempleo – Diagrama de Secuencia (Flujos Principales)
+
+actor "Usuario\n(Candidato / Empresa)" as User
+participant "Frontend JS\n(csrf-init + panel)" as FE
+participant "Middleware\n(CSRF / Throttle / Role)" as MW
+participant "Controllers\n(Auth / Postulacion / Mensaje)" as CTRL
+database "Supabase PostgreSQL\n(PostgresConnection)" as DB
+
+== 1. Inicio de Sesión Seguro ==
+User -> FE : Ingresa identificador, rol y contraseña
+FE -> MW : POST /login (X-CSRF-TOKEN)
+MW -> CTRL : AuthController::login()
+CTRL -> CTRL : Verifica RateLimiter\n(5/cuenta, 15/IP, 900s)
+CTRL -> DB : Busca Usuario por código / cédula / NIT / email
+DB --> CTRL : Usuario (o null)
+CTRL -> CTRL : Hash::check() en tiempo constante\n+ verifica usuario.activo
+alt Credenciales válidas y activo = true
+  CTRL -> CTRL : Auth::login() + session()->regenerate()
+  CTRL --> FE : 200 { ok: true, redirect: "/VENTANAS/..." }
+  FE --> User : Redirige al dashboard del rol
+else Inválidas o cuenta inactiva
+  CTRL -> CTRL : RateLimiter::hit()
+  CTRL --> FE : 401 / 403 / 429 { ok: false, msg }
+  FE --> User : Muestra error en formulario
+end
+
+== 2. Postulación a Vacante con CV Persistente ==
+User -> FE : Completa postulación y adjunta CV (PDF)
+FE -> MW : POST /api/postulaciones (FormData + CSRF)
+MW -> CTRL : PostulacionController::store()
+CTRL -> DB : Verifica vacante activa y no duplicada
+alt Adjunta PDF válido (<= 5 MB)
+  CTRL -> DB : CvArchivo::storeForUser()\n(disco local + Base64 en cv_archivos)
+end
+CTRL -> DB : Transacción: INSERT postulaciones\n+ incrementar vacante.postulaciones_count\n+ INSERT alerta para la empresa
+DB --> CTRL : Commit OK
+CTRL --> FE : 200 { ok: true }
+FE --> User : Muestra Toast de éxito y refresca postulaciones
+
+== 3. Mensajería con Verificación IDOR ==
+User -> FE : Abre chat y envía mensaje
+FE -> MW : POST /api/mensajes (action=enviar)
+MW -> CTRL : MensajeController::handle() -> sendMensaje()
+CTRL -> DB : canMessage(): verifica postulación activa\nentre candidato y empresa
+alt Autorizado
+  CTRL -> DB : Transacción: INSERT mensajes (leido=false)\n+ INSERT alerta para receptor
+  DB --> CTRL : Commit OK
+  CTRL --> FE : 200 { ok: true }
+  FE -> CTRL : GET /api/mensajes?action=cargar&receptor_id=X
+  CTRL -> DB : SELECT mensajes + UPDATE leido=true\n(PDO::PARAM_BOOL)
+  DB --> CTRL : Historial + mensajes_no_leidos
+  CTRL --> FE : 200 { ok: true, mensajes, mensajes_no_leidos }
+else Sin relación laboral/postulación
+  CTRL --> FE : 403 { ok: false, msg: "No tienes permiso..." }
+end
+
+@enduml

@@ -1,0 +1,43 @@
+@startuml Uniempleo_Diagrama_de_Estados
+!theme plain
+skinparam shadowing false
+
+title Uniempleo – Diagrama de Estados (Entidades con Ciclo de Vida)
+
+state "Ciclo de Vida: Postulacion" as PostFlow {
+  [*] --> enviada : Candidato envía postulación\n(POST /api/postulaciones)
+
+  enviada --> revision : Empresa cambia estado\n(POST /api/empresa/postulaciones/estado)
+  enviada --> entrevista : Empresa agenda entrevista
+  enviada --> aceptada : Empresa acepta directamente
+  enviada --> rechazada : Empresa descarta candidato
+
+  revision --> entrevista : Avanza a entrevista
+  revision --> aceptada : Candidato seleccionado
+  revision --> rechazada : Candidato descartado
+
+  entrevista --> aceptada : Supera entrevista
+  entrevista --> rechazada : No seleccionado
+
+  aceptada --> [*]
+  rechazada --> [*]
+}
+
+state "Ciclo de Vida: Vacante" as VacFlow {
+  [*] --> activa : Empresa publica vacante\n(activa = true, estado = 'activa')
+
+  activa --> pausada : Empresa o Admin pausa\n(activa = false, estado = 'pausada')
+  pausada --> activa : Empresa o Admin reactiva\n(activa = true, estado = 'activa')
+
+  activa --> [*] : Eliminación permanente\n(CASCADE en postulaciones)
+  pausada --> [*] : Eliminación permanente
+}
+
+state "Ciclo de Vida: Usuario" as UserFlow {
+  [*] --> activo : Registro completado\n(activo = true)
+
+  activo --> inactivo : Admin suspende cuenta\n(POST /api/admin/usuarios/toggle)\nCheckRole bloquea inmediatamente
+  inactivo --> activo : Admin reactiva cuenta\n(activo = true)
+}
+
+@enduml

@@ -1,0 +1,91 @@
+@startuml Uniempleo_Diagrama_de_Componentes
+!theme plain
+skinparam shadowing false
+skinparam componentStyle rectangle
+
+title Uniempleo – Diagrama de Componentes
+
+package "Capa de Presentación (Browser / Blade + JS)" {
+  [Vistas Blade\n(login, registro, restablecer,\nestudiante, egresado, empresa, admin,\nerrors/404, errors/500)] as Views
+  [CSS Modular\n(css-login, css-registro,\ncss-dashboard, css-estudiantes,\ncss-empresa, css-modals-pro)] as CSS
+
+  package "Módulos JavaScript (public/JS)" {
+    [csrf-init.js\n(CSRF, Fetch Dedup, Abort,\nSmartPoller, Logout, HandleError)] as CoreHttp
+    [ui-feedback.js\n(Toasts, Confirm Modal,\nSkeletons, EmptyStates)] as UiFeedback
+    [candidate-common.js\n(Utilidades Estudiante/Egresado)] as CandCommon
+    [Controladores Vista\n(js-login, js-login-effects,\njs_registro, js-estudiante,\njs-egresado, js-empresa, js-admin)] as PageScripts
+  }
+}
+
+package "Capa HTTP / Seguridad (Laravel 12)" {
+  [Router\n(routes/web.php:\n/api/* + alias /PHP/*)] as Router
+  [SecurityHeaders\n(CSP, Permissions-Policy,\nX-Frame-Options)] as SecHeaders
+  [CheckRole\n(Verificación rol + activo)] as RoleMw
+  [Rate Limiter\n(uniempleo-auth,\nuniempleo-mutations)] as Throttle
+}
+
+package "Capa de Aplicación (Controllers)" {
+  [AuthController] as AuthCtrl
+  [PerfilController] as PerfilCtrl
+  [VacanteController] as VacanteCtrl
+  [PostulacionController] as PostCtrl
+  [MensajeController] as MsgCtrl
+  [AlertaController] as AlertCtrl
+  [AdminController] as AdminCtrl
+}
+
+package "Capa de Datos e Infraestructura" {
+  [Eloquent ORM\n(11 Modelos de Dominio)] as Models
+  [App\\Database\\PostgresConnection\n(PDO::PARAM_BOOL + Pooler 6543)] as PgConn
+  [CvArchivo + Storage Local\n(Persistencia dual Disco + BD)] as CvStore
+  [Laravel Mailer\n(SMTP / SMTPS)] as Mailer
+  [Cache & Sessions\n(File local / DB en Vercel)] as CacheSess
+}
+
+database "Supabase PostgreSQL" as DB
+cloud "Gmail SMTP\n(smtp.gmail.com:465)" as SMTP
+
+Views --> CSS
+Views --> CoreHttp
+Views --> UiFeedback
+Views --> CandCommon
+Views --> PageScripts
+PageScripts --> CoreHttp
+PageScripts --> UiFeedback
+PageScripts --> CandCommon
+
+CoreHttp --> Router : HTTPS / Fetch JSON + X-CSRF-TOKEN
+Router --> SecHeaders
+SecHeaders --> RoleMw
+RoleMw --> Throttle
+
+Throttle --> AuthCtrl
+Throttle --> PerfilCtrl
+Throttle --> VacanteCtrl
+Throttle --> PostCtrl
+Throttle --> MsgCtrl
+Throttle --> AlertCtrl
+Throttle --> AdminCtrl
+
+AuthCtrl --> Models
+AuthCtrl --> Mailer
+AuthCtrl --> CvStore
+PerfilCtrl --> Models
+PerfilCtrl --> CvStore
+VacanteCtrl --> Models
+PostCtrl --> Models
+PostCtrl --> CvStore
+MsgCtrl --> Models
+AlertCtrl --> Models
+AdminCtrl --> Models
+
+Models --> PgConn
+CvStore --> PgConn
+AuthCtrl --> CacheSess
+VacanteCtrl --> CacheSess
+PerfilCtrl --> CacheSess
+
+PgConn --> DB : TLS (sslmode=require)
+Mailer --> SMTP : SMTPS (465)
+
+@enduml

@@ -1,0 +1,84 @@
+@startuml Uniempleo_Diagrama_de_Actividades
+!theme plain
+skinparam shadowing false
+
+title Uniempleo – Diagrama de Actividades (Registro Multi-Rol y Descarga Segura de CV)
+
+partition "Flujo A: Registro de Usuario (AuthController::registro)" {
+  start
+  :Recibe POST /registro con tipo, password y datos;
+  if (¿Tipo válido: estudiante | egresado | empresa?) then (No)
+    :Retorna 422 "Tipo de cuenta inválido";
+    stop
+  else (Sí)
+  endif
+  if (¿Contraseña >= 8 chars, mayúscula, minúscula y número?) then (No)
+    :Retorna 422 error de contraseña;
+    stop
+  else (Sí)
+  endif
+  if (¿Incluye archivo CV?) then (Sí)
+    if (¿Es PDF válido <= 5 MB?) then (No)
+      :Retorna 422 "Solo PDF válido";
+      stop
+    else (Sí)
+    endif
+  else (No)
+  endif
+
+  switch (Tipo de cuenta)
+  case (estudiante)
+    :registerEstudiante()\nValida correo, código y cédula únicos;
+  case (egresado)
+    :registerEgresado()\nValida correo y cédula únicos;
+  case (empresa)
+    :registerEmpresa()\nValida correo corporativo y NIT únicos;
+  endswitch
+
+  if (¿Duplicado o campos incompletos?) then (Sí)
+    :Retorna 409 / 422 con detalle;
+    stop
+  else (No)
+    :Transacción DB:\n1) Crea Usuario (activo = true)\n2) Si hay CV -> CvArchivo::storeForUser()\n3) Crea perfil del rol;
+    :Retorna 201 / Redirige a Login (?registro=exitoso);
+    stop
+  endif
+}
+
+partition "Flujo B: Descarga Segura de CV (PerfilController::downloadCv)" {
+  start
+  :Recibe GET /api/cv/{usuarioId};
+  if (¿Usuario autenticado?) then (No)
+    :Retorna 401 No autenticado;
+    stop
+  else (Sí)
+  endif
+
+  if (¿Es dueño del CV O empresa con postulación del candidato?) then (No)
+    :Retorna 403 Acceso denegado (protección IDOR);
+    stop
+  else (Sí)
+  endif
+
+  if (¿cv_path válido con prefijo "cvs/"?) then (No)
+    :Retorna 404 Hoja de vida no disponible;
+    stop
+  else (Sí)
+  endif
+
+  if (¿Existe archivo en Storage::disk('local')?) then (Sí)
+    :Descarga PDF desde disco local\n(Content-Type: application/pdf, nosniff);
+    stop
+  else (No - ej. disco efímero Vercel reiniciado)
+    :Consulta tabla cv_archivos por usuario_id\ny decodifica contenido_base64;
+    if (¿Contenido válido encontrado?) then (Sí)
+      :Transmite PDF vía streamDownload()\n(Content-Type: application/pdf, nosniff);
+      stop
+    else (No)
+      :Retorna 404 Hoja de vida no disponible;
+      stop
+    endif
+  endif
+}
+
+@enduml

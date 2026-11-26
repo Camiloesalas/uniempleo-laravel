@@ -1,0 +1,54 @@
+@startuml Uniempleo_Diagrama_de_Despliegue
+!theme plain
+skinparam shadowing false
+
+title Uniempleo – Diagrama de Despliegue (Producción Vercel + Supabase)
+
+node "Dispositivo del Usuario\n(Escritorio / Móvil)" as Client {
+  component "Navegador Web\n(Chrome / Edge / Safari)" as Browser
+}
+
+cloud "Vercel Cloud Platform" as Vercel {
+  node "Edge CDN (Estáticos)" as CDN {
+    artifact "public/CSS/*.css" as StaticCSS
+    artifact "public/JS/*.js" as StaticJS
+    artifact "public/IMAGENES/*" as StaticImg
+    artifact "public/favicon.ico" as Favicon
+  }
+
+  node "Serverless PHP Runtime\n(vercel-php@0.7.3)" as Serverless {
+    artifact "api/index.php\n(Entrypoint Laravel 12)" as Entrypoint
+    folder "/tmp (Efímero)" as TmpFS {
+      artifact "Vistas Blade compiladas" as ViewsCache
+      artifact "Config / Routes Cache" as AppCache
+      artifact "CVs temporales (local disk)" as TmpCv
+    }
+  }
+}
+
+cloud "Supabase (AWS us-east-2 Ohio)" as Supabase {
+  node "Supavisor Connection Pooler\n(aws-0-us-east-2.pooler.supabase.com)" as Pooler {
+    component "Transaction Pooler :6543\n(ATTR_EMULATE_PREPARES=true)" as TxPool
+    component "Session Pooler :5432\n(Migraciones / Local)" as SessPool
+  }
+  database "PostgreSQL\n(Base de datos: postgres)" as PG {
+    folder "Tablas de Dominio\n(usuarios, estudiantes, egresados,\nempresas, vacantes, postulaciones,\nmensajes, alertas, cv_archivos,\nvistas_perfil, vistas_empresa)" as DomainTables
+    folder "Tablas Framework\n(sessions, cache, migrations)" as FrameworkTables
+  }
+}
+
+cloud "Google Mail Infrastructure" as Gmail {
+  node "SMTP Server\n(smtp.gmail.com:465)" as SmtpNode {
+    component "SMTPS TLS\n(Recuperación de contraseñas)" as SmtpSvc
+  }
+}
+
+Browser --> CDN : HTTPS GET\n/CSS/*, /JS/*, /IMAGENES/*
+Browser --> Entrypoint : HTTPS GET/POST\nVistas Blade y /api/*
+Entrypoint --> TmpFS : Lectura/Escritura temporal
+Entrypoint --> TxPool : PDO pgsql + SSL (require)\nPDO::PARAM_BOOL
+TxPool --> PG
+SessPool --> PG
+Entrypoint --> SmtpSvc : SMTPS :465\n(App Password)
+
+@enduml

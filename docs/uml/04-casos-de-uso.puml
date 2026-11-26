@@ -1,0 +1,104 @@
+@startuml Uniempleo_Casos_de_Uso
+!theme plain
+left to right direction
+skinparam shadowing false
+skinparam packageStyle rectangle
+
+title Uniempleo – Diagrama de Casos de Uso
+
+actor "Estudiante" as Est
+actor "Egresado" as Egr
+actor "Empresa" as Emp
+actor "Administrador" as Adm
+
+rectangle "Sistema Uniempleo (Unicolombo)" {
+  ' Autenticación común
+  usecase "Registrarse en la plataforma" as UC_Reg
+  usecase "Iniciar sesión\n(Código / Cédula / NIT / Correo)" as UC_Login
+  usecase "Recuperar y restablecer\ncontraseña por correo" as UC_Rec
+  usecase "Cerrar sesión" as UC_Logout
+
+  ' Candidatos (Estudiante / Egresado)
+  usecase "Explorar y filtrar vacantes" as UC_Explore
+  usecase "Ver detalle de vacante y\nperfil público de empresa" as UC_VacDetail
+  usecase "Postularse a vacante" as UC_Apply
+  usecase "Subir / actualizar CV (PDF)" as UC_UploadCV
+  usecase "Consultar seguimiento de\npostulaciones y estadísticas" as UC_MyApps
+  usecase "Gestionar alertas personales" as UC_Alerts
+  usecase "Editar perfil personal\ny académico" as UC_EditCand
+
+  ' Mensajería
+  usecase "Chatear con contraparte\n(con validación IDOR)" as UC_Chat
+
+  ' Empresa
+  usecase "Publicar / editar vacante\n(con borradores locales)" as UC_PubVac
+  usecase "Pausar / reactivar / eliminar\nvacante propia" as UC_ManageVac
+  usecase "Revisar y filtrar candidatos\npostulados" as UC_ReviewCand
+  usecase "Ver perfil de candidato\ny afinidad calculada" as UC_ViewCand
+  usecase "Descargar CV del postulante" as UC_DownCV
+  usecase "Cambiar estado de postulación\n(Revisión / Entrevista / Aceptada / Rechazada)" as UC_ChgStatus
+  usecase "Ver analíticas de vacantes\ny editar perfil empresarial" as UC_EmpStats
+
+  ' Administrador
+  usecase "Ver métricas globales\ndel ecosistema" as UC_AdmMetrics
+  usecase "Activar / suspender usuarios" as UC_AdmUsers
+  usecase "Pausar / reactivar / eliminar\ncualquier vacante" as UC_AdmVacs
+}
+
+' Relaciones de autenticación
+Est --> UC_Reg
+Est --> UC_Login
+Est --> UC_Rec
+Est --> UC_Logout
+
+Egr --> UC_Reg
+Egr --> UC_Login
+Egr --> UC_Rec
+Egr --> UC_Logout
+
+Emp --> UC_Reg
+Emp --> UC_Login
+Emp --> UC_Rec
+Emp --> UC_Logout
+
+Adm --> UC_Login
+Adm --> UC_Logout
+
+' Relaciones de Estudiante y Egresado
+Est --> UC_Explore
+Est --> UC_VacDetail
+Est --> UC_Apply
+Est --> UC_MyApps
+Est --> UC_Alerts
+Est --> UC_EditCand
+Est --> UC_Chat
+
+Egr --> UC_Explore
+Egr --> UC_VacDetail
+Egr --> UC_Apply
+Egr --> UC_MyApps
+Egr --> UC_Alerts
+Egr --> UC_EditCand
+Egr --> UC_Chat
+
+UC_Apply ..> UC_UploadCV : <<extend>>
+UC_EditCand ..> UC_UploadCV : <<extend>>
+UC_VacDetail ..> UC_Explore : <<extend>>
+
+' Relaciones de Empresa
+Emp --> UC_PubVac
+Emp --> UC_ManageVac
+Emp --> UC_ReviewCand
+Emp --> UC_ViewCand
+Emp --> UC_ChgStatus
+Emp --> UC_EmpStats
+Emp --> UC_Chat
+
+UC_ViewCand ..> UC_DownCV : <<extend>>
+
+' Relaciones de Administrador
+Adm --> UC_AdmMetrics
+Adm --> UC_AdmUsers
+Adm --> UC_AdmVacs
+
+@enduml

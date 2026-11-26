@@ -1,0 +1,289 @@
+@startuml Uniempleo_Diagrama_de_Clases
+!theme plain
+skinparam classAttributeIconSize 0
+skinparam shadowing false
+skinparam linetype ortho
+skinparam packageStyle rectangle
+
+title Uniempleo – Diagrama de Clases (Dominio, Controladores e Infraestructura)
+
+package "App\\Models" {
+  class Usuario {
+    +id : int
+    +tipo : string <<estudiante|egresado|empresa|admin>>
+    +email : string <<unique>>
+    +nombres : ?string
+    +apellidos : ?string
+    -password_hash : string
+    +activo : bool
+    -reset_token : ?string
+    -reset_expira : ?datetime
+    -remember_token : ?string
+    --
+    +getAuthPassword() : string
+    +estudiante() : HasOne
+    +egresado() : HasOne
+    +empresa() : HasOne
+    +postulaciones() : HasMany
+    +alertas() : HasMany
+    +mensajesEnviados() : HasMany
+    +mensajesRecibidos() : HasMany
+    +vistasPerfil() : HasMany
+  }
+
+  class Estudiante {
+    +id : int
+    +usuario_id : int <<FK, unique>>
+    +nombres : string
+    +apellidos : string
+    +cedula : string
+    +codigo : string
+    +correo : ?string
+    +telefono : ?string
+    +ciudad : ?string
+    +programa : ?string
+    +semestre : ?string
+    +promedio : ?string
+    +apto_practicas : bool
+    +cv_path : ?string
+    --
+    +usuario() : BelongsTo
+  }
+
+  class Egresado {
+    +id : int
+    +usuario_id : int <<FK, unique>>
+    +nombres : string
+    +apellidos : string
+    +cedula : string
+    +codigo : ?string
+    +correo : ?string
+    +telefono : ?string
+    +ciudad : ?string
+    +programa : ?string
+    +titulo : ?string
+    +experiencia : ?string
+    +anio_grado : ?string
+    +cv_path : ?string
+    --
+    +usuario() : BelongsTo
+  }
+
+  class Empresa {
+    +id : int
+    +usuario_id : int <<FK, unique>>
+    +razon : string
+    +nit : string
+    +contacto : ?string
+    +cargo : ?string
+    +telefono : ?string
+    +ciudad : ?string
+    +sector : ?string
+    +tamanio : ?string
+    +num_empleados : ?int
+    --
+    +usuario() : BelongsTo
+    +vacantes() : HasMany
+    +vistasEmpresa() : HasMany
+  }
+
+  class Vacante {
+    +id : int
+    +empresa_id : int <<FK>>
+    +titulo : string
+    +descripcion : string
+    +area : ?string
+    +requisitos : ?string
+    +ciudad : ?string
+    +tipo : ?string
+    +jornada : ?string
+    +educacion : ?string
+    +modalidad : string
+    +salario : ?string
+    +salario_min : ?string
+    +salario_max : ?string
+    +habilidad : ?string
+    +experiencia : ?string
+    +fecha_pub : datetime
+    +activa : bool
+    +estado : string
+    +vista_count : int
+    +postulaciones_count : int
+    --
+    +empresa() : BelongsTo
+    +postulaciones() : HasMany
+  }
+
+  class Postulacion {
+    +id : int
+    +vacante_id : int <<FK>>
+    +usuario_id : int <<FK>>
+    +mensaje : ?string
+    +estado : string <<enviada|revision|entrevista|aceptada|rechazada>>
+    +created_at : datetime
+    --
+    +vacante() : BelongsTo
+    +usuario() : BelongsTo
+  }
+
+  class Mensaje {
+    +id : int
+    +emisor_id : int <<FK>>
+    +receptor_id : int <<FK>>
+    +contenido : string
+    +leido : bool
+    +fecha : datetime
+    --
+    +emisor() : BelongsTo
+    +receptor() : BelongsTo
+  }
+
+  class Alerta {
+    +id : int
+    +usuario_id : int <<FK>>
+    +tipo : string
+    +mensaje : string
+    +created_at : datetime
+    --
+    +usuario() : BelongsTo
+  }
+
+  class CvArchivo {
+    +id : int
+    +usuario_id : int <<FK, unique>>
+    +nombre_original : ?string
+    +mime_type : string
+    +contenido_base64 : string
+    +updated_at : datetime
+    --
+    +usuario() : BelongsTo
+    +{static} storeForUser(int, UploadedFile) : string
+  }
+
+  class VistaPerfil {
+    +id : int
+    +usuario_id : int <<FK>>
+    +visto_por : ?int <<FK>>
+    +created_at : datetime
+    --
+    +usuario() : BelongsTo
+    +visitante() : BelongsTo
+  }
+
+  class VistaEmpresa {
+    +id : int
+    +empresa_id : int <<FK>>
+    +visitante_id : ?int <<FK>>
+    +created_at : datetime
+    --
+    +empresa() : BelongsTo
+    +visitante() : BelongsTo
+  }
+}
+
+package "App\\Http\\Controllers" {
+  class AuthController {
+    +login(LoginRequest) : JsonResponse
+    +logout(Request) : JsonResponse|RedirectResponse
+    +registro(Request) : JsonResponse|RedirectResponse
+    +recuperar(Request) : JsonResponse
+    +mostrarRestablecer(Request) : Response
+    +cambiarPassword(Request) : JsonResponse
+  }
+
+  class PerfilController {
+    +globalStats() : JsonResponse
+    +studentInfo() : JsonResponse
+    +updateStudentProfile(Request) : JsonResponse
+    +egresadoInfo() : JsonResponse
+    +updateEgresadoProfile(Request) : JsonResponse
+    +companyInfo() : JsonResponse
+    +companyStats() : JsonResponse
+    +companyDetailedStats() : JsonResponse
+    +companyDashboardData() : JsonResponse
+    +updateCompanyProfile(Request) : JsonResponse
+    +empresaPublic(Request, ?int) : JsonResponse
+    +candidatoProfile(Request) : JsonResponse
+    +empresasUsuario() : JsonResponse
+    +empresasAliadas() : JsonResponse
+    +downloadCv(Request, ?int) : StreamedResponse|JsonResponse
+  }
+
+  class VacanteController {
+    +publicIndex() : JsonResponse
+    +show(Request, ?int) : JsonResponse
+    +companyIndex() : JsonResponse
+    +store(Request) : JsonResponse
+    +update(Request) : JsonResponse
+    +toggleStatus(Request) : JsonResponse
+    +destroy(Request) : JsonResponse
+  }
+
+  class PostulacionController {
+    +store(Request) : JsonResponse
+    +myPostulaciones() : JsonResponse
+    +companyCandidates() : JsonResponse
+    +updateStatus(Request) : JsonResponse
+  }
+
+  class MensajeController {
+    +contactos() : JsonResponse
+    +handle(Request) : JsonResponse
+  }
+
+  class AlertaController {
+    +index() : JsonResponse
+    +clear() : JsonResponse
+  }
+
+  class AdminController {
+    +overview() : JsonResponse
+    +toggleUserStatus(Request) : JsonResponse
+    +toggleVacanteStatus(Request) : JsonResponse
+    +deleteVacante(Request) : JsonResponse
+  }
+}
+
+package "App\\Http\\Middleware & Database" {
+  class CheckRole {
+    +handle(Request, Closure, string... roles) : Response
+  }
+  class SecurityHeaders {
+    +handle(Request, Closure) : Response
+  }
+  class PostgresConnection {
+    +bindValues(PDOStatement, array) : void
+    +prepareBindings(array) : array
+  }
+}
+
+' Relaciones entre modelos
+Usuario "1" -- "0..1" Estudiante : perfil estudiante
+Usuario "1" -- "0..1" Egresado : perfil egresado
+Usuario "1" -- "0..1" Empresa : perfil empresa
+Usuario "1" -- "0..1" CvArchivo : respaldo PDF
+Usuario "1" -- "0..*" Postulacion : realiza
+Usuario "1" -- "0..*" Alerta : recibe
+Usuario "1" -- "0..*" Mensaje : envia (emisor_id)
+Usuario "1" -- "0..*" Mensaje : recibe (receptor_id)
+Usuario "1" -- "0..*" VistaPerfil : perfil visto
+Usuario "0..1" -- "0..*" VistaPerfil : visitante (visto_por)
+Usuario "0..1" -- "0..*" VistaEmpresa : visitante
+
+Empresa "1" -- "0..*" Vacante : publica
+Empresa "1" -- "0..*" VistaEmpresa : registra visitas
+Vacante "1" -- "0..*" Postulacion : recibe
+
+' Dependencias principales de controladores
+AuthController ..> Usuario
+AuthController ..> CvArchivo
+PerfilController ..> Usuario
+PerfilController ..> CvArchivo
+VacanteController ..> Vacante
+PostulacionController ..> Postulacion
+MensajeController ..> Mensaje
+AlertaController ..> Alerta
+AdminController ..> Usuario
+AdminController ..> Vacante
+
+@enduml

@@ -1,0 +1,178 @@
+@startuml Uniempleo_Entidad_Relacion
+!theme plain
+skinparam shadowing false
+skinparam linetype ortho
+
+title Uniempleo – Diagrama Entidad-Relación (PostgreSQL / Supabase)
+
+entity "usuarios" as usuarios {
+  * id : bigint <<PK>>
+  --
+  * tipo : varchar(20) <<IDX>>
+  * email : varchar(191) <<UK>>
+    nombres : varchar(150)
+    apellidos : varchar(150)
+  * password_hash : varchar(255)
+  * activo : boolean <<IDX>>
+    reset_token : varchar(64) <<IDX>>
+    reset_expira : timestamp
+    remember_token : varchar(100)
+}
+
+entity "estudiantes" as estudiantes {
+  * id : bigint <<PK>>
+  --
+  * usuario_id : bigint <<FK, UK>>
+  * nombres : varchar(150)
+  * apellidos : varchar(150)
+  * cedula : varchar(30) <<IDX>>
+  * codigo : varchar(50) <<IDX>>
+    correo : varchar(191)
+    telefono : varchar(30)
+    ciudad : varchar(100)
+    programa : varchar(150)
+    semestre : varchar(30)
+    promedio : varchar(20)
+  * apto_practicas : boolean
+    cv_path : varchar(255)
+}
+
+entity "egresados" as egresados {
+  * id : bigint <<PK>>
+  --
+  * usuario_id : bigint <<FK, UK>>
+  * nombres : varchar(150)
+  * apellidos : varchar(150)
+  * cedula : varchar(30) <<IDX>>
+    codigo : varchar(50) <<IDX>>
+    correo : varchar(191)
+    telefono : varchar(30)
+    ciudad : varchar(100)
+    programa : varchar(150)
+    titulo : varchar(150)
+    experiencia : text
+    anio_grado : varchar(10)
+    cv_path : varchar(255)
+}
+
+entity "empresas" as empresas {
+  * id : bigint <<PK>>
+  --
+  * usuario_id : bigint <<FK, UK>>
+  * razon : varchar(200)
+  * nit : varchar(50) <<IDX>>
+    contacto : varchar(150)
+    cargo : varchar(100)
+    telefono : varchar(30)
+    ciudad : varchar(100)
+    sector : varchar(100)
+    tamanio : varchar(50)
+    num_empleados : integer
+}
+
+entity "vacantes" as vacantes {
+  * id : bigint <<PK>>
+  --
+  * empresa_id : bigint <<FK, IDX>>
+  * titulo : varchar(191)
+  * descripcion : text
+    area : varchar(100)
+    requisitos : text
+    ciudad : varchar(100)
+    tipo : varchar(100)
+    jornada : varchar(100)
+    educacion : varchar(100)
+  * modalidad : varchar(50)
+    salario : varchar(100)
+    salario_min : varchar(50)
+    salario_max : varchar(50)
+    habilidad : text
+    experiencia : varchar(100)
+  * fecha_pub : timestamp
+  * activa : boolean <<IDX>>
+  * estado : varchar(30) <<IDX>>
+  * vista_count : integer
+  * postulaciones_count : integer
+}
+
+entity "postulaciones" as postulaciones {
+  * id : bigint <<PK>>
+  --
+  * vacante_id : bigint <<FK, UK1>>
+  * usuario_id : bigint <<FK, UK1>>
+    mensaje : text
+  * estado : varchar(30) <<IDX>>
+  * created_at : timestamp <<IDX>>
+}
+
+entity "mensajes" as mensajes {
+  * id : bigint <<PK>>
+  --
+  * emisor_id : bigint <<FK, IDX>>
+  * receptor_id : bigint <<FK, IDX>>
+  * contenido : text
+  * leido : boolean
+  * fecha : timestamp <<IDX>>
+}
+
+entity "alertas" as alertas {
+  * id : bigint <<PK>>
+  --
+  * usuario_id : bigint <<FK, IDX>>
+  * tipo : varchar(30)
+  * mensaje : text
+  * created_at : timestamp
+}
+
+entity "cv_archivos" as cv_archivos {
+  * id : bigint <<PK>>
+  --
+  * usuario_id : bigint <<FK, UK>>
+    nombre_original : varchar(191)
+  * mime_type : varchar(80)
+  * contenido_base64 : text
+  * updated_at : timestamp
+}
+
+entity "vistas_perfil" as vistas_perfil {
+  * id : bigint <<PK>>
+  --
+  * usuario_id : bigint <<FK, IDX>>
+    visto_por : bigint <<FK>>
+  * created_at : timestamp
+}
+
+entity "vistas_empresa" as vistas_empresa {
+  * id : bigint <<PK>>
+  --
+  * empresa_id : bigint <<FK, IDX>>
+    visitante_id : bigint <<FK>>
+  * created_at : timestamp
+}
+
+entity "rate_limits" as rate_limits {
+  * id : bigint <<PK>>
+  --
+  * clave : varchar(191) <<UK>>
+  * intentos : integer
+  * primer_intento : timestamp
+  * ultimo_intento : timestamp
+}
+
+usuarios ||--o| estudiantes : "1:0..1 (CASCADE)"
+usuarios ||--o| egresados : "1:0..1 (CASCADE)"
+usuarios ||--o| empresas : "1:0..1 (CASCADE)"
+usuarios ||--o| cv_archivos : "1:0..1 (CASCADE)"
+usuarios ||--o{ postulaciones : "1:N (CASCADE)"
+usuarios ||--o{ alertas : "1:N (CASCADE)"
+usuarios ||--o{ mensajes : "emisor_id (CASCADE)"
+usuarios ||--o{ mensajes : "receptor_id (CASCADE)"
+usuarios ||--o{ vistas_perfil : "usuario_id (CASCADE)"
+usuarios |o--o{ vistas_perfil : "visto_por (SET NULL)"
+usuarios |o--o{ vistas_empresa : "visitante_id (SET NULL)"
+
+empresas ||--o{ vacantes : "1:N (CASCADE)"
+empresas ||--o{ vistas_empresa : "1:N (CASCADE)"
+vacantes ||--o{ postulaciones : "1:N (CASCADE)"
+
+@enduml
