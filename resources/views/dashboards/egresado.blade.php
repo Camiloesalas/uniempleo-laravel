@@ -528,6 +528,7 @@
 
 <script src="/JS/csrf-init.js"></script>
 <script src="/JS/ui-feedback.js"></script>
+<script src="/JS/candidate-common.js"></script>
 <script src="/JS/js-egresado.js"></script>
 </body>
 </html>

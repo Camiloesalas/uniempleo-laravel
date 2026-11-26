@@ -182,7 +182,7 @@ function enviarRecuperar() {
   txt.style.display = 'none';
   spin.style.display = 'block';
 
-  fetch('./PHP/recuperar.php', {
+  fetch('/recuperar', {
     method: 'POST',
     headers: { 'Content-Type': 'application/x-www-form-urlencoded' },
     body: new URLSearchParams({ email })
@@ -224,7 +224,7 @@ function formatCompact(n){
 }
 
 function fetchStats(){
-  fetch('./PHP/stats.php')
+  fetch('/api/stats')
     .then(r => r.json())
     .then(data => {
       if (!data.ok) return;

@@ -136,7 +136,7 @@ function toggleSidebar(force) {
     if (!txt || !currentChatUserId) return;
     
     // Enviar mensaje al servidor
-    fetch('../PHP/mensajes.php', {
+    fetch('/api/mensajes', {
       method: 'POST',
       credentials: 'same-origin',
       body: new URLSearchParams({
@@ -160,7 +160,7 @@ function toggleSidebar(force) {
 
 // Cargar perfil de la empresa y estadísticas
 function loadCompanyProfile(){
-  fetch('../PHP/company_info.php', { credentials: 'same-origin' })
+  fetch('/api/empresa/perfil', { credentials: 'same-origin' })
     .then(r => r.json())
     .then(data => {
       if (!data.ok) return;
@@ -226,7 +226,7 @@ document.addEventListener('DOMContentLoaded', () => {
 
 // Cargar vacantes de la empresa para mostrar en el dashboard (primeras 3)
 function loadDashboardCompanyVacantes(){
-  fetch('../PHP/company_vacantes.php', { credentials: 'same-origin' })
+  fetch('/api/empresa/vacantes', { credentials: 'same-origin' })
     .then(r => r.json())
     .then(data => {
       if (!data.ok) return;
@@ -261,7 +261,7 @@ function loadDashboardCompanyVacantes(){
 
 // Cargar estadísticas para el dashboard
 function loadDashboardCompanyStats(){
-  fetch('../PHP/company_stats.php', { credentials: 'same-origin' })
+  fetch('/api/empresa/stats', { credentials: 'same-origin' })
     .then(r => {
       return r.json();
     })
@@ -311,7 +311,7 @@ function loadDashboardCompanyStats(){
 
 // Cargar datos del dashboard (top candidatos y actividad reciente)
 function loadDashboardCompanyData(){
-  fetch('../PHP/company_dashboard_data.php', { credentials: 'same-origin' })
+  fetch('/api/empresa/dashboard', { credentials: 'same-origin' })
     .then(r => {
       return r.json();
     })
@@ -416,7 +416,7 @@ function loadEstadisticasPage(){
 
 
   // Cargar estadísticas básicas
-  fetch('../PHP/company_stats.php', { credentials: 'same-origin' })
+  fetch('/api/empresa/stats', { credentials: 'same-origin' })
     .then(r => {
       return r.json();
     })
@@ -455,7 +455,7 @@ function loadEstadisticasPage(){
     });
 
   // Cargar estadísticas detalladas (postulaciones por mes y vacantes por vistas)
-  fetch('../PHP/company_detailed_stats.php', { credentials: 'same-origin' })
+  fetch('/api/empresa/estadisticas', { credentials: 'same-origin' })
     .then(r => {
       return r.json();
     })
@@ -567,7 +567,7 @@ function changePostulacionStatus(postulacionId, newStatus, selectEl) {
   if (!postulacionId || !newStatus) return;
 
   selectEl.disabled = true;
-  const url = '../PHP/update_postulacion.php';
+  const url = '/api/empresa/postulaciones/estado';
   fetch(url, {
     method: 'POST',
     credentials: 'same-origin',
@@ -707,7 +707,7 @@ function submitVacante() {
 
   // Detectar si estamos editando
   const isEditing = window.editingVacanteId != null;
-  const endpoint = isEditing ? '../PHP/update_vacante.php' : '../PHP/create_vacante.php';
+  const endpoint = isEditing ? '/api/empresa/vacantes/actualizar' : '/api/empresa/vacantes';
   
   if (isEditing) {
     body.append('id', window.editingVacanteId);
@@ -736,7 +736,7 @@ function submitVacante() {
 
 // Load company vacantes and render into table
 function loadCompanyVacantes(){
-  fetch('../PHP/company_vacantes.php', { credentials: 'same-origin' })
+  fetch('/api/empresa/vacantes', { credentials: 'same-origin' })
     .then(r => r.json())
     .then(data => {
       if (!data.ok) {
@@ -778,7 +778,7 @@ function loadCompanyVacantes(){
 }
 
 function loadCompanyChats(autoSelect = true){
-  fetch('../PHP/contactos.php', { credentials: 'same-origin' })
+  fetch('/api/contactos', { credentials: 'same-origin' })
     .then(r => r.json())
     .then(data => {
       if (!data.ok) {
@@ -1083,7 +1083,7 @@ function loadCandidatos(){
   if (container && typeof uniempleoSkeletonList === 'function') {
     container.innerHTML = uniempleoSkeletonList(3);
   }
-  fetch('../PHP/get_candidatos.php', { credentials: 'same-origin' })
+  fetch('/api/empresa/candidatos', { credentials: 'same-origin' })
     .then(r => r.json())
     .then(data => {
       if (!data.ok) {
@@ -1168,7 +1168,7 @@ function openCandidateChat(userId, userName, vacanteId, vacanteTitulo, el){
       });
       window.companyChatPoller.start();
     }
-    fetch('../PHP/mensajes.php?action=cargar&receptor_id=' + userId, {
+    fetch('/api/mensajes?action=cargar&receptor_id=' + userId, {
       credentials: 'same-origin'
     })
     .then(r => r.json())
@@ -1204,8 +1204,8 @@ function openCandidateChat(userId, userName, vacanteId, vacanteTitulo, el){
 function viewCandidateProfile(userId, vacanteId) {
   // Obtener datos del candidato y la vacante en paralelo
   Promise.all([
-    fetch('../PHP/get_candidato_profile.php?id=' + userId + '&vacante_id=' + vacanteId, { credentials: 'same-origin' }),
-    fetch('../PHP/get_vacante.php?id=' + vacanteId, { credentials: 'same-origin' })
+    fetch('/api/empresa/candidatos/perfil?id=' + userId + '&vacante_id=' + vacanteId, { credentials: 'same-origin' }),
+    fetch(`/api/vacantes/${vacanteId}`, { credentials: 'same-origin' })
   ])
   .then(([profileRes, vacanteRes]) => Promise.all([profileRes.json(), vacanteRes.json()]))
   .then(([profileData, vacanteData]) => {
@@ -1485,7 +1485,7 @@ function reloadChatMessages(){
     return Promise.resolve(false);
   }
 
-  let url = '../PHP/mensajes.php?action=cargar&receptor_id=' + currentChatUserId;
+  let url = '/api/mensajes?action=cargar&receptor_id=' + currentChatUserId;
   if (currentVacanteId) url += '&vacante_id=' + currentVacanteId;
   return fetch(url, {
     credentials: 'same-origin',
@@ -1533,7 +1533,7 @@ function reloadChatMessages(){
 }
 
 function editVacante(id){
-  fetch('../PHP/get_vacante.php?id=' + id, { credentials: 'same-origin' })
+  fetch(`/api/vacantes/${id}`, { credentials: 'same-origin' })
     .then(r => r.json())
     .then(data => {
       if (!data.ok || !data.vacante) {
@@ -1604,7 +1604,7 @@ function editVacante(id){
 }
 
 function toggleVacanteStatus(id){
-  fetch('../PHP/toggle_vacante.php', {
+  fetch('/api/empresa/vacantes/estado', {
     method: 'POST',
     credentials: 'same-origin',
     body: new URLSearchParams({ id: id })
@@ -1631,7 +1631,7 @@ async function deleteVacante(id){
     danger: true
   });
   if (!ok) return;
-  fetch('../PHP/delete_vacante.php', {
+  fetch('/api/empresa/vacantes/eliminar', {
     method:'POST',
     credentials:'same-origin',
     body: new URLSearchParams({id:id})
@@ -1725,7 +1725,7 @@ function saveProfile() {
     }
   });
 
-  fetch('../PHP/update_company_profile.php', {
+  fetch('/api/empresa/perfil', {
     method: 'POST',
     body: formData,
     credentials: 'same-origin'
@@ -1771,7 +1771,7 @@ document.addEventListener('DOMContentLoaded', () => {
         showPage('candidatos', null);
       }
       if (query && candidatosOriginales.length === 0) {
-        fetch('../PHP/get_candidatos.php', { credentials: 'same-origin' })
+        fetch('/api/empresa/candidatos', { credentials: 'same-origin' })
           .then(r => r.json())
           .then(data => {
             if (data.ok) {

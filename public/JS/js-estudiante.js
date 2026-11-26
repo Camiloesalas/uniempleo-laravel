@@ -14,8 +14,8 @@ function loadEstadisticasPage() {
 
   // Cargar estadísticas básicas y detalladas en paralelo
   Promise.all([
-    fetch('../PHP/student_info.php', { credentials: 'same-origin' }).then(r => r.json()),
-    fetch('../PHP/student_detailed_stats.php', { credentials: 'same-origin' }).then(r => r.json())
+    fetch('/api/estudiante/perfil', { credentials: 'same-origin' }).then(r => r.json()),
+    fetch('/api/estudiante/estadisticas', { credentials: 'same-origin' }).then(r => r.json())
   ])
   .then(([infoData, detailedData]) => {
 
@@ -53,33 +53,6 @@ function loadEstadisticasPage() {
 }
 
 // Función para actualizar el gráfico de postulaciones por mes
-function updatePostulacionesChart(postulacionesData) {
-  const chartContainer = document.getElementById('postulaciones-chart');
-  if (!chartContainer) {
-    console.error('[updatePostulacionesChart] Chart container not found');
-    return;
-  }
-
-  // Calcular el máximo para las alturas de las barras
-  const maxCount = Math.max(...postulacionesData.map(d => d.count), 1);
-
-  // Generar HTML para las barras
-  const barsHtml = postulacionesData.map((data, index) => {
-    const height = maxCount > 0 ? (data.count / maxCount) * 100 : 0;
-    const isActive = index === postulacionesData.length - 1; // Último mes es activo
-    const activeClass = isActive ? ' active' : '';
-    const activeStyle = isActive ? ' style="color:var(--gold)"' : '';
-    return `
-      <div class="bar-col">
-        <div class="bar-val">${data.count}</div>
-        <div class="bar${activeClass}" style="height:${height}%"></div>
-        <div class="bar-lbl"${activeStyle}>${data.label}</div>
-      </div>
-    `;
-  }).join('');
-
-  chartContainer.innerHTML = barsHtml;
-}
 
 // Función para buscar vacantes
 function searchVacantes(query) {
@@ -88,7 +61,7 @@ function searchVacantes(query) {
     return;
   }
 
-  fetch('../PHP/public_vacantes.php', { credentials: 'same-origin' })
+  fetch('/api/vacantes', { credentials: 'same-origin' })
     .then(r => r.json())
     .then(data => {
       if (!data.ok || !Array.isArray(data.vacantes)) {
@@ -110,35 +83,8 @@ function searchVacantes(query) {
 }
 
 // Función para mostrar resultados de búsqueda
-function showSearchResults(vacantes, query) {
-  const resultsContainer = document.getElementById('search-results');
-  if (!resultsContainer) return;
-
-  if (vacantes.length === 0) {
-    resultsContainer.innerHTML = '<div class="search-no-results">No se encontraron resultados para "' + escapeHtml(query) + '"</div>';
-    resultsContainer.style.display = 'block';
-    return;
-  }
-
-  const resultsHtml = vacantes.map(vacante => `
-    <div class="search-result-item" onclick="selectSearchResult(${vacante.id})">
-      <div class="search-result-title">${escapeHtml(vacante.titulo || 'Sin título')}</div>
-      <div class="search-result-company">${escapeHtml(getEmpresaNombre(vacante))}</div>
-      <div class="search-result-location">${escapeHtml(vacante.ciudad || 'Ubicación no especificada')}</div>
-    </div>
-  `).join('');
-
-  resultsContainer.innerHTML = resultsHtml;
-  resultsContainer.style.display = 'block';
-}
 
 // Función para ocultar resultados de búsqueda
-function hideSearchResults() {
-  const resultsContainer = document.getElementById('search-results');
-  if (resultsContainer) {
-    resultsContainer.style.display = 'none';
-  }
-}
 
 // Función para manejar selección de resultado de búsqueda
 function selectSearchResult(vacanteId) {
@@ -149,7 +95,7 @@ function selectSearchResult(vacanteId) {
   }
 
   // Obtener datos completos de la vacante, registrar la vista y abrir modal
-  fetch(`../PHP/get_vacante.php?id=${vacanteId}&register_view=1`, { credentials: 'same-origin' })
+  fetch(`/api/vacantes/${vacanteId}?register_view=1`, { credentials: 'same-origin' })
     .then(r => r.json())
     .then(data => {
       if (data.ok && data.vacante) {
@@ -164,56 +110,10 @@ function selectSearchResult(vacanteId) {
 }
 
 // Abrir panel público de empresa
-function abrirEmpresaPanel(empresaId) {
-  if (!empresaId) return;
-  fetch('../PHP/get_empresa_public.php?id=' + empresaId + '&register_view=1', { credentials: 'same-origin' })
-    .then(r => r.json())
-    .then(data => {
-      if (!data.ok || !data.empresa) {
-        uniempleoToast('No se pudo cargar la información de la empresa');
-        return;
-      }
-      const e = data.empresa;
-      const empWords = (e.razon || '').trim().split(/\s+/).filter(Boolean);
-      const empInit = (empWords.length >= 2 ? (empWords[0][0] + empWords[1][0]) : (e.razon || '').trim().slice(0, 2)).toUpperCase() || 'EM';
-      const titleEl = document.getElementById('empresa-modal-titulo'); if (titleEl) titleEl.textContent = e.razon || 'Empresa';
-      const subEl = document.getElementById('empresa-modal-sub'); if (subEl) subEl.textContent = [e.sector, e.ciudad].filter(Boolean).join(' · ') || 'Empresa aliada Unicolombo';
-      const nameEl = document.getElementById('empresa-modal-name'); if (nameEl) nameEl.textContent = e.razon || '—';
-      const cityEl = document.getElementById('empresa-modal-city'); if (cityEl) cityEl.textContent = e.ciudad || '—';
-      const sectorEl = document.getElementById('empresa-modal-sector'); if (sectorEl) sectorEl.textContent = e.sector || '—';
-      const bioEl = document.getElementById('empresa-modal-bio'); if (bioEl) bioEl.textContent = e.descripcion || `${e.razon || 'Esta empresa'} es una organización aliada a la Fundación Universitaria Colombo Internacional comprometida con el talento joven y el crecimiento profesional en ${e.ciudad || 'la región'}.`;
-      const vacEl = document.getElementById('empresa-modal-vacantes'); if (vacEl) vacEl.textContent = (e.vacantes_activas ?? 0);
-      const empEl = document.getElementById('empresa-modal-empleados'); if (empEl) empEl.textContent = (e.empleados !== null && typeof e.empleados !== 'undefined') ? e.empleados : (e.tamanio || '—');
-      const contactEl = document.getElementById('empresa-modal-contact'); if (contactEl) contactEl.textContent = [e.contacto, e.telefono].filter(Boolean).join(' · ') || '—';
-      const tamEl = document.getElementById('empresa-modal-tamanio'); if (tamEl) tamEl.textContent = e.tamanio || '—';
-      const avatar = document.getElementById('empresa-avatar'); if (avatar) avatar.textContent = empInit;
-      const modal = document.getElementById('modal-empresa-public'); if (modal) modal.style.display = 'flex';
-    })
-    .catch(err => {
-      console.error('[abrirEmpresaPanel] Error:', err);
-      uniempleoToast('Error de red al cargar empresa');
-    });
-}
 
-function closeEmpresaPanel() {
-  const modal = document.getElementById('modal-empresa-public'); if (modal) modal.style.display = 'none';
-}
 
-  function escapeHtml(s){ return String(s||'').replace(/[&<>"']/g, c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":"&#39;"})[c]); }
 
-  function getEmpresaNombre(v) {
-    return v.empresa_razon || v.empresa_contacto || (v.usuario_email ? v.usuario_email.split('@')[0] : 'Empresa');
-  }
 
-  function normalizePostulacionStatus(status) {
-    const key = String(status || '').trim().toLowerCase();
-    if (key === 'en revision') return 'revision';
-    if (key === 'revision') return 'revision';
-    if (key === 'aceptada') return 'aceptada';
-    if (key === 'entrevista') return 'entrevista';
-    if (key === 'rechazada') return 'rechazada';
-    return 'enviada';
-  }
 
   function showPage(name, el) {
     if (window.uniempleoAbortBackground) window.uniempleoAbortBackground();
@@ -234,91 +134,10 @@ function closeEmpresaPanel() {
     if (name === 'estadisticas') loadEstadisticasPage();
   }
 
-  function formatAlertTime(dateString) {
-    const date = new Date(dateString);
-    if (Number.isNaN(date.getTime())) return dateString;
-    const diff = Date.now() - date.getTime();
-    const minutes = Math.floor(diff / 60000);
-    if (minutes < 1) return 'Hace unos segundos';
-    if (minutes < 60) return 'Hace ' + minutes + ' min';
-    const hours = Math.floor(minutes / 60);
-    if (hours < 24) return 'Hace ' + hours + ' hora' + (hours === 1 ? '' : 's');
-    const days = Math.floor(hours / 24);
-    if (days < 7) return 'Hace ' + days + ' día' + (days === 1 ? '' : 's');
-    return date.toLocaleDateString('es-ES', { day: '2-digit', month: 'long', year: 'numeric' });
-  }
 
-  function renderAlerts(alerts) {
-    const list = document.getElementById('alertas-list');
-    if (!list) return;
-    list.innerHTML = '';
-    if (!alerts || alerts.length === 0) {
-      list.innerHTML = '<div class="alerta-item alerta-empty"><div class="alerta-empty-text">No tienes alertas nuevas.</div></div>';
-      return;
-    }
-    alerts.forEach(alert => {
-      const type = String(alert.tipo || '').toLowerCase();
-      let colorClass = 'gold';
-      let typeLabel = 'Info';
-      if (type === 'success') { colorClass = 'green'; typeLabel = 'Éxito'; }
-      else if (type === 'error') { colorClass = 'error'; typeLabel = 'Error'; }
-      else if (type === 'info') { colorClass = 'blue'; typeLabel = 'Info'; }
-      list.insertAdjacentHTML('beforeend', `
-        <div class="alerta-item ${colorClass}">
-          <div class="alerta-head">
-            <div class="alerta-icon ${colorClass}">${type === 'success' ? '✅' : type === 'error' ? '⚠️' : 'ℹ️'}</div>
-            <div class="alerta-content">
-              <div class="alerta-text">${escapeHtml(alert.mensaje)}</div>
-              <div class="alerta-footer">
-                <span class="alerta-type">${typeLabel}</span>
-                <span class="alerta-time">${escapeHtml(formatAlertTime(alert.created_at))}</span>
-              </div>
-            </div>
-          </div>
-        </div>
-      `);
-    });
-  }
 
-  function loadAlerts() {
-    fetch('../PHP/get_alertas.php', { credentials: 'same-origin' })
-      .then(r => r.json())
-      .then(data => {
-        if (!data.ok) return;
-        renderAlerts(data.alerts || []);
-        const badge = document.getElementById('nav-badge-alertas');
-        if (badge) badge.textContent = data.count ? data.count : '';
-      })
-      .catch(() => {});
-  }
 
-  async function clearAlerts() {
-    const ok = await uniempleoConfirm({
-      title: 'Limpiar alertas',
-      message: '¿Deseas borrar todas tus alertas recientes?',
-      confirmText: 'Borrar todo',
-      cancelText: 'Cancelar',
-      danger: true
-    });
-    if (!ok) return;
-    fetch('../PHP/clear_alertas.php', { method: 'POST', credentials: 'same-origin' })
-      .then(r => r.json())
-      .then(data => {
-        if (data.ok) {
-          uniempleoToast('Alertas borradas', 'success');
-          loadAlerts();
-        } else {
-          uniempleoToast('Error al borrar alertas: ' + (data.msg || 'Intenta de nuevo'), 'error');
-        }
-      })
-      .catch(() => uniempleoToast('Error de red al borrar alertas', 'error'));
-  }
 
-  function toggleSidebar(force) {
-    const sb = document.getElementById('sidebar'), ov = document.getElementById('overlay');
-    const open = force !== undefined ? force : !sb.classList.contains('open');
-    sb.classList.toggle('open', open); ov.classList.toggle('show', open);
-  }
 
   let allPublicVacantesCache = [];
   let currentVacanteFilter = 'todas';
@@ -335,7 +154,7 @@ function closeEmpresaPanel() {
   let currentVacanteData = null;
   function registerVacanteView(vacanteId) {
     if (!vacanteId) return;
-    fetch(`../PHP/get_vacante.php?id=${vacanteId}&register_view=1`, { credentials: 'same-origin' })
+    fetch(`/api/vacantes/${vacanteId}?register_view=1`, { credentials: 'same-origin' })
       .then(r => r.json())
       .then(data => {
         if (!data.ok) {
@@ -414,7 +233,7 @@ function closeEmpresaPanel() {
     if (fechaEntrevista) body.append('fecha_entrevista', fechaEntrevista);
     if (disponibilidad) body.append('disponibilidad', disponibilidad);
     if (cvInput && cvInput.files && cvInput.files[0]) body.append('cv', cvInput.files[0]);
-    fetch('../PHP/postular.php', { method: 'POST', body: body, credentials: 'same-origin' })
+    fetch('/api/postulaciones', { method: 'POST', body: body, credentials: 'same-origin' })
       .then(r => r.json())
       .then(data => {
         if (data.ok) {
@@ -442,7 +261,7 @@ let currentChatVacanteId = null;
 
 // Cargar datos del estudiante desde sesión
 function loadStudentProfile(){
-  fetch('../PHP/student_info.php', { credentials: 'same-origin' })
+  fetch('/api/estudiante/perfil', { credentials: 'same-origin' })
     .then(r => r.json())
     .then(data => {
       if (!data.ok) return;
@@ -574,7 +393,7 @@ function loadPublicVacantes(){
   if (container && typeof uniempleoSkeletonList === 'function') {
     container.innerHTML = uniempleoSkeletonList(3);
   }
-  fetch('../PHP/public_vacantes.php', { credentials: 'same-origin' })
+  fetch('/api/vacantes', { credentials: 'same-origin' })
     .then(r => r.json())
     .then(data => {
       if (!data.ok) return;
@@ -589,7 +408,7 @@ function loadPublicVacantes(){
 
 // Cargar prácticas y pasantías y renderizar en la página de prácticas
 function loadPracticas(){
-  fetch('../PHP/public_vacantes.php', { credentials: 'same-origin' })
+  fetch('/api/vacantes', { credentials: 'same-origin' })
     .then(r => r.json())
     .then(data => {
       if (!data.ok) return;
@@ -643,7 +462,7 @@ function loadPracticas(){
 
 // Cargar las postulaciones del usuario y renderizar en dashboard y página completa
 function loadMyPostulaciones(){
-  fetch('../PHP/get_postulaciones.php', { credentials: 'same-origin' })
+  fetch('/api/postulaciones', { credentials: 'same-origin' })
     .then(r => r.json())
     .then(data => {
       if (!data.ok) return;
@@ -748,7 +567,7 @@ function loadMyPostulaciones(){
 
 // Cargar vacantes cortas para el card 'Vacantes recomendadas' en dashboard
 function loadDashboardVacantes(){
-  fetch('../PHP/public_vacantes.php', { credentials: 'same-origin' })
+  fetch('/api/vacantes', { credentials: 'same-origin' })
     .then(r => r.json())
     .then(data => {
       if (!data.ok) return;
@@ -790,7 +609,7 @@ function loadDashboardVacantes(){
 
 // Cargar alertas recientes para el dashboard
 function loadDashboardAlerts(){
-  fetch('../PHP/get_alertas.php', { credentials: 'same-origin' })
+  fetch('/api/alertas', { credentials: 'same-origin' })
     .then(r => r.json())
     .then(data => {
       if (!data.ok) return;
@@ -824,7 +643,7 @@ function loadDashboardAlerts(){
 
 // Cargar empresas con las que el estudiante se ha postulado
 function loadEmpresas(){
-  fetch('../PHP/get_empresas.php', { credentials: 'same-origin' })
+  fetch('/api/mis-empresas', { credentials: 'same-origin' })
     .then(r => r.json())
     .then(data => {
       if (!data.ok) return;
@@ -919,7 +738,7 @@ function reloadChatMessages() {
   if (!currentChatEmpresaId) return Promise.resolve(false);
   const chatMessages = document.getElementById('chat-messages');
   const empresaNombre = document.getElementById('chat-name') ? document.getElementById('chat-name').textContent : '';
-  let url = '../PHP/mensajes.php?action=cargar&receptor_id=' + currentChatEmpresaId;
+  let url = '/api/mensajes?action=cargar&receptor_id=' + currentChatEmpresaId;
   if (currentChatVacanteId) url += '&vacante_id=' + currentChatVacanteId;
   return fetch(url, { credentials: 'same-origin', background: true })
   .then(r => r.json())
@@ -960,7 +779,7 @@ function sendMsgBtn() {
   if (!inp) return;
   const txt = inp.value.trim();
   if (!txt || !currentChatEmpresaId) return;
-  fetch('../PHP/mensajes.php', {
+  fetch('/api/mensajes', {
     method: 'POST',
     credentials: 'same-origin',
     body: new URLSearchParams({
@@ -1101,7 +920,7 @@ function saveProfile() {
   formData.append('nombres', perfilNombre[0] || '');
   formData.append('apellidos', perfilNombre.slice(1).join(' ') || '');
 
-  fetch('../PHP/update_student_profile.php', {
+  fetch('/api/estudiante/perfil', {
     method: 'POST',
     body: formData,
     credentials: 'same-origin'
@@ -1150,8 +969,8 @@ document.addEventListener('DOMContentLoaded', () => {
   function loadDashboardStats(){
     // polling started
     Promise.all([
-      fetch('../PHP/public_vacantes.php', { credentials: 'same-origin' }).then(r=>r.json()).catch(()=>({ok:false, vacantes:[]})),
-      fetch('../PHP/student_info.php', { credentials: 'same-origin' }).then(r=>r.json()).catch(()=>({ok:false}))
+      fetch('/api/vacantes', { credentials: 'same-origin' }).then(r=>r.json()).catch(()=>({ok:false, vacantes:[]})),
+      fetch('/api/estudiante/perfil', { credentials: 'same-origin' }).then(r=>r.json()).catch(()=>({ok:false}))
     ]).then(([vacData, infoData]) => {
       // fetched dashboard data
       const vacantes = (vacData && vacData.ok && Array.isArray(vacData.vacantes)) ? vacData.vacantes : [];
